@@ -5,11 +5,7 @@ import { useActionState } from "react";
 import { SERVICE_TYPES } from "@/lib/service-types";
 import { USER_FIELD_LIMITS } from "@/lib/user-input";
 import type { Role } from "@/lib/user-roles";
-import {
-  resetPassword,
-  updateUser,
-  type ManageUserState,
-} from "./actions";
+import { resetPassword, updateUser, type ManageUserState } from "./actions";
 
 const inputClass =
   "min-h-11 rounded-md border border-zinc-300 bg-white px-3 py-2 text-base font-normal text-zinc-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
@@ -45,7 +41,10 @@ function Result({
   }
   if (state.done) {
     return (
-      <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
+      <p
+        role="status"
+        className="text-sm text-emerald-700 dark:text-emerald-400"
+      >
         {doneText}
       </p>
     );
@@ -106,9 +105,14 @@ export function EditUserForm({
         </label>
       )}
       <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium">{t("serviceAreas")}</legend>
+        <legend className="mb-1 text-sm font-medium">
+          {t("serviceAreas")}
+        </legend>
         {SERVICE_TYPES.map((type) => (
-          <label key={type} className="flex min-h-11 items-center gap-3 text-sm">
+          <label
+            key={type}
+            className="flex min-h-11 items-center gap-3 text-sm"
+          >
             <input
               className="size-5"
               type="checkbox"

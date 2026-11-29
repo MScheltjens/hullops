@@ -7,9 +7,15 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Role } from '../generated/prisma/client';
-import { getRequest, IS_PUBLIC, ROLES } from './auth-context';
+import {
+  ACCEPTS_PERSONAL_ACCESS_TOKEN,
+  getRequest,
+  IS_PUBLIC,
+  ROLES,
+} from './auth-context';
 import { AuthService } from './auth.service';
 import { extractBearerToken } from './bearer-token';
+import { isPersonalAccessToken } from './personal-access-token';
 
 /**
  * Runs before every resolver and controller (registered globally in
@@ -36,7 +42,7 @@ export class AuthGuard implements CanActivate {
     if (!token) {
       throw new UnauthorizedException('Log in to use this');
     }
-    const user = await this.authService.authenticate(token);
+    const user = await this.authenticate(token, targets);
     if (!user) {
       throw new UnauthorizedException(
         'Your session is invalid or has expired; log in again',
@@ -52,5 +58,29 @@ export class AuthGuard implements CanActivate {
       throw new ForbiddenException('Your role does not allow this');
     }
     return true;
+  }
+
+  /**
+   * A personal access token is recognised by its prefix (a JWT starts with
+   * `eyJ`), so the two kinds never get mixed up. It is refused outright on
+   * endpoints without @AcceptPersonalAccessToken(), before any lookup.
+   */
+  private async authenticate(
+    token: string,
+    targets: Parameters<Reflector['getAllAndOverride']>[1],
+  ) {
+    if (!isPersonalAccessToken(token)) {
+      return this.authService.authenticate(token);
+    }
+    const accepted = this.reflector.getAllAndOverride<boolean>(
+      ACCEPTS_PERSONAL_ACCESS_TOKEN,
+      targets,
+    );
+    if (!accepted) {
+      throw new UnauthorizedException(
+        'Personal access tokens only work for the MCP endpoint',
+      );
+    }
+    return this.authService.authenticatePersonalAccessToken(token);
   }
 }

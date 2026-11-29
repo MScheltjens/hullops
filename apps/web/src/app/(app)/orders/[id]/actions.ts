@@ -34,9 +34,11 @@ export async function addComment(
     await apiAsUser(ADD_COMMENT, { input: { orderId, text, source } });
   } catch (error) {
     if (error instanceof ApiError) {
-      if (error.code === "FORBIDDEN") return { error: "forbidden", text, source };
+      if (error.code === "FORBIDDEN")
+        return { error: "forbidden", text, source };
       // An empty or too long text: the API's message is for developers.
-      if (error.code === "BAD_REQUEST") return { error: "invalid", text, source };
+      if (error.code === "BAD_REQUEST")
+        return { error: "invalid", text, source };
     }
     console.error("Adding a comment failed", error);
     return { error: "unavailable", text, source };
@@ -159,7 +161,10 @@ export async function requestPhotoUploads(
   };
   try {
     const { requestPhotoUploads: targets } = await apiAsUser<{
-      requestPhotoUploads: Extract<PhotoUploadsResult, { targets: unknown }>["targets"];
+      requestPhotoUploads: Extract<
+        PhotoUploadsResult,
+        { targets: unknown }
+      >["targets"];
     }>(REQUEST_PHOTO_UPLOADS, { input });
     return { targets };
   } catch (error) {

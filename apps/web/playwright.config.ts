@@ -73,7 +73,8 @@ export default defineConfig({
   webServer: [
     {
       // Fresh seed first, then the API on that database.
-      command: "pnpm --filter api prepare:browser-db && pnpm --filter api start",
+      command:
+        "pnpm --filter api prepare:browser-db && pnpm --filter api start",
       url: `http://localhost:${API_PORT}/health`,
       env: { DATABASE_URL: e2eDatabaseUrl(), PORT: String(API_PORT) },
       reuseExistingServer: false,

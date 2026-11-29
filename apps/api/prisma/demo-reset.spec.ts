@@ -12,6 +12,7 @@ describe('removeNonSeedRecords', () => {
     order: model('order'),
     staffingRequest: model('staffingRequest'),
     crewAssignment: model('crewAssignment'),
+    personalAccessToken: model('personalAccessToken'),
     vessel: model('vessel'),
     user: model('user'),
   } as unknown as Parameters<typeof removeNonSeedRecords>[0];
@@ -23,9 +24,16 @@ describe('removeNonSeedRecords', () => {
       'order',
       'staffingRequest',
       'crewAssignment',
+      'personalAccessToken',
       'vessel',
       'user',
     ]);
+  });
+
+  it('deletes every personal access token, also those of seed users', () => {
+    expect(
+      calls.find((call) => call.model === 'personalAccessToken')?.args,
+    ).toEqual({});
   });
 
   it("keeps the seed's own vessels and users", () => {

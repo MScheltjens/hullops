@@ -134,8 +134,9 @@ those accounts for anything else.
 Visitors can change everything on a public demo, and the seeded dates age, so
 [`.github/workflows/demo-reset.yml`](.github/workflows/demo-reset.yml) restores
 it every night. It runs the seed with `SEED_RESET=true`, which **deletes every
-order, staffing request, vessel and user that isn't part of the seed**. Only
-ever point it at the demo database.
+order, staffing request, vessel and user that isn't part of the seed**, and
+every personal access token, including those of the seed users (visitors share
+those accounts). Only ever point it at the demo database.
 
 It does nothing until you give it the database's public connection string as a
 repository secret. This prompts for the value, so it stays out of your shell

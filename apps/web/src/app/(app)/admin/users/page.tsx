@@ -105,32 +105,32 @@ export default async function UsersPage() {
 
               {/* Collapsed by default, so the list stays short on a phone. */}
               {canManage && (
-              <details className="mt-3">
-                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-sky-700 dark:text-sky-400">
-                  {t("manage")}
-                </summary>
-                <div className="mt-2 flex max-w-xl flex-col gap-6">
-                  {/*
+                <details className="mt-3">
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-sky-700 dark:text-sky-400">
+                    {t("manage")}
+                  </summary>
+                  <div className="mt-2 flex max-w-xl flex-col gap-6">
+                    {/*
                     The key makes the form start over with the saved values
                     after a change, since a mounted form keeps what was typed.
                   */}
-                  <EditUserForm
-                    key={`${user.name}|${user.role}|${user.serviceTypes.join()}`}
-                    userId={user.id}
-                    name={user.name}
-                    role={user.role}
-                    serviceTypes={user.serviceTypes}
-                    isMe={isMe}
-                    roles={myRoles}
-                  />
-                  <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-                    <h3 className="text-sm font-semibold">
-                      {t("resetPassword")}
-                    </h3>
-                    <ResetPasswordForm userId={user.id} />
+                    <EditUserForm
+                      key={`${user.name}|${user.role}|${user.serviceTypes.join()}`}
+                      userId={user.id}
+                      name={user.name}
+                      role={user.role}
+                      serviceTypes={user.serviceTypes}
+                      isMe={isMe}
+                      roles={myRoles}
+                    />
+                    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                      <h3 className="text-sm font-semibold">
+                        {t("resetPassword")}
+                      </h3>
+                      <ResetPasswordForm userId={user.id} />
+                    </div>
                   </div>
-                </div>
-              </details>
+                </details>
               )}
             </li>
           );

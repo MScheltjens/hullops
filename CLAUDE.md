@@ -47,6 +47,7 @@ Don't close issues, change milestones or edit acceptance criteria yourself; ask 
 pnpm install
 docker compose up -d                    # Postgres 16 (user/pass/db: hullops) + RustFS photo storage on :9000 (console :9001)
 pnpm -r lint                            # api: oxlint --type-aware; web: eslint
+pnpm -r format                          # Prettier (api: single quotes via its .prettierrc; web: defaults)
 pnpm -r typecheck                       # api: tsc incl. tests; web: route types + tsc incl. translation completeness
 pnpm -r test
 pnpm -r build
@@ -81,12 +82,13 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 - Roles: `PROJECT_LEAD`, `TEAM_LEAD`, `WORKER`, `HR`, `ADMIN`. `WORK_ROLES` (all but HR) may read the work.
 - Which vessels a user sees is one rule, `visibleVesselsWhere` in `src/vessels/vessel-scope.ts`: project leads and admins all, a team lead the vessels he leads, a worker the ones he's planned on (`CrewAssignment`) this week or next. Every query that reads orders, vessels, staffing or the crew plan must filter with it; out of sight returns `null` or nothing, never a different error.
 - `User.email` is a field resolver (`UsersResolver.email`, rule `canSeeEmail`): only the user themselves, admins and HR see it, everyone else gets `null`. Don't turn it back into a plain `@Field()`.
+- Personal access tokens (`hop_…`, `src/auth/personal-access-token.ts`, managed in `src/access-tokens/`) are for AI clients. The guard accepts them only on endpoints marked `@AcceptPersonalAccessToken()`, which only `McpController` is; GraphQL refuses them. Never add that decorator to a resolver. Only the SHA-256 hash is stored.
 - e2e tests log in through `test/auth-helpers.ts` (`createUserAndLogin`, `graphql(app, token)`).
 
 ## MCP (`apps/api/src/mcp/`)
 
 - `/mcp` serves MCP over Streamable HTTP, stateless, with the SDK v2 (`@modelcontextprotocol/server`, adapted to Express with `@modelcontextprotocol/node`). Decisions and alternatives: `docs/adr/0002-mcp-transport-and-auth.md`.
-- It is not `@Public()`: the global `AuthGuard` checks the bearer token first. The controller passes the user to `createHullOpsMcpServer(user)`, which builds a server per request.
+- It is not `@Public()`: the global `AuthGuard` checks the bearer token (a personal access token or a login JWT) first. The controller passes the user to `createHullOpsMcpServer(user)`, which builds a server per request.
 - One file per tool in `tools/` (`register<Name>Tool(server, user)`). Tools call the existing services, never Prisma directly, and filter with `visibleVesselsWhere` like the resolvers. Set `annotations.readOnlyHint` on tools that don't write.
 - Test tools in `test/mcp.e2e-spec.ts` with the official MCP client (`@modelcontextprotocol/client`) against `app.listen(0)`, not supertest.
 - Connecting Claude Code for a manual check: `apps/api/README.md` → MCP server.
@@ -95,6 +97,7 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 
 - Pages are Server Components that call the API on the server via `src/lib/server/dal.ts` (`requireUser()`, `apiAsUser()`); the token stays in an httpOnly cookie and never reaches the browser.
 - `src/proxy.ts` is Next.js 16's middleware: an optimistic cookie check only. Real auth is in the DAL.
+- The one token that does reach the browser, on purpose and once, is a new personal access token on `(app)/access-tokens`: the user has to copy it into their AI client. That page is for project leads and admins only (`seesAiAssistants` in `lib/user-roles.ts`), a UX choice; the API allows every role.
 - Error screens: `not-found.tsx` and `error.tsx` exist at `src/app` (full page, also catches `(app)/layout.tsx` failing) and in `(app)` (inside the header, same component). `global-error.tsx` is the last resort, without translations.
 - i18n with next-intl, no locale in the URL: the language comes from `User.locale` (or Accept-Language before login). Add every UI string to both `messages/en.json` and `messages/de.json`; `pnpm typecheck` fails if German misses a key. Client Components only get the namespaces passed in `src/app/layout.tsx`.
 - Define each code list and limit once, next to the rule that uses it (no general `constants/` folder): `SERVICE_TYPES` in `lib/service-types.ts`, `STATUS_FLOW` in `lib/order-status.ts`, `USER_LOCALES` in `i18n/locales.ts`, and field limits as `*_FIELD_LIMITS` in the `lib/*-input.ts` of their form. Never write a `maxLength={…}` number in JSX. The limits mirror the API's validation until #82 generates them.

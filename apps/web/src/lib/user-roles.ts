@@ -51,3 +51,14 @@ export function seesWork(role: Role): boolean {
 export function seesPlanning(role: Role): boolean {
   return role === "ADMIN" || role === "PROJECT_LEAD" || role === "TEAM_LEAD";
 }
+
+/**
+ * Whether this role has the AI assistants page (personal access tokens for
+ * MCP). A UX choice, not a permission: the API lets every role create
+ * tokens, since a token carries only its owner's rights. But connecting an
+ * AI client is desk work for the project lead; on the yard, workers and team
+ * leads would only see one more menu item they never use.
+ */
+export function seesAiAssistants(role: Role): boolean {
+  return role === "ADMIN" || role === "PROJECT_LEAD";
+}

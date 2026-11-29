@@ -62,6 +62,7 @@ model User {
   ledVessels        Vessel[]                @relation("VesselTeamLead")
   crewAssignments   CrewAssignment[]
   photoUploads      PhotoUpload[]
+  accessTokens      PersonalAccessToken[]
 }
 
 model Vessel {
@@ -283,4 +284,26 @@ model PhotoUpload {
   user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, orderId])
+}
+
+/// A long-lived token a user creates to connect an AI assistant over MCP
+/// (#41, docs/adr/0002). Only the SHA-256 hash is stored: the token itself is
+/// shown once when it is created. It works only on /mcp, never on GraphQL.
+/// Revoking deletes the row.
+model PersonalAccessToken {
+  id         String    @id @default(cuid())
+  /// What the user called it, e.g. "Claude on my laptop".
+  name       String
+  /// SHA-256 of the full token, hex. Unique, so a request finds its token
+  /// with one indexed lookup.
+  tokenHash  String    @unique
+  /// The token's last four characters, so the list can show which is which.
+  lastFour   String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

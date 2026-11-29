@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import type { CurrentUser } from "@/lib/server/dal";
 import { USER_LOCALES } from "@/i18n/locales";
+import { seesAiAssistants } from "@/lib/user-roles";
 import { logout, setLocale } from "./actions";
 import { PopoverA11y } from "@/components/popover-a11y";
 
@@ -8,9 +10,9 @@ const PANEL_ID = "preferences";
 const BUTTON_ID = "preferences-button";
 
 /**
- * The user's own settings (who is logged in, language, log out) behind one
- * button at the right of the header, so the header stays a single row on a
- * phone. On wider screens the button also shows the name and role.
+ * The user's own settings (who is logged in, language, AI assistants for
+ * project leads and admins, log out) behind one button at the right of the header, so the header stays a
+ * single row on a phone. On wider screens the button also shows the name and role.
  *
  * Built on the browser's popover (`popover` + `popovertarget`) instead of
  * our own menu code. The browser opens and closes it with the button,
@@ -93,6 +95,16 @@ export async function PreferencesMenu({ user }: { user: CurrentUser }) {
             ))}
           </div>
         </div>
+
+        {/* Project leads and admins only: a UX choice, the API allows every role. */}
+        {seesAiAssistants(user.role) && (
+          <Link
+            href="/access-tokens"
+            className="mt-4 flex min-h-11 items-center rounded-md px-2 font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+          >
+            {t("accessTokens")}
+          </Link>
+        )}
 
         <form
           action={logout}

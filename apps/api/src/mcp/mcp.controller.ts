@@ -14,6 +14,7 @@ import {
 } from '@modelcontextprotocol/server';
 import type { Response } from 'express';
 import {
+  AcceptPersonalAccessToken,
   type AuthRequest,
   type AuthUser,
   CurrentUser,
@@ -25,13 +26,16 @@ import { createHullOpsMcpServer } from './mcp-server';
  *
  * Not @Public(), so the global AuthGuard has already checked the bearer
  * token before a request gets here, exactly as for GraphQL. Without a valid
- * token the client gets a 401 and no MCP code runs.
+ * token the client gets a 401 and no MCP code runs. Unlike GraphQL it also
+ * accepts a personal access token (#41), the long-lived kind an AI client
+ * keeps in its config.
  *
  * The SDK speaks web-standard Request/Response; `toNodeHandler` adapts it to
  * Express's req/res. `@Res()` hands the response to the SDK, so Nest doesn't
  * write one of its own.
  */
 @Controller('mcp')
+@AcceptPersonalAccessToken()
 export class McpController implements OnModuleDestroy {
   private readonly logger = new Logger(McpController.name);
 

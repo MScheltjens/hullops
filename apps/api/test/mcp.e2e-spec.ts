@@ -9,7 +9,7 @@ import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { configureApp } from './../src/app.setup';
 import { PrismaService } from './../src/prisma/prisma.service';
-import { createUserAndLogin, runId } from './auth-helpers';
+import { createUserAndLogin, graphql, runId } from './auth-helpers';
 
 /**
  * The MCP endpoint, through the official MCP client: the same code Claude
@@ -38,7 +38,10 @@ describe('MCP server (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app.get(PrismaService).user.deleteMany({ where: { id } });
+    // Tokens go with their users (onDelete: Cascade).
+    await app
+      .get(PrismaService)
+      .user.deleteMany({ where: { id: { in: [id, `${id}-leaver`] } } });
     await app.close();
   });
 
@@ -88,5 +91,67 @@ describe('MCP server (e2e)', () => {
       { type: 'text', text: `pong: ${id} (PROJECT_LEAD)` },
     ]);
     await client.close();
+  });
+
+  describe('with a personal access token (#41)', () => {
+    /** Creates a token through the real mutation, as the settings page does. */
+    async function createAccessToken(jwt: string) {
+      const response = await graphql(app, jwt)(
+        `mutation ($input: CreatePersonalAccessTokenInput!) {
+          createAccessToken(input: $input) { token accessToken { id } }
+        }`,
+        { input: { name: 'e2e' } },
+      );
+      const { token: pat, accessToken } = response.body.data.createAccessToken;
+      return { pat: pat as string, tokenId: accessToken.id as string };
+    }
+
+    const toolsList = (bearer: string) =>
+      request(app.getHttpServer())
+        .post('/mcp')
+        .set('Authorization', `Bearer ${bearer}`)
+        .send({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+
+    it('works with the rights of its owner, and records its use', async () => {
+      const { pat, tokenId } = await createAccessToken(token);
+
+      const client = await connect(pat);
+      const result = await client.callTool({ name: 'ping', arguments: {} });
+      await client.close();
+
+      expect(result.content).toEqual([
+        { type: 'text', text: `pong: ${id} (PROJECT_LEAD)` },
+      ]);
+      const stored = await app
+        .get(PrismaService)
+        .personalAccessToken.findUniqueOrThrow({ where: { id: tokenId } });
+      expect(stored.lastUsedAt).not.toBeNull();
+    });
+
+    it('stops working once revoked', async () => {
+      const { pat, tokenId } = await createAccessToken(token);
+      await graphql(app, token)(
+        'mutation ($id: ID!) { revokeAccessToken(id: $id) }',
+        { id: tokenId },
+      );
+      await toolsList(pat).expect(401);
+    });
+
+    it('stops working at once when its owner is deactivated', async () => {
+      // A user of its own, so the other tests keep an active one.
+      const leaverId = `${id}-leaver`;
+      const leaverJwt = await createUserAndLogin(app, {
+        id: leaverId,
+        role: 'WORKER',
+        serviceTypes: ['CLEANING'],
+      });
+      const { pat } = await createAccessToken(leaverJwt);
+
+      await app
+        .get(PrismaService)
+        .user.update({ where: { id: leaverId }, data: { active: false } });
+
+      await toolsList(pat).expect(401);
+    });
   });
 });

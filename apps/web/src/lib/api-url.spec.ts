@@ -24,9 +24,9 @@ describe("parseApiUrl", () => {
   });
 
   it("rejects a URL without https://, the mistake that broke the first deploy", () => {
-    expect(() => parseApiUrl("hullops-production.up.railway.app/graphql")).toThrow(
-      /API_URL must be a full URL/,
-    );
+    expect(() =>
+      parseApiUrl("hullops-production.up.railway.app/graphql"),
+    ).toThrow(/API_URL must be a full URL/);
   });
 
   it("rejects a host and port without a scheme", () => {

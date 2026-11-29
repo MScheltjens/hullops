@@ -23,7 +23,7 @@ export function addDays(dateOnly: string, days: number): string {
 /** The Monday after the given date (a Monday gives the Monday a week later). */
 export function nextMonday(dateOnly: string): string {
   const weekday = new Date(`${dateOnly}T00:00:00Z`).getUTCDay(); // Sunday is 0
-  return addDays(dateOnly, ((8 - weekday) % 7) || 7);
+  return addDays(dateOnly, (8 - weekday) % 7 || 7);
 }
 
 export const START_CHOICES = ["TODAY", "TOMORROW", "NEXT_MONDAY"] as const;

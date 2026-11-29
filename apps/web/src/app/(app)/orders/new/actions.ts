@@ -36,7 +36,8 @@ export async function createOrder(
       // A required field is missing: GraphQL rejects this before the API's
       // own validation runs. The browser's `required` attributes normally
       // prevent it; its technical message isn't worth showing.
-      if (error.code === "BAD_USER_INPUT") return { error: "incomplete", values };
+      if (error.code === "BAD_USER_INPUT")
+        return { error: "incomplete", values };
       if (error.code === "BAD_REQUEST") {
         return {
           error: "invalid",

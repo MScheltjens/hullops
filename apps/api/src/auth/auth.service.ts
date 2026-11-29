@@ -5,6 +5,7 @@ import type { Env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from './auth-context';
 import { hashPassword, verifyPassword } from './password';
+import { hashPersonalAccessToken } from './personal-access-token';
 
 interface TokenPayload {
   /** The user's id ("subject" in JWT terms). */
@@ -80,11 +81,25 @@ export class AuthService {
    * token exists or its user has been deactivated. Records when the token
    * was last used, so the settings page can show stale tokens.
    *
-   * EXERCISE (#41): see the it.todo cases in auth.service.spec.ts.
+   * Only the guard calls this, and only for endpoints marked
+   * @AcceptPersonalAccessToken() (i.e. /mcp).
    */
   async authenticatePersonalAccessToken(
-    _token: string,
+    token: string,
   ): Promise<AuthUser | null> {
-    throw new Error('Not implemented yet (#41)');
+    // The database only knows the hash, so that is what we look up by.
+    const accessToken = await this.prisma.personalAccessToken.findUnique({
+      where: { tokenHash: hashPersonalAccessToken(token) },
+      include: { user: true },
+    });
+    // Revoking deletes the row, so a revoked token simply isn't found. The
+    // active check makes deactivating a user cut off their tokens at once.
+    if (!accessToken?.user.active) return null;
+
+    await this.prisma.personalAccessToken.update({
+      where: { id: accessToken.id },
+      data: { lastUsedAt: new Date() },
+    });
+    return accessToken.user;
   }
 }

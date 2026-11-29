@@ -4,6 +4,10 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
 import { hashPassword } from './password';
+import {
+  generatePersonalAccessToken,
+  hashPersonalAccessToken,
+} from './personal-access-token';
 
 describe('AuthService', () => {
   // A real JwtService: signing and verifying are what's under test here.
@@ -13,7 +17,10 @@ describe('AuthService', () => {
     verifyOptions: { algorithms: ['HS256'] },
   });
   const config = { get: () => 8 } as unknown as ConfigService;
-  const prisma = { user: { findUnique: jest.fn() } };
+  const prisma = {
+    user: { findUnique: jest.fn() },
+    personalAccessToken: { findUnique: jest.fn(), update: jest.fn() },
+  };
   const service = new AuthService(
     prisma as unknown as PrismaService,
     jwt,
@@ -146,15 +153,61 @@ describe('AuthService', () => {
     });
   });
 
-  // EXERCISE (#41): turn these into real tests, then make them pass.
-  // Tip: add `personalAccessToken: { findUnique: jest.fn(), update: jest.fn() }`
-  // to the `prisma` mock above, and build a token with
-  // generatePersonalAccessToken() from './personal-access-token'.
   describe('authenticatePersonalAccessToken', () => {
-    it.todo('looks the token up by its hash, never by the token itself');
-    it.todo('returns the user the token belongs to');
-    it.todo('returns null for a token that does not exist (or was revoked)');
-    it.todo('returns null when the user has been deactivated');
-    it.todo('records when the token was last used');
+    const { token, tokenHash } = generatePersonalAccessToken();
+    const stored = (user: { id: string; active: boolean }) => ({
+      id: 'pat-1',
+      tokenHash,
+      user,
+    });
+
+    it('looks the token up by its hash, never by the token itself', async () => {
+      prisma.personalAccessToken.findUnique.mockResolvedValue(null);
+      await service.authenticatePersonalAccessToken(token);
+      expect(prisma.personalAccessToken.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { tokenHash: hashPersonalAccessToken(token) },
+        }),
+      );
+    });
+
+    it('returns the user the token belongs to', async () => {
+      const user = { id: lena.id, active: true };
+      prisma.personalAccessToken.findUnique.mockResolvedValue(stored(user));
+      await expect(
+        service.authenticatePersonalAccessToken(token),
+      ).resolves.toBe(user);
+    });
+
+    it('returns null for a token that does not exist (or was revoked)', async () => {
+      prisma.personalAccessToken.findUnique.mockResolvedValue(null);
+      await expect(
+        service.authenticatePersonalAccessToken(token),
+      ).resolves.toBeNull();
+      expect(prisma.personalAccessToken.update).not.toHaveBeenCalled();
+    });
+
+    it('returns null when the user has been deactivated', async () => {
+      prisma.personalAccessToken.findUnique.mockResolvedValue(
+        stored({ id: lena.id, active: false }),
+      );
+      await expect(
+        service.authenticatePersonalAccessToken(token),
+      ).resolves.toBeNull();
+      expect(prisma.personalAccessToken.update).not.toHaveBeenCalled();
+    });
+
+    it('records when the token was last used', async () => {
+      prisma.personalAccessToken.findUnique.mockResolvedValue(
+        stored({ id: lena.id, active: true }),
+      );
+      const before = Date.now();
+      await service.authenticatePersonalAccessToken(token);
+      const [args] = prisma.personalAccessToken.update.mock.calls[0] as [
+        { where: { id: string }; data: { lastUsedAt: Date } },
+      ];
+      expect(args.where).toEqual({ id: 'pat-1' });
+      expect(args.data.lastUsedAt.getTime()).toBeGreaterThanOrEqual(before);
+    });
   });
 });

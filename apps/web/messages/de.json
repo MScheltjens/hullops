@@ -38,7 +38,8 @@
     "planning": "Planung",
     "vessels": "Schiffe",
     "preferences": "Einstellungen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "accessTokens": "KI-Assistenten"
   },
   "orders": {
     "title": "Aufträge",
@@ -319,5 +320,33 @@
     "open": "Foto {number} öffnen",
     "close": "Schließen",
     "photo": "Foto {number} von {total}"
+  },
+  "accessTokens": {
+    "title": "KI-Assistenten",
+    "subtitle": "Verbinden Sie einen KI-Assistenten wie Claude über ein persönliches Zugangstoken mit HullOps. Der Assistent sieht und darf genau das, was Sie dürfen, und das Token gilt nur für die Assistenten-Verbindung, nicht für die Anmeldung.",
+    "add": "Neues Zugangstoken",
+    "name": "Name",
+    "namePlaceholder": "z. B. Claude auf meinem Laptop",
+    "create": "Token erstellen",
+    "creating": "Wird erstellt…",
+    "createdTitle": "Token „{name}“ erstellt",
+    "createdHint": "Kopieren Sie es jetzt: Es wird nur einmal angezeigt. Wer es hat, kann HullOps mit Ihren Rechten nutzen. Geben Sie es nicht weiter und widerrufen Sie es, wenn Sie es verlieren.",
+    "token": "Token",
+    "claudeCode": "Befehl für Claude Code",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyNamed": "{label} kopieren",
+    "yourTokens": "Ihre Tokens",
+    "empty": "Sie haben noch keine Zugangstokens.",
+    "createdAt": "erstellt am {date}",
+    "lastUsedAt": "zuletzt genutzt am {date}",
+    "neverUsed": "noch nie genutzt",
+    "revoke": "Widerrufen",
+    "revokeNamed": "{name} widerrufen",
+    "errors": {
+      "invalid": "Bitte geben Sie dem Token einen Namen.",
+      "tooMany": "Sie können höchstens 10 Tokens haben. Bitte widerrufen Sie zuerst eines.",
+      "unavailable": "Der Server ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut."
+    }
   }
 }

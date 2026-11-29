@@ -38,7 +38,8 @@
     "planning": "Planning",
     "vessels": "Vessels",
     "preferences": "Settings",
-    "close": "Close"
+    "close": "Close",
+    "accessTokens": "AI assistants"
   },
   "orders": {
     "title": "Orders",
@@ -319,5 +320,33 @@
     "open": "Open photo {number}",
     "close": "Close",
     "photo": "Photo {number} of {total}"
+  },
+  "accessTokens": {
+    "title": "AI assistants",
+    "subtitle": "Connect an AI assistant such as Claude to HullOps with a personal access token. The assistant sees and does exactly what you may, and the token works only for the assistant connection, not for logging in.",
+    "add": "New access token",
+    "name": "Name",
+    "namePlaceholder": "e.g. Claude on my laptop",
+    "create": "Create token",
+    "creating": "Creating…",
+    "createdTitle": "Token \"{name}\" created",
+    "createdHint": "Copy it now: it is shown only once. Anyone who has it can use HullOps with your rights, so keep it to yourself and revoke it if you lose it.",
+    "token": "Token",
+    "claudeCode": "Command for Claude Code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyNamed": "Copy {label}",
+    "yourTokens": "Your tokens",
+    "empty": "You have no access tokens yet.",
+    "createdAt": "created {date}",
+    "lastUsedAt": "last used {date}",
+    "neverUsed": "never used",
+    "revoke": "Revoke",
+    "revokeNamed": "Revoke {name}",
+    "errors": {
+      "invalid": "Give the token a name.",
+      "tooMany": "You can have at most 10 tokens. Revoke one first.",
+      "unavailable": "The server can't be reached right now. Please try again later."
+    }
   }
 }

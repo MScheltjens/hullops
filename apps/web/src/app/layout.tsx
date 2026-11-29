@@ -63,6 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             admin: messages.admin,
             planning: messages.planning,
             vessels: messages.vessels,
+            accessTokens: messages.accessTokens,
           }}
         >
           {children}

@@ -312,7 +312,7 @@ The mapping lives in [`src/graphql/format-graphql-error.ts`](src/graphql/format-
 
 ### Personal access tokens
 
-An AI client logs in with a personal access token: long-lived, named ("Claude on my laptop"), and revocable one at a time. Users manage them on the **AI assistants** page of the web app (in the settings menu), or through GraphQL:
+An AI client logs in with a personal access token: long-lived, named ("Claude on my laptop"), and revocable one at a time. Project leads and admins manage them on the **AI assistants** page of the web app (in the settings menu). Every role can use them through GraphQL; the web app only leaves the page out for the others, who work on the yard:
 
 ```graphql
 mutation { createAccessToken(input: { name: "Claude on my laptop" }) { token accessToken { id lastFour } } }

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { mcpUrlFrom } from "@/lib/access-token-input";
 import { parseApiUrl } from "@/lib/api-url";
+import { redirect } from "next/navigation";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
+import { homePath, seesAiAssistants } from "@/lib/user-roles";
 import { revokeAccessToken } from "./actions";
 import { CreateTokenForm } from "./create-token-form";
 
@@ -21,10 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Personal access tokens for connecting an AI assistant over MCP (#41).
- * Every role has this page: a token carries its owner's own rights.
+ * Only for project leads and administrators (see seesAiAssistants); others
+ * typing the URL go to their start page.
  */
 export default async function AccessTokensPage() {
-  await requireUser();
+  const user = await requireUser();
+  if (!seesAiAssistants(user.role)) redirect(homePath(user.role));
   const { myAccessTokens } = await apiAsUser<{
     myAccessTokens: AccessTokenRow[];
   }>("{ myAccessTokens { id name lastFour createdAt lastUsedAt } }");

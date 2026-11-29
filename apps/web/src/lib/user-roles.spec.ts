@@ -4,6 +4,7 @@ import {
   homePath,
   manageableRoles,
   ROLES,
+  seesAiAssistants,
   seesPlanning,
   seesWork,
 } from "./user-roles";
@@ -53,5 +54,11 @@ describe("seesPlanning", () => {
     expect(ROLES.filter(seesPlanning).sort()).toEqual(
       ["ADMIN", "PROJECT_LEAD", "TEAM_LEAD"].sort(),
     );
+  });
+});
+
+describe("seesAiAssistants", () => {
+  it("is for project leads and administrators only", () => {
+    expect(ROLES.filter(seesAiAssistants)).toEqual(["PROJECT_LEAD", "ADMIN"]);
   });
 });

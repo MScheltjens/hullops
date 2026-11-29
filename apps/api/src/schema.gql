@@ -66,6 +66,10 @@ input CreateOrderInput {
   vesselId: ID!
 }
 
+input CreatePersonalAccessTokenInput {
+  name: String!
+}
+
 input CreateUserInput {
   email: String!
   locale: Locale! = EN
@@ -87,6 +91,15 @@ input CreateVesselInput {
   lengthM: Float
   name: String!
   vesselType: String
+}
+
+type CreatedPersonalAccessToken {
+  accessToken: PersonalAccessToken!
+
+  """
+  The token. Shown only now: copy it into your AI client's config as "Authorization: Bearer <token>". It works only for /mcp.
+  """
+  token: String!
 }
 
 type CrewAssignment {
@@ -129,6 +142,9 @@ type Mutation {
   Add someone to the order's team. A team lead can do this on his own vessels, for workers planned there this week or next week.
   """
   assignTeamMember(orderId: ID!, userId: ID!): Order!
+
+  """Create a personal access token to connect an AI assistant"""
+  createAccessToken(input: CreatePersonalAccessTokenInput!): CreatedPersonalAccessToken!
   createOrder(input: CreateOrderInput!): Order!
   createUser(input: CreateUserInput!): User!
   createVessel(input: CreateVesselInput!): Vessel!
@@ -149,6 +165,9 @@ type Mutation {
   """
   requestPhotoUploads(input: RequestPhotoUploadsInput!): [PhotoUploadTarget!]!
   resetUserPassword(input: ResetPasswordInput!): User!
+
+  """Revoke one of your tokens. Returns its id."""
+  revokeAccessToken(id: ID!): ID!
 
   """
   Enter or replace what a vessel's team lead asked for, for one vessel and week. A team lead can only do this for his own vessels.
@@ -239,6 +258,22 @@ enum OrderStatus {
   DONE
   IN_PROGRESS
   PLANNED
+}
+
+type PersonalAccessToken {
+  createdAt: DateTime!
+  id: ID!
+
+  """The token's last four characters"""
+  lastFour: String!
+
+  """When an AI client last used it; null if never"""
+  lastUsedAt: DateTime
+
+  """
+  What you called it, e.g. "Claude on my laptop"
+  """
+  name: String!
 }
 
 """A photo attached to a status update"""
@@ -336,6 +371,9 @@ type Query {
 
   """The logged-in user"""
   me: User!
+
+  """Your personal access tokens, newest first"""
+  myAccessTokens: [PersonalAccessToken!]!
   order(id: ID!): Order
 
   """

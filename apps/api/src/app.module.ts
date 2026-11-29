@@ -3,6 +3,7 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
+import { AccessTokensModule } from './access-tokens/access-tokens.module';
 import { AuthModule } from './auth/auth.module';
 import { Env, validateEnv } from './config/env';
 import { formatGraphqlError } from './graphql/format-graphql-error';
@@ -55,6 +56,7 @@ import { VesselsModule } from './vessels/vessels.module';
     PhotosModule,
     StaffingModule,
     McpModule,
+    AccessTokensModule,
   ],
 })
 export class AppModule {}

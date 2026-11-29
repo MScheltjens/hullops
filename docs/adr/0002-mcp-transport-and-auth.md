@@ -29,9 +29,21 @@ What the solution has to offer:
 **Authentication: a bearer token checked by the existing global `AuthGuard`.** `/mcp` is not `@Public()`, so the guard checks the `Authorization: Bearer …` header before any MCP code runs, exactly as it does for GraphQL. Without a valid token the client gets a 401. The guard also looks the user up on every request, so a deactivated user is refused even while their token is still valid.
 
 - **For the spike** the token is the normal login JWT. That proved the path end to end: `claude mcp add --transport http … --header "Authorization: Bearer …"` followed by the `ping` tool answering `pong: Lena Hoffmann (PROJECT_LEAD)`.
-- **For real use** each user gets **personal access tokens** (#41). They are long-lived and named ("Claude on my laptop"), and they are stored as a hash so the user can revoke them one at a time. The guard will accept a personal access token as well as a JWT, so the MCP code itself doesn't change.
+- **For real use** each user gets **personal access tokens** (#41). They are long-lived and named ("Claude on my laptop"), and they are stored as a hash so the user can revoke them one at a time. The guard accepts a personal access token as well as a JWT, so the MCP code itself didn't change. See [Personal access tokens](#personal-access-tokens-41) below for how they work.
 
 **OAuth is not used for now** (see below). The token check sits behind the guard, so adding OAuth later changes how a token is issued and checked, not the tools.
+
+### Personal access tokens (#41)
+
+Added after the spike. What was decided:
+
+- **Format:** `hop_` plus 32 random bytes in base64url ([`personal-access-token.ts`](../../apps/api/src/auth/personal-access-token.ts)). The prefix lets the guard tell a personal access token from a JWT (which starts with `eyJ`) without trying to verify it, and makes a leaked token easy to recognise, for example by secret scanners. base64url has no `+`, `/` or `=`, which cause trouble in headers and shell commands.
+- **Stored as a SHA-256 hash, not scrypt.** Passwords need a slow hash because people choose guessable ones. A token is 256 random bits that nobody can guess, so a fast hash is just as safe, and because it is deterministic the guard finds the token with one lookup on the unique `tokenHash` column. The table also keeps the last four characters, so the list can show which token is which.
+- **Only on `/mcp`.** Endpoints accept a personal access token only when they are marked `@AcceptPersonalAccessToken()`, and only `McpController` is. On GraphQL the guard refuses one before any database lookup. So a token copied into an AI client's config can't do everything the web app can, and in particular can't create more tokens or revoke the owner's other ones: those mutations live on GraphQL.
+- **Checked on every request:** the token's row, with its user, in one query. A revoked token has no row (revoking deletes it), and a deactivated user is refused as with a JWT. Each use updates `lastUsedAt`.
+- **Owned by one user.** `myAccessTokens`, `createAccessToken` and `revokeAccessToken` work only on the caller's own tokens; nobody, not even an admin, sees or revokes someone else's. To cut a person off, deactivate them. Someone else's token id gets the same "not found" as an unknown one. At most 10 tokens per user.
+- **No expiry date** for now: tokens last until they are revoked or their owner is deactivated, and `lastUsedAt` shows the stale ones. An optional expiry can be added later without changing the format.
+- **The public demo** shares its seed accounts between visitors, so the nightly reset deletes every token, also those of the seed users.
 
 ## Alternatives considered
 
@@ -48,6 +60,6 @@ What the solution has to offer:
 - The API has a new endpoint, `/mcp`. It is covered by the global `AuthGuard` like every other endpoint, so forgetting to protect it is impossible.
 - Every tool must follow the epic's rule: call the existing services, filter through `visibleVesselsWhere`, and return "nothing" or "not found" for what the user can't see, never a different error. Tool e2e tests use the official MCP client (`@modelcontextprotocol/client`) against a listening app, the same code real clients use.
 - Nest's body parser has already read the request, so the controller hands the parsed body to the SDK's Node adapter (`toNodeHandler`). Changing the body parser setup can break `/mcp`, and the MCP e2e tests catch that.
-- Until #41 ships, connecting a client means copying a JWT by hand, and it stops working after 8 hours. That is fine for development, but not for the demo.
+- Connecting a client means creating a personal access token on the **AI assistants** page of the web app and copying it into the client once (#41). Before that, it meant copying a JWT that stopped working after 8 hours.
 - The JWT or personal access token ends up in the client's config (e.g. `~/.claude.json`). This is one reason personal access tokens must be revocable one at a time.
 - Moving to OAuth later would mean an authorization server and the MCP discovery endpoints (`/.well-known/oauth-protected-resource`). The tools and the guard's "who is this user" contract stay the same.

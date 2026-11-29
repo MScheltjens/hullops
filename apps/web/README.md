@@ -14,6 +14,7 @@ pnpm dev                     # http://localhost:3000
 pnpm build                   # production build
 pnpm typecheck               # types, including translation completeness
 pnpm lint                    # ESLint
+pnpm format                  # Prettier (pnpm format:check only checks)
 pnpm test                    # unit tests (Vitest)
 pnpm test:e2e                # browser tests (Playwright), see Testing
 ```
@@ -76,6 +77,7 @@ apps/web/
             ├── orders/    order overview, details with status updates and photos, new order
             ├── vessels/   vessels
             ├── planning/  weekly staffing and crew plan
+            ├── access-tokens/  AI assistants: personal access tokens for MCP
             └── admin/     user management
 ```
 

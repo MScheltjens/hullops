@@ -56,6 +56,49 @@ sequenceDiagram
 - **The API trusts no one.** The global [`AuthGuard`](../apps/api/src/auth/auth.guard.ts) runs on every request except those marked `@Public()`. It verifies the JWT and then loads the user ([`auth.service.ts`](../apps/api/src/auth/auth.service.ts)), so deactivating a user ends their sessions at once, not when the token expires. `@Roles(...)` then limits endpoints to certain roles.
 - **Language.** After login the UI uses the user's `locale` setting, not the browser's.
 
+### An AI assistant over MCP
+
+An assistant such as Claude Code doesn't log in. It sends a personal access token that its user created on the **AI assistants** page and pasted into the client's config once.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User (browser)
+    participant W as Web server
+    participant C as AI client<br/>(e.g. Claude Code)
+    participant A as API<br/>(AuthGuard)
+    participant DB as Postgres
+
+    Note over U,DB: Create a token (once)
+    U->>W: AI assistants page: create "Claude on my laptop"
+    W->>A: mutation createAccessToken, Bearer JWT from the cookie
+    A->>DB: store SHA-256 hash and last four characters
+    A-->>W: hop_… token (only now)
+    W-->>U: token and claude mcp add command, shown once
+    U->>C: run the command (token saved in ~/.claude.json)
+
+    Note over U,DB: Every tool call
+    C->>A: POST /mcp, Authorization: Bearer hop_…
+    A->>A: hop_ prefix: a personal access token<br/>endpoint marked @AcceptPersonalAccessToken?
+    alt not /mcp (e.g. GraphQL)
+        A-->>C: 401, before any database lookup
+    else /mcp
+        A->>DB: token by hash, with its user
+        alt revoked (no row) or user deactivated
+            A-->>C: 401
+        else valid
+            A->>DB: set lastUsedAt
+            A->>A: McpServer built for this user
+            A->>DB: tool queries filtered by visibleVesselsWhere
+            A-->>C: tool result
+        end
+    end
+```
+
+- **Only for `/mcp`.** A token kept in an AI client's config can't use GraphQL, so it can't create more tokens or revoke the user's other ones ([`auth.guard.ts`](../apps/api/src/auth/auth.guard.ts)).
+- **Shown once, stored as a hash.** The web app passes the new token to the browser on purpose, because the user has to copy it; afterwards only its last four characters are shown ([`access-tokens/`](../apps/web/src/app/(app)/access-tokens)).
+- **Revoking deletes the row**, and the active check is the same as for a JWT, so both cut the client off at the next request.
+
 ## Which vessels a user sees
 
 One rule decides what someone sees of the work: [`visibleVesselsWhere`](../apps/api/src/vessels/vessel-scope.ts). It returns a Prisma filter, which every query on orders, vessels, staffing and the crew plan includes. So it's one database query, and the rule can't drift apart between screens.

@@ -64,7 +64,8 @@ apps/api/
 │   ├── prisma/                PrismaService: the single database client
 │   ├── graphql/               GraphQL enums and error formatting
 │   ├── common/                small helpers shared by features (weeks as Mondays)
-│   ├── auth/                  login, JWT guard, @Public/@Roles/@CurrentUser
+│   ├── access-tokens/         personal access tokens for MCP: create, list, revoke
+│   ├── auth/                  login, JWT and personal access token guard, @Public/@Roles/@CurrentUser
 │   ├── health/                GET /health
 │   ├── mcp/                   MCP server on /mcp; one file per tool in tools/
 │   ├── orders/                orders feature; business rules in order-rules.ts
@@ -132,7 +133,7 @@ Defined in [`prisma/schema.prisma`](prisma/schema.prisma):
 
 ## Authentication
 
-Every endpoint requires login, except the `login` mutation and `GET /health`. That includes the [MCP endpoint](#mcp-server).
+Every endpoint requires login, except the `login` mutation and `GET /health`. That includes the [MCP endpoint](#mcp-server), which also accepts [personal access tokens](#personal-access-tokens).
 
 1. Log in. The demo users from the seed all have the password `hullops-dev`:
 
@@ -171,6 +172,7 @@ How it works (see [`src/auth/`](src/auth)):
 
 - **Secure by default.** A global guard ([`auth.guard.ts`](src/auth/auth.guard.ts)) runs before every endpoint. Endpoints are opened with `@Public()` and restricted further with `@Roles('PROJECT_LEAD')`. A new endpoint is protected without anyone having to remember it.
 - **Tokens** are JWTs signed with `JWT_SECRET` (HS256 only). They contain just the user id. The user is loaded from the database on every request, so a deleted user or a changed role takes effect immediately.
+- **Personal access tokens** (`hop_…`) are for AI clients and only work on `/mcp`; GraphQL refuses them. See [below](#personal-access-tokens).
 - **Passwords** are hashed with scrypt ([`password.ts`](src/auth/password.ts)). The database client never loads `passwordHash` unless a query asks for it explicitly, and only the login does. The field doesn't exist in the GraphQL schema.
 - **No hints for attackers.** A wrong password and an unknown email get the same error, `Invalid email or password`, and take the same time.
 
@@ -308,21 +310,36 @@ The mapping lives in [`src/graphql/format-graphql-error.ts`](src/graphql/format-
 - **One file per tool** in [`src/mcp/tools/`](src/mcp/tools), registered in `createHullOpsMcpServer`. The tool's `description` is what the assistant reads to decide when to use it, so write it for that reader.
 - **Tools so far:** `ping`, which answers `pong: <name> (<role>)` to check the connection and the login.
 
-### Connect Claude Code
+### Personal access tokens
 
-Until personal access tokens exist (#41), the token is a normal login token, which expires after `JWT_EXPIRES_IN_HOURS`. With the API running (`pnpm start:dev`):
+An AI client logs in with a personal access token: long-lived, named ("Claude on my laptop"), and revocable one at a time. Users manage them on the **AI assistants** page of the web app (in the settings menu), or through GraphQL:
 
-```bash
-export HULLOPS_TOKEN=$(curl -s localhost:4000/graphql -H 'Content-Type: application/json' \
-  -d '{"query":"mutation{login(input:{email:\"lena.hoffmann@hullops.example\",password:\"hullops-dev\"}){accessToken}}"}' \
-  | jq -r .data.login.accessToken)
-[ -n "$HULLOPS_TOKEN" ] || echo "Login failed: the token is empty"
-
-claude mcp add --transport http --scope local hullops http://localhost:4000/mcp \
-  --header "Authorization: Bearer $HULLOPS_TOKEN"
+```graphql
+mutation { createAccessToken(input: { name: "Claude on my laptop" }) { token accessToken { id lastFour } } }
+query { myAccessTokens { id name lastFour createdAt lastUsedAt } }
+mutation { revokeAccessToken(id: "…") }
 ```
 
-`claude mcp get hullops` should show **Connected**. In a new session (or after `/mcp` → Reconnect), ask "ping hullops". When the token expires, the server shows a 401: run `claude mcp remove hullops -s local` and the steps above again. The token is stored in your own `~/.claude.json`, never in the repository.
+- **Shown once.** `token` is only in the answer to `createAccessToken`. The database keeps its SHA-256 hash and last four characters ([`personal-access-token.ts`](src/auth/personal-access-token.ts) explains why a fast hash is safe here).
+- **Only for `/mcp`.** The guard accepts a token only on endpoints marked `@AcceptPersonalAccessToken()`, which only `McpController` is. On GraphQL it gets a 401, so a token in an AI client's config can't create or revoke tokens.
+- **Cut off at once** when it is revoked or its owner is deactivated. Each use records `lastUsedAt`.
+- **Your own only:** nobody, not even an admin, lists or revokes someone else's tokens. At most 10 per user.
+
+The decisions and alternatives are in [ADR 0002](../../docs/adr/0002-mcp-transport-and-auth.md#personal-access-tokens-41).
+
+### Connect Claude Code
+
+1. With the API and the web app running, log in, open the settings menu (top right) → **AI assistants**, and create a token.
+2. Copy the **command for Claude Code** shown with it and run it. It looks like this:
+
+   ```bash
+   claude mcp add --transport http --scope local hullops http://localhost:4000/mcp \
+     --header "Authorization: Bearer hop_…"
+   ```
+
+`claude mcp get hullops` should show **Connected**. In a new session (or after `/mcp` → Reconnect), ask "ping hullops". The token is stored in your own `~/.claude.json` (`--scope local`), never in the repository. To replace it, run `claude mcp remove hullops -s local` and add it again with a new one; revoke the old one on the same page.
+
+A login JWT also still works on `/mcp`, for a quick check without the web app, but it expires after `JWT_EXPIRES_IN_HOURS`.
 
 ## Testing
 

@@ -4,12 +4,15 @@ import { fitWithin, MAX_PHOTO_BYTES, photoProblem } from "./photos";
 describe("photoProblem", () => {
   const photo = (type: string, size = 1000) => ({ type, size });
 
-  it.each(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"])(
-    "accepts %s",
-    (type) => {
-      expect(photoProblem(photo(type))).toBeNull();
-    },
-  );
+  it.each([
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/heic",
+    "image/heif",
+  ])("accepts %s", (type) => {
+    expect(photoProblem(photo(type))).toBeNull();
+  });
 
   it("refuses a file that isn't a photo", () => {
     expect(photoProblem(photo("application/pdf"))).toBe("wrongType");

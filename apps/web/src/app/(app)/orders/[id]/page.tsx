@@ -182,7 +182,9 @@ export default async function OrderDetailPage({
           <Item label={t("createdBy")}>{order.createdBy.name}</Item>
           {order.cleaningDetails && (
             <>
-              <Item label={tForm("method")}>{order.cleaningDetails.method}</Item>
+              <Item label={tForm("method")}>
+                {order.cleaningDetails.method}
+              </Item>
               <Item label={tForm("surface")}>
                 {order.cleaningDetails.surface}
               </Item>
@@ -191,7 +193,9 @@ export default async function OrderDetailPage({
           {order.protectionDetails && (
             <>
               <Item label={tForm("kind")}>
-                {tForm(`kinds.${order.protectionDetails.kind}` as "kinds.COATING")}
+                {tForm(
+                  `kinds.${order.protectionDetails.kind}` as "kinds.COATING",
+                )}
               </Item>
               <Item label={tForm("protectedItem")}>
                 {order.protectionDetails.protectedItem}
@@ -206,7 +210,9 @@ export default async function OrderDetailPage({
               <Item label={tForm("coatingProduct")}>
                 {order.protectionDetails.coatingProduct}
               </Item>
-              <Item label={tForm("layers")}>{order.protectionDetails.layers}</Item>
+              <Item label={tForm("layers")}>
+                {order.protectionDetails.layers}
+              </Item>
               <Item label={tForm("targetThicknessUm")}>
                 {order.protectionDetails.targetThicknessUm}
               </Item>

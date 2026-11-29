@@ -122,8 +122,6 @@ describe("canEnterRequest", () => {
     expect(canEnterRequest({ id: "heinz", role: "WORKER" }, vessel)).toBe(
       false,
     );
-    expect(canEnterRequest({ id: "heinz", role: "ADMIN" }, vessel)).toBe(
-      false,
-    );
+    expect(canEnterRequest({ id: "heinz", role: "ADMIN" }, vessel)).toBe(false);
   });
 });

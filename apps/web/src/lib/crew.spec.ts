@@ -65,7 +65,11 @@ describe("stillNeeded", () => {
 });
 
 describe("plannedCandidates", () => {
-  const row = (person: typeof anna, serviceTypes: string[], vessel = nordlicht) => ({
+  const row = (
+    person: typeof anna,
+    serviceTypes: string[],
+    vessel = nordlicht,
+  ) => ({
     user: { ...person, serviceTypes },
     vessel,
   });

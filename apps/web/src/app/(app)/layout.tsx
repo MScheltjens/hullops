@@ -41,27 +41,27 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             {/* HR doesn't see the work; the API refuses it too. */}
             {seesWork(user.role) && (
               <>
-            <Link
-              href="/orders"
-              className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
-            >
-              {t("nav.orders")}
-            </Link>
-            <Link
-              href="/vessels"
-              className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
-            >
-              {t("nav.vessels")}
-            </Link>
-            {/* Workers don't plan; the page and the API check too. */}
-            {seesPlanning(user.role) && (
-              <Link
-                href="/planning"
-                className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
-              >
-                {t("nav.planning")}
-              </Link>
-            )}
+                <Link
+                  href="/orders"
+                  className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                >
+                  {t("nav.orders")}
+                </Link>
+                <Link
+                  href="/vessels"
+                  className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                >
+                  {t("nav.vessels")}
+                </Link>
+                {/* Workers don't plan; the page and the API check too. */}
+                {seesPlanning(user.role) && (
+                  <Link
+                    href="/planning"
+                    className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                  >
+                    {t("nav.planning")}
+                  </Link>
+                )}
               </>
             )}
             {/* Administrators and HR manage users; the page and the API check too. */}

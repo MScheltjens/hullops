@@ -53,7 +53,10 @@ describe("buildCreateOrderInput", () => {
       ]),
     );
 
-    expect(input.cleaning).toEqual({ method: "high-pressure", surface: "hull" });
+    expect(input.cleaning).toEqual({
+      method: "high-pressure",
+      surface: "hull",
+    });
     expect(input.protection).toBeUndefined();
   });
 

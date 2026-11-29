@@ -6,7 +6,6 @@ import { STATUS_FLOW } from "@/lib/order-status";
 import { SERVICE_TYPES, type ServiceType } from "@/lib/service-types";
 import { StatusBadge, type Status } from "./status-badge";
 
-
 interface OrderRow {
   id: string;
   title: string;
@@ -36,7 +35,8 @@ function pick<T extends string>(
   value: string | string[] | undefined,
   allowed: readonly T[],
 ): T | undefined {
-  return typeof value === "string" && (allowed as readonly string[]).includes(value)
+  return typeof value === "string" &&
+    (allowed as readonly string[]).includes(value)
     ? (value as T)
     : undefined;
 }
@@ -176,7 +176,9 @@ export default async function OrdersPage({
                     {order.team.length > 0 ? (
                       order.team.map((member) => member.name).join(", ")
                     ) : (
-                      <span className="text-zinc-400 italic">{t("noTeam")}</span>
+                      <span className="text-zinc-400 italic">
+                        {t("noTeam")}
+                      </span>
                     )}
                   </div>
                   {order.commentCount > 0 && (
@@ -193,10 +195,18 @@ export default async function OrdersPage({
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
                 <tr>
-                  <th className="px-4 py-3 font-medium">{t("columns.order")}</th>
-                  <th className="px-4 py-3 font-medium">{t("columns.vessel")}</th>
-                  <th className="px-4 py-3 font-medium">{t("columns.service")}</th>
-                  <th className="px-4 py-3 font-medium">{t("columns.status")}</th>
+                  <th className="px-4 py-3 font-medium">
+                    {t("columns.order")}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t("columns.vessel")}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t("columns.service")}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t("columns.status")}
+                  </th>
                   <th className="px-4 py-3 font-medium">{t("columns.due")}</th>
                   <th className="px-4 py-3 font-medium">{t("columns.team")}</th>
                 </tr>
@@ -212,7 +222,9 @@ export default async function OrdersPage({
                         {order.title}
                       </Link>
                       <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                        {[order.shipyard, order.berth].filter(Boolean).join(" · ")}
+                        {[order.shipyard, order.berth]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </div>
                       {order.commentCount > 0 && (
                         <div className="text-xs text-sky-700 dark:text-sky-400">
@@ -243,7 +255,9 @@ export default async function OrdersPage({
                       {order.team.length > 0 ? (
                         order.team.map((member) => member.name).join(", ")
                       ) : (
-                        <span className="text-zinc-400 italic">{t("noTeam")}</span>
+                        <span className="text-zinc-400 italic">
+                          {t("noTeam")}
+                        </span>
                       )}
                     </td>
                   </tr>

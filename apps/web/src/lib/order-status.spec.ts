@@ -28,9 +28,7 @@ describe("canChangeTeam", () => {
     expect(canChangeTeam({ id: "heinz", role: "TEAM_LEAD" }, vessel)).toBe(
       true,
     );
-    expect(canChangeTeam({ id: "ute", role: "TEAM_LEAD" }, vessel)).toBe(
-      false,
-    );
+    expect(canChangeTeam({ id: "ute", role: "TEAM_LEAD" }, vessel)).toBe(false);
     expect(
       canChangeTeam({ id: "heinz", role: "TEAM_LEAD" }, { teamLead: null }),
     ).toBe(false);

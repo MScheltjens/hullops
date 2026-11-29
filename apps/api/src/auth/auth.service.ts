@@ -74,4 +74,17 @@ export class AuthService {
     // A deactivated user's tokens stop working at once, not when they expire.
     return user?.active ? user : null;
   }
+
+  /**
+   * Returns the user a personal access token belongs to, or null if no such
+   * token exists or its user has been deactivated. Records when the token
+   * was last used, so the settings page can show stale tokens.
+   *
+   * EXERCISE (#41): see the it.todo cases in auth.service.spec.ts.
+   */
+  async authenticatePersonalAccessToken(
+    _token: string,
+  ): Promise<AuthUser | null> {
+    throw new Error('Not implemented yet (#41)');
+  }
 }

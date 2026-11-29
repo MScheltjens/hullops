@@ -145,4 +145,16 @@ describe('AuthService', () => {
       await expect(service.authenticate('not-a-jwt')).resolves.toBeNull();
     });
   });
+
+  // EXERCISE (#41): turn these into real tests, then make them pass.
+  // Tip: add `personalAccessToken: { findUnique: jest.fn(), update: jest.fn() }`
+  // to the `prisma` mock above, and build a token with
+  // generatePersonalAccessToken() from './personal-access-token'.
+  describe('authenticatePersonalAccessToken', () => {
+    it.todo('looks the token up by its hash, never by the token itself');
+    it.todo('returns the user the token belongs to');
+    it.todo('returns null for a token that does not exist (or was revoked)');
+    it.todo('returns null when the user has been deactivated');
+    it.todo('records when the token was last used');
+  });
 });

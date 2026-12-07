@@ -84,7 +84,10 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
           {t("serviceAreas")}
         </legend>
         {SERVICE_TYPES.map((type) => (
-          <label key={type} className="flex min-h-11 items-center gap-3 text-sm">
+          <label
+            key={type}
+            className="flex min-h-11 items-center gap-3 text-sm"
+          >
             <input
               className="size-5"
               type="checkbox"

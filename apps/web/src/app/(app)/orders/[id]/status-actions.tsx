@@ -39,9 +39,7 @@ type FormState = Omit<UpdateStatusState, "error"> & {
 };
 
 /** A picked file that can't be added, shown until the next pick. */
-type PickProblem =
-  | { kind: PhotoProblem; name: string }
-  | { kind: "tooMany" };
+type PickProblem = { kind: PhotoProblem; name: string } | { kind: "tooMany" };
 
 /**
  * The buttons a team member uses on site: move the order one step forward,
@@ -75,7 +73,9 @@ export function StatusActions({
 
   const setProgress = (id: string, progress: number) =>
     setPhotos((current) =>
-      current.map((photo) => (photo.id === id ? { ...photo, progress } : photo)),
+      current.map((photo) =>
+        photo.id === id ? { ...photo, progress } : photo,
+      ),
     );
 
   /**

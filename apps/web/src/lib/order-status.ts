@@ -17,8 +17,7 @@ export type ForwardStatus = Exclude<Status, "PLANNED">;
 export function nextStatus(status: Status): ForwardStatus | undefined {
   // Only PLANNED is never "next", and nothing precedes it in the flow.
   return STATUS_FLOW[STATUS_FLOW.indexOf(status) + 1] as
-    | ForwardStatus
-    | undefined;
+    ForwardStatus | undefined;
 }
 
 /**

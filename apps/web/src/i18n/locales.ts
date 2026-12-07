@@ -8,7 +8,10 @@ export const DEFAULT_LOCALE: AppLocale = "en";
  * upper-case codes. `satisfies` makes each code one of LOCALES in upper
  * case, so a typo here is a compile error.
  */
-export const USER_LOCALES = ["EN", "DE"] as const satisfies readonly Uppercase<AppLocale>[];
+export const USER_LOCALES = [
+  "EN",
+  "DE",
+] as const satisfies readonly Uppercase<AppLocale>[];
 export type UserLocale = (typeof USER_LOCALES)[number];
 
 const isAppLocale = (value: string): value is AppLocale =>

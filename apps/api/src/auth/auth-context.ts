@@ -24,9 +24,18 @@ export function getRequest(context: ExecutionContext): AuthRequest {
 
 export const IS_PUBLIC = 'isPublic';
 export const ROLES = 'roles';
+export const ACCEPTS_PERSONAL_ACCESS_TOKEN = 'acceptsPersonalAccessToken';
 
 /** Opens an endpoint to visitors who aren't logged in. */
 export const Public = () => SetMetadata(IS_PUBLIC, true);
+
+/**
+ * Lets an endpoint accept a personal access token as well as a login JWT.
+ * Only `/mcp` uses it (#41): a token pasted into an AI client's config must
+ * not also open GraphQL, where it could do everything the web app can.
+ */
+export const AcceptPersonalAccessToken = () =>
+  SetMetadata(ACCEPTS_PERSONAL_ACCESS_TOKEN, true);
 
 /** Restricts an endpoint to users with one of these roles. */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES, roles);

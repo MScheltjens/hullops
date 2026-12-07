@@ -77,9 +77,9 @@ describe("buildUpdateUserInput", () => {
 
   it("sends an empty list when every service area is unchecked", () => {
     // Unchecking everything must clear the areas, not leave them unchanged.
-    expect(buildUpdateUserInput("u", form([["name", "X"]])).serviceTypes).toEqual(
-      [],
-    );
+    expect(
+      buildUpdateUserInput("u", form([["name", "X"]])).serviceTypes,
+    ).toEqual([]);
   });
 });
 

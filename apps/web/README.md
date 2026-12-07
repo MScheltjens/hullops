@@ -14,14 +14,15 @@ pnpm dev                     # http://localhost:3000
 pnpm build                   # production build
 pnpm typecheck               # types, including translation completeness
 pnpm lint                    # ESLint
+pnpm format                  # Prettier (pnpm format:check only checks)
 pnpm test                    # unit tests (Vitest)
 pnpm test:e2e                # browser tests (Playwright), see Testing
 ```
 
 Log in with a demo user from the API seed, e.g. `lena.hoffmann@hullops.example` (German) or `tom.dejong@hullops.example` (English); the password is `hullops-dev`.
 
-| Variable | Default | Description |
-|---|---|---|
+| Variable  | Default                         | Description                               |
+| --------- | ------------------------------- | ----------------------------------------- |
 | `API_URL` | `http://localhost:4000/graphql` | The GraphQL API. Only used on the server. |
 
 ## How it works
@@ -76,6 +77,7 @@ apps/web/
             ├── orders/    order overview, details with status updates and photos, new order
             ├── vessels/   vessels
             ├── planning/  weekly staffing and crew plan
+            ├── access-tokens/  AI assistants: personal access tokens for MCP
             └── admin/     user management
 ```
 

@@ -58,7 +58,10 @@ export async function graphqlRequest<T>(
     );
   }
   if (!body.data) {
-    throw new ApiError(`Unexpected API response (${response.status})`, "UNKNOWN");
+    throw new ApiError(
+      `Unexpected API response (${response.status})`,
+      "UNKNOWN",
+    );
   }
   return body.data;
 }

@@ -7,6 +7,15 @@
     "intro": "Orders and the weekly crew plan for project leads. Coming soon."
   },
   "notFound": {
-    "title": "Page not found"
+    "title": "Page not found",
+    "message": "This page doesn't exist or is no longer available."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "message": "This page couldn't be loaded. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "nav": {
+    "home": "Back to start"
   }
 }

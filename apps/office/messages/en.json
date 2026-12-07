@@ -5,5 +5,8 @@
   "home": {
     "title": "Planning",
     "intro": "Orders and the weekly crew plan for project leads. Coming soon."
+  },
+  "notFound": {
+    "title": "Page not found"
   }
 }

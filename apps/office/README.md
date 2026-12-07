@@ -2,7 +2,7 @@
 
 The desktop app for project leads in [HullOps](../../README.md): orders and the weekly crew plan on a big screen. A single-page app built with React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query and use-intl. The plan is in [`docs/office-app-plan.md`](../../docs/office-app-plan.md).
 
-> **Status:** scaffold only (#90): an app shell with a placeholder page, in English and German. Login follows in #92.
+> **Status:** scaffold (#90): an app shell with a placeholder page, a not-found and an error page (#101), in English and German. Login follows in #92.
 
 ## Development
 
@@ -31,9 +31,21 @@ The browser only ever talks to the app's own origin. In development, Vite's `ser
 
 Unlike the Next.js app, this app has no server: everything in the bundle is public. Vite only puts variables prefixed with `VITE_` into the bundle (`import.meta.env.VITE_…`), so **never put a secret in a `VITE_` variable**. Settings only the dev server needs, such as `API_PROXY_TARGET`, have no prefix.
 
-### Providers
+### Providers and routes
 
-[`src/main.tsx`](src/main.tsx) wraps the app in `IntlProvider` (translations), `QueryClientProvider` (TanStack Query, for data from the API) and `BrowserRouter`. Routes and the layout are in [`src/App.tsx`](src/App.tsx); each page is its own file in [`src/pages/`](src/pages), shared UI goes in [`src/components/`](src/components).
+[`src/main.tsx`](src/main.tsx) wraps the app in `IntlProvider` (translations), `QueryClientProvider` (TanStack Query, for data from the API) and `RouterProvider`. The routes are one table in [`src/routes.tsx`](src/routes.tsx), in React Router's data mode; [`Layout`](src/components/Layout.tsx) draws the header around every page. Each page is its own file in [`src/pages/`](src/pages), shared UI goes in [`src/components/`](src/components).
+
+### Errors
+
+A crash should never leave a blank white page. There are three layers:
+
+| Fails                             | Caught by                                                               | Shows                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| A page                            | the pathless route in `routes.tsx`                                      | [`ErrorPage`](src/pages/ErrorPage.tsx) inside the layout, so the header stays |
+| The layout                        | the root route                                                          | the same `ErrorPage`, without the header                                      |
+| A provider, or `ErrorPage` itself | [`AppErrorBoundary`](src/components/AppErrorBoundary.tsx) in `main.tsx` | a fixed English/German message, as translations may be what failed            |
+
+"Try again" reloads the page, which resets the router and the query cache and picks up a new deploy. The error itself is only shown in development. This is why the app uses data mode (`createBrowserRouter`): `<BrowserRouter>` has no error boundaries.
 
 ### Languages
 

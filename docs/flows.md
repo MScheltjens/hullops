@@ -56,6 +56,45 @@ sequenceDiagram
 - **The API trusts no one.** The global [`AuthGuard`](../apps/api/src/auth/auth.guard.ts) runs on every request except those marked `@Public()`. It verifies the JWT and then loads the user ([`auth.service.ts`](../apps/api/src/auth/auth.service.ts)), so deactivating a user ends their sessions at once, not when the token expires. `@Roles(...)` then limits endpoints to certain roles.
 - **Language.** After login the UI uses the user's `locale` setting, not the browser's.
 
+### The office app (planned, #92)
+
+The office app (`apps/office`) is a single-page app without a server of its own, so it can't hide the token the way the web app does. Instead it talks only to its own origin, a rewrite forwards `/graphql` to the API, and the API keeps the session in an httpOnly cookie. Why, and the options that were rejected: [ADR 0003](adr/0003-auth-for-browser-clients.md).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Project lead (browser, SPA)
+    participant R as Office host<br/>(Vite proxy / Vercel rewrite)
+    participant A as API<br/>(AuthGuard)
+    participant DB as Postgres
+
+    Note over U,DB: Log in
+    U->>R: POST /graphql startSession(email, password)
+    R->>A: forwarded unchanged
+    A->>DB: user by email, with password hash
+    A-->>R: Set-Cookie: session (HttpOnly, SameSite=Strict, Path=/graphql)<br/>body: user and expiry, no token
+    R-->>U: forwarded, the browser stores the cookie for its own origin
+
+    Note over U,DB: Every later API call
+    U->>R: POST /graphql (cookie sent automatically, same origin)
+    R->>A: forwarded with the cookie
+    A->>A: no Authorization header, so read the cookie (GraphQL only)<br/>then as always: verify the JWT, active user, @Roles
+    alt invalid, expired or deactivated
+        A-->>U: UNAUTHENTICATED, the SPA shows the login page
+    else valid
+        A->>DB: query filtered by visibleVesselsWhere
+        A-->>U: data
+    end
+
+    Note over U,DB: Log out
+    U->>R: POST /graphql endSession
+    R->>A: forwarded
+    A-->>U: Set-Cookie: session expired (the JWT itself stays valid until it expires)
+```
+
+- **The browser sees one site.** CORS doesn't come into it, and `SameSite=Strict` works in every browser. Apollo's `csrfPrevention` refuses requests that a form or a plain link could send.
+- **The cookie is for GraphQL only.** `/mcp` still needs the `Authorization` header, and the cookie only ever holds a login JWT, never a personal access token.
+
 ### An AI assistant over MCP
 
 An assistant such as Claude Code doesn't log in. It sends a personal access token that its user created on the **AI assistants** page and pasted into the client's config once.

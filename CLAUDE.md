@@ -83,6 +83,7 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 - Which vessels a user sees is one rule, `visibleVesselsWhere` in `src/vessels/vessel-scope.ts`: project leads and admins all, a team lead the vessels he leads, a worker the ones he's planned on (`CrewAssignment`) this week or next. Every query that reads orders, vessels, staffing or the crew plan must filter with it; out of sight returns `null` or nothing, never a different error.
 - `User.email` is a field resolver (`UsersResolver.email`, rule `canSeeEmail`): only the user themselves, admins and HR see it, everyone else gets `null`. Don't turn it back into a plain `@Field()`.
 - Personal access tokens (`hop_…`, `src/auth/personal-access-token.ts`, managed in `src/access-tokens/`) are for AI clients. The guard accepts them only on endpoints marked `@AcceptPersonalAccessToken()`, which only `McpController` is; GraphQL refuses them. Never add that decorator to a resolver. Only the SHA-256 hash is stored.
+- Browser clients without a server of their own (the planned `apps/office`, #88) follow `docs/adr/0003-auth-for-browser-clients.md`: same origin through a rewrite, the API sets an httpOnly `SameSite=Strict` cookie, and the guard reads it on GraphQL only, after the header. Never put a token in browser JavaScript or `localStorage`.
 - e2e tests log in through `test/auth-helpers.ts` (`createUserAndLogin`, `graphql(app, token)`).
 
 ## MCP (`apps/api/src/mcp/`)

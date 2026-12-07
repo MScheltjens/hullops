@@ -82,7 +82,8 @@ This is not built yet; see the [Roadmap](#roadmap).
 |---|---|
 | API ([`apps/api`](apps/api)) | NestJS, GraphQL (Apollo, code-first), Prisma 7, PostgreSQL 16 |
 | Web ([`apps/web`](apps/web)) | Next.js 16 (App Router, Server Actions), React 19, Tailwind CSS v4, next-intl (English/German) |
-| Tooling | pnpm workspaces, TypeScript, Jest, oxlint / ESLint, GitHub Actions |
+| Office ([`apps/office`](apps/office)) | React 19 + Vite single-page app, React Router, TanStack Query, Tailwind CSS v4, use-intl; in progress |
+| Tooling | pnpm workspaces, TypeScript, Jest, Vitest, oxlint / ESLint, GitHub Actions |
 
 ## Getting started
 
@@ -99,7 +100,7 @@ pnpm exec prisma generate                 # generate the typed database client
 pnpm exec prisma db seed                  # optional: demo users, vessels and orders
 cd ../..
 
-pnpm dev                                  # API on :4000, web on :3000
+pnpm dev                                  # API on :4000, web on :3000, office on :5173
 ```
 
 Then open:
@@ -124,7 +125,8 @@ The repo includes settings for VS Code and Cursor in [`.vscode/`](.vscode). When
 hullops/
 ├── apps/
 │   ├── api/            NestJS GraphQL API and the Prisma schema; see apps/api/README.md
-│   └── web/            Next.js frontend; see apps/web/README.md
+│   ├── web/            Next.js frontend; see apps/web/README.md
+│   └── office/         React + Vite desktop app for project leads; see apps/office/README.md
 ├── .github/workflows/  CI
 ├── .vscode/            editor settings and recommended extensions
 └── docker-compose.yml  local Postgres
@@ -135,7 +137,7 @@ hullops/
 Run these from the repository root:
 
 ```bash
-pnpm dev                     # run API and web in parallel
+pnpm dev                     # run API, web and office in parallel
 pnpm -r lint                 # lint all apps
 pnpm -r test                 # unit tests
 pnpm --filter api test:e2e   # API end-to-end tests (use their own hullops_test database)

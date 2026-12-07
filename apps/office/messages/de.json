@@ -1,0 +1,12 @@
+{
+  "app": {
+    "name": "HullOps Büro"
+  },
+  "home": {
+    "title": "Planung",
+    "intro": "Aufträge und Wochenplanung für Projektleiter. Folgt in Kürze."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden"
+  }
+}

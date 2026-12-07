@@ -17,6 +17,7 @@ HullOps is a planning tool for subcontractors working on shipyards. It's a portf
 pnpm 12 monorepo (`apps/*`), Node 24.
 
 - `apps/api`: NestJS (CommonJS), GraphQL, Prisma 7, PostgreSQL (via the root `docker-compose.yml`)
+- `apps/office`: React 19 + Vite SPA for project leads (React Router, TanStack Query, Tailwind CSS v4, use-intl, Vitest). Plan: `docs/office-app-plan.md`.
 - `apps/web`: Next.js 16 App Router, TypeScript, Tailwind CSS v4. This Next.js version has breaking changes compared with older ones, so read `apps/web/AGENTS.md` and the docs in `apps/web/node_modules/next/dist/docs/` before writing Next.js code.
 
 ## Workflow: issues → branch → PR
@@ -46,13 +47,14 @@ Don't close issues, change milestones or edit acceptance criteria yourself; ask 
 ```bash
 pnpm install
 docker compose up -d                    # Postgres 16 (user/pass/db: hullops) + RustFS photo storage on :9000 (console :9001)
-pnpm -r lint                            # api: oxlint --type-aware; web: eslint
-pnpm -r format                          # Prettier (api: single quotes via its .prettierrc; web: defaults)
-pnpm -r typecheck                       # api: tsc incl. tests; web: route types + tsc incl. translation completeness
+pnpm -r lint                            # api, office: oxlint --type-aware; web: eslint
+pnpm -r format                          # Prettier (api: single quotes via its .prettierrc; web, office: defaults)
+pnpm -r typecheck                       # api: tsc incl. tests; web: route types + tsc incl. translation completeness; office: tsc -b incl. translations
 pnpm -r test
 pnpm -r build
 pnpm --filter api start:dev             # API on :4000 (or $PORT)
 pnpm --filter web dev                   # web on :3000
+pnpm --filter office dev                # office on :5173, proxies /graphql to :4000 (or $API_PROXY_TARGET)
 
 # API tests use ESM Jest, so always run them through the package scripts
 pnpm --filter api test -- src/app.controller.spec.ts   # single file
@@ -103,6 +105,14 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 - i18n with next-intl, no locale in the URL: the language comes from `User.locale` (or Accept-Language before login). Add every UI string to both `messages/en.json` and `messages/de.json`; `pnpm typecheck` fails if German misses a key. Client Components only get the namespaces passed in `src/app/layout.tsx`.
 - Define each code list and limit once, next to the rule that uses it (no general `constants/` folder): `SERVICE_TYPES` in `lib/service-types.ts`, `STATUS_FLOW` in `lib/order-status.ts`, `USER_LOCALES` in `i18n/locales.ts`, and field limits as `*_FIELD_LIMITS` in the `lib/*-input.ts` of their form. Never write a `maxLength={…}` number in JSX. The limits mirror the API's validation until #82 generates them.
 - Photos go from the browser straight to object storage through signed URLs (`requestPhotoUploads`); the status update then sends only the keys. That needs a CORS rule on the bucket (`storage-init` in `docker-compose.yml`, `DEPLOYMENT.md` for R2). Shown with plain `<img>`, not `next/image`, because the signed URLs expire.
+
+## Office (`apps/office/`)
+
+- Pages live in `src/pages/` (one file each), shared UI in `src/components/`; routes in `src/App.tsx`.
+- A SPA without a server of its own: everything in the bundle is public. Only `VITE_`-prefixed variables reach the browser, so never put a secret in `import.meta.env`. Dev-server settings (`API_PROXY_TARGET`) have no prefix.
+- The browser talks only to its own origin: `/graphql` goes through Vite's `server.proxy` in dev and a host rewrite in production. No CORS for this app, and the session will be an httpOnly cookie the API sets (`docs/adr/0003-auth-for-browser-clients.md`, #92). Never keep a token in JavaScript or `localStorage`.
+- i18n with use-intl: add every string to both `messages/en.json` and `messages/de.json`; `pnpm typecheck` fails if German misses a key (`src/i18n/messages.ts`).
+- Tests are `src/**/*.test.{ts,tsx}` (Vitest, jsdom, no globals: import from `vitest`).
 
 ## Browser tests (`apps/web/e2e/`)
 

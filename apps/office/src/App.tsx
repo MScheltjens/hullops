@@ -1,9 +1,11 @@
 import { Route, Routes } from "react-router";
-import { useTranslations } from "use-intl";
+import Header from "@/components/Header";
+import HomePage from "@/pages/HomePage";
+import NotFoundPage from "@/pages/NotFoundPage";
 
 /**
- * The route table. Pages are added here as features land (#91 onwards);
- * for now there is a placeholder home and a not-found page.
+ * The layout and the route table. Each page is its own file in pages/;
+ * routes are added here as features land (#91 onwards).
  */
 export default function App() {
   return (
@@ -17,30 +19,4 @@ export default function App() {
       </main>
     </div>
   );
-}
-
-function Header() {
-  const t = useTranslations("app");
-  return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto max-w-6xl px-6 py-3 font-semibold">
-        {t("name")}
-      </div>
-    </header>
-  );
-}
-
-function HomePage() {
-  const t = useTranslations("home");
-  return (
-    <>
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p className="mt-2 text-slate-600">{t("intro")}</p>
-    </>
-  );
-}
-
-function NotFoundPage() {
-  const t = useTranslations("notFound");
-  return <h1 className="text-2xl font-semibold">{t("title")}</h1>;
 }

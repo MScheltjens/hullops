@@ -180,7 +180,7 @@ How it works (see [`src/auth/`](src/auth)):
 - **Tokens** are JWTs signed with `JWT_SECRET` (HS256 only). They contain just the user id. The user is loaded from the database on every request, so a deleted user or a changed role takes effect immediately.
 - **Cookie sessions** are for browser apps without a server of their own (the office app; [ADR 0003](../../docs/adr/0003-auth-for-browser-clients.md)). `startSession(input)` checks the password like `login`, but puts the JWT in an httpOnly `SameSite=Strict` cookie for `/graphql` ([`session-cookie.ts`](src/auth/session-cookie.ts)) and returns only the user and the expiry. `endSession` deletes the cookie. The guard reads the cookie only when there is no `Authorization` header, and only on GraphQL, never on `/mcp`.
 - **Personal access tokens** (`hop_…`) are for AI clients and only work on `/mcp`; GraphQL refuses them. See [below](#personal-access-tokens).
-- **Passwords** are hashed with scrypt ([`password.ts`](src/auth/password.ts)). The database client never loads `passwordHash` unless a query asks for it explicitly, and only the login does. The field doesn't exist in the GraphQL schema.
+- **Passwords** are hashed with scrypt at OWASP's cost (N=2^17, about 128 MB per hash) ([`password.ts`](src/auth/password.ts)). Tests (`NODE_ENV=test`, set by Jest) use N=2^10, so hashing tests don't time out under load; the cost is stored in each hash, so verifying works either way. The database client never loads `passwordHash` unless a query asks for it explicitly, and only the login does. The field doesn't exist in the GraphQL schema.
 - **No hints for attackers.** A wrong password and an unknown email get the same error, `Invalid email or password`, and take the same time.
 
 ## GraphQL API

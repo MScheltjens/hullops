@@ -1,4 +1,4 @@
-import { hashPassword, verifyPassword } from "./password";
+import { hashPassword, scryptCost, verifyPassword } from "./password";
 
 describe("password hashing", () => {
   let hash: string;
@@ -8,9 +8,19 @@ describe("password hashing", () => {
   });
 
   it("stores the algorithm, parameters, salt and hash", () => {
+    // Jest runs with NODE_ENV=test, so N is the lower test cost here.
     expect(hash).toMatch(
-      /^scrypt\$131072\$8\$1\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/,
+      /^scrypt\$1024\$8\$1\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/,
     );
+  });
+
+  it("accepts a hash made with the production cost", async () => {
+    // Made once with N=2^17, r=8, p=1, as production stores them.
+    const productionHash =
+      "scrypt$131072$8$1$YjeTi3xIzDNC29E3BzyBpw==$0Tnk45sDcNVVM67go6IbDBXDH8AnMB0fJYy2ooC2+h+w6xGalPeKRbsLPolTCsnW0t7R4rTFl2Dk/TpmDFgENg==";
+    await expect(
+      verifyPassword("correct horse battery staple", productionHash),
+    ).resolves.toBe(true);
   });
 
   it("never stores the password itself", () => {
@@ -42,5 +52,21 @@ describe("password hashing", () => {
     "scrypt$131072$8$1$c2FsdA==$",
   ])("rejects the malformed stored hash %p", async (stored) => {
     await expect(verifyPassword("anything", stored)).resolves.toBe(false);
+  });
+});
+
+describe("scryptCost", () => {
+  it("is OWASP's 2^17 outside tests", () => {
+    expect(scryptCost("production")).toBe(2 ** 17);
+    expect(scryptCost("development")).toBe(2 ** 17);
+  });
+
+  it("is the full cost when NODE_ENV is missing or unknown", () => {
+    expect(scryptCost(undefined)).toBe(2 ** 17);
+    expect(scryptCost("Test")).toBe(2 ** 17);
+  });
+
+  it("is low only for exactly 'test'", () => {
+    expect(scryptCost("test")).toBe(2 ** 10);
   });
 });

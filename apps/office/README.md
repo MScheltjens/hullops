@@ -2,7 +2,7 @@
 
 The desktop app for project leads in [HullOps](../../README.md): orders and the weekly crew plan on a big screen. A single-page app built with React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query and use-intl. The plan is in [`docs/office-app-plan.md`](../../docs/office-app-plan.md).
 
-> **Status:** scaffold (#90): an app shell with a placeholder page, a not-found and an error page (#101), in English and German. Login follows in #92.
+> **Status:** scaffold (#90): an app shell with a placeholder page, a not-found and an error page (#101), in English and German, and a typed GraphQL client (#91). Login follows in #92.
 
 ## Development
 
@@ -45,6 +45,41 @@ Two things check them:
 - **In `pnpm typecheck`** (and so in CI), `gql.tada check --tsconfig tsconfig.app.json` runs after `tsc -b`. Both are needed: `tsc` ignores editor plugins, so a query asking for a field the schema doesn't have still compiles. `gql.tada check` fails on it.
 
 When the API's schema changes, regenerate the package (`pnpm --filter @hullops/graphql generate`) and run `pnpm typecheck` here to find the office queries it breaks.
+
+### Talking to the API
+
+[`src/lib/api.ts`](src/lib/api.ts) has one function, `request`, which sends a `graphql()` document through [graphql-request](https://github.com/graffle-js/graffle) and returns its typed result. Pages call it inside TanStack Query:
+
+```tsx
+const ME = graphql(`
+  query {
+    me {
+      name
+    }
+  }
+`);
+
+const { data } = useQuery({ queryKey: ["me"], queryFn: () => request(ME) });
+```
+
+Variables are required only when the query has a required one, as with `apiAsUser` in `apps/web`. There is no token in this code: the session will be an httpOnly cookie that the browser sends by itself (#92).
+
+Why graphql-request and not Apollo or urql: TanStack Query already caches, so the client only has to send a request. Its one catch is that it needs an absolute URL, so `api.ts` builds `/graphql` on `window.location.origin`.
+
+### API errors
+
+Every failed request throws an [`ApiError`](src/lib/api-error.ts) with a `code` the app reacts to. The message is the API's, in English, for developers; pages show their own translated text per code.
+
+| `code`            | When                                                                                             | The app                               |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| `UNAUTHENTICATED` | No valid session                                                                                 | goes to the login page (#92)          |
+| `FORBIDDEN`       | This role may not do this                                                                        | shows that it's not allowed           |
+| `BAD_REQUEST`     | The input broke a rule; each rule is in `validationErrors`                                       | shows the rules next to the form      |
+| `UNKNOWN`         | Network down, a non-GraphQL response (e.g. a 502 from the proxy), or a code the app doesn't know | shows the error page with "Try again" |
+
+The codes are one list, `API_ERROR_CODES`, from which the `ApiErrorCode` type is derived: a misspelled code doesn't compile, and the list checks codes from the API at runtime. The API only sends the first three of its own; `INTERNAL_SERVER_ERROR` and anything else becomes `UNKNOWN`.
+
+Only `UNKNOWN` errors can go away by themselves, so queries retry only those, twice ([`src/lib/query-client.ts`](src/lib/query-client.ts)). Mutations never retry: a write that may already have reached the API must not happen twice.
 
 ### Errors
 

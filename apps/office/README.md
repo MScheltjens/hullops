@@ -11,7 +11,7 @@ The office app calls the [API](../api/README.md), which has to run on port 4000 
 ```bash
 pnpm dev             # http://localhost:5173
 pnpm build           # type-check and production build into dist/
-pnpm typecheck       # types, including translation completeness
+pnpm typecheck       # types, translation completeness, and GraphQL queries against the API schema
 pnpm lint            # oxlint --type-aware
 pnpm format          # Prettier (pnpm format:check only checks)
 pnpm test            # component and unit tests (Vitest + Testing Library)
@@ -34,6 +34,17 @@ Unlike the Next.js app, this app has no server: everything in the bundle is publ
 ### Providers and routes
 
 [`src/main.tsx`](src/main.tsx) wraps the app in `IntlProvider` (translations), `QueryClientProvider` (TanStack Query, for data from the API) and `RouterProvider`. The routes are one table in [`src/routes.tsx`](src/routes.tsx), in React Router's data mode; [`Layout`](src/components/Layout.tsx) draws the header around every page. Each page is its own file in [`src/pages/`](src/pages), shared UI goes in [`src/components/`](src/components).
+
+### Queries are checked against the schema
+
+Queries are written with `graphql()` from [`@hullops/graphql`](../../packages/graphql/README.md), the contract shared with `apps/web` ([ADR 0004](../../docs/adr/0004-shared-graphql-contract.md)). Their results and variables are typed from the API's schema, so there are no hand-written result types and no codegen step of this app's own.
+
+Two things check them:
+
+- **In the editor**, the `gql.tada/ts-plugin` gives autocomplete and red underlines inside `graphql()` calls. It is configured in [`tsconfig.app.json`](tsconfig.app.json), not `tsconfig.json`: here `tsconfig.json` only lists the project references, and `tsconfig.app.json` is the one that compiles `src/`.
+- **In `pnpm typecheck`** (and so in CI), `gql.tada check --tsconfig tsconfig.app.json` runs after `tsc -b`. Both are needed: `tsc` ignores editor plugins, so a query asking for a field the schema doesn't have still compiles. `gql.tada check` fails on it.
+
+When the API's schema changes, regenerate the package (`pnpm --filter @hullops/graphql generate`) and run `pnpm typecheck` here to find the office queries it breaks.
 
 ### Errors
 

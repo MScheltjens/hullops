@@ -10,10 +10,11 @@
     "lint": "oxlint --type-aware src/",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -b && gql.tada check --tsconfig tsconfig.app.json",
     "test": "vitest run"
   },
   "dependencies": {
+    "@hullops/graphql": "workspace:*",
     "@tanstack/react-query": "^5.108.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -29,6 +30,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "gql.tada": "1.11.6",
     "jsdom": "^31.0.1",
     "oxlint": "^1.94.0",
     "oxlint-tsgolint": "^7.0.2009",

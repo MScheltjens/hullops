@@ -84,6 +84,7 @@ This is not built yet; see the [Roadmap](#roadmap).
 | Web ([`apps/web`](apps/web)) | Next.js 16 (App Router, Server Actions), React 19, Tailwind CSS v4, next-intl (English/German) |
 | Office ([`apps/office`](apps/office)) | React 19 + Vite single-page app, React Router, TanStack Query, Tailwind CSS v4, use-intl; in progress |
 | Shared ([`packages/graphql`](packages/graphql)) | The API contract for the clients: query types via gql.tada, enums and input limits from the API's schema |
+| Shared UI ([`packages/ui`](packages/ui)) | Design tokens (colours, Geist, dark mode) and basic components for both clients |
 | Shared config ([`packages/tsconfig`](packages/tsconfig), [`packages/oxlint-config`](packages/oxlint-config)) | One level of TypeScript strictness and one set of lint rules for every workspace |
 | Tooling | pnpm workspaces, TypeScript 6 (all workspaces; 7 has no compiler API for gql.tada yet), Jest, Vitest, oxlint / ESLint, GitHub Actions |
 
@@ -132,7 +133,8 @@ hullops/
 ├── packages/
 │   ├── graphql/        @hullops/graphql, the API contract shared by the clients; see packages/graphql/README.md
 │   ├── tsconfig/       @hullops/tsconfig, the shared TypeScript settings
-│   └── oxlint-config/  @hullops/oxlint-config, the shared lint rules
+│   ├── oxlint-config/  @hullops/oxlint-config, the shared lint rules
+│   └── ui/             @hullops/ui, the shared look: design tokens and basic components
 ├── .github/workflows/  CI
 ├── .vscode/            editor settings and recommended extensions
 └── docker-compose.yml  local Postgres

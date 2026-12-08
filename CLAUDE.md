@@ -20,6 +20,7 @@ pnpm 12 monorepo (`apps/*`, `packages/*`), Node 24, TypeScript 6.0.3 pinned in e
 - `apps/office`: React 19 + Vite SPA for project leads (React Router, TanStack Query, Tailwind CSS v4, use-intl, Vitest). Plan: `docs/office-app-plan.md`.
 - `packages/graphql` (`@hullops/graphql`): the API contract for the clients: gql.tada documents, enums and input limits from `apps/api/src/schema.gql`. Decision: `docs/adr/0004-shared-graphql-contract.md`.
 - `packages/tsconfig` (`@hullops/tsconfig`): `base.json` (strictness, for every workspace) and `bundler.json` (web, office, packages; the API extends `base.json` only). Put a new compiler option here if it holds everywhere, in the workspace if it depends on the runtime.
+- `packages/ui` (`@hullops/ui`): the shared look: semantic colour tokens in a Tailwind v4 theme (`theme.css`, light and dark) and framework-neutral components (`Button`/`buttonClass`, `TextField`, `Alert`, `StatusScreen`). Decision: `docs/adr/0006-shared-design-tokens.md`.
 - `packages/oxlint-config` (`@hullops/oxlint-config`): `base.json` with the shared lint rules, extended by every oxlint workspace (`"extends": ["./node_modules/@hullops/oxlint-config/base.json"]`). Web uses ESLint for the Next.js rules and enables the same convention rules there.
 - `apps/web`: Next.js 16 App Router, TypeScript, Tailwind CSS v4. This Next.js version has breaking changes compared with older ones, so read `apps/web/AGENTS.md` and the docs in `apps/web/node_modules/next/dist/docs/` before writing Next.js code.
 
@@ -121,9 +122,15 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 - Input limits are defined in the API, per domain in a `src/<domain>/<domain>-limits.ts` without imports (used by the decorators, e.g. `@MaxLength(ORDER_LIMITS.title)`; never a bare number). `src/limits.ts` here is a copy for the clients; `limits.test.ts` fails until both match. Change both.
 - Each client app adds the `gql.tada/ts-plugin` to the tsconfig that compiles its `src/` (web: `tsconfig.json`; office: `tsconfig.app.json`) and `gql.tada check` to its `typecheck` (see the package README). `tsc` skips plugins, so without that check a query that no longer matches the schema still compiles.
 
+## UI (`packages/ui/`)
+
+- Colours are tokens (`bg-surface`, `text-ink-muted`, `border-line`, `bg-accent`, `text-danger`), never palette classes (`text-slate-600`, `bg-white`): `scripts/check-design-tokens.ts` fails `pnpm lint` (office, ui; web after its migration). A new colour role is a new token in `theme.css`, light and dark. No `dark:` classes: dark mode is in the tokens.
+- Buttons and inputs use `min-h-control` (`--spacing-control`): 44px by default, office sets 36px.
+- A component goes into `@hullops/ui` only if more than one app or page uses it, and then without framework imports (`next/*`, `react-router`), without hooks (it must work as a Server Component) and without translations (text via props). One file per component, imported by its own path (`@hullops/ui/button`), no barrel.
+
 ## Office (`apps/office/`)
 
-- Feature folders (`docs/adr/0005-office-feature-folders.md`): `src/app/` (providers, routes, layout, error pages), `src/features/<name>/` (a feature's pages, queries, helpers and tests), `src/shared/` (`api/`, `i18n/`, `ui/`). Dependencies run `app` → `features` → `shared` only: a feature never imports another feature or `app/`, `shared/` never imports either. `pnpm lint` enforces it (`.oxlintrc.json` overrides), plus `import/no-cycle`.
+- Feature folders (`docs/adr/0005-office-feature-folders.md`): `src/app/` (providers, routes, layout, error pages), `src/features/<name>/` (a feature's pages, queries, helpers and tests), `src/shared/` (`api/`, `i18n/`). Dependencies run `app` → `features` → `shared` only: a feature never imports another feature or `app/`, `shared/` never imports either. `pnpm lint` enforces it (`.oxlintrc.json` overrides), plus `import/no-cycle`.
 - Files in kebab-case (`login-page.tsx`), named exports only (both linted), `@/` imports between folders and `./` within one, no extensions, no barrel `index.ts` files.
 - Routes are one table, `createRoutes(queryClient)` in `src/app/routes.tsx` (React Router data mode); add pages as children of the pathless route, which has the page error boundary (`ErrorPage`, header stays). Everything under `/` needs a session (its loader, `requireSession`); only `/login` doesn't. `AppErrorBoundary` in `main.tsx` is the last resort, without translations.
 - A SPA without a server of its own: everything in the bundle is public. Only `VITE_`-prefixed variables reach the browser, so never put a secret in `import.meta.env`. Dev-server settings (`API_PROXY_TARGET`) have no prefix.

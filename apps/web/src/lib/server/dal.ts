@@ -8,7 +8,7 @@ import {
 } from "@hullops/graphql";
 import { ApiError, graphqlRequest } from "./api";
 import { getSessionToken } from "./session";
-import { homePath, seesWork } from "../user-roles";
+import { homePath, seesWork } from "@/lib/user-roles";
 import type { UserLocale } from "@/i18n/locales";
 
 /**

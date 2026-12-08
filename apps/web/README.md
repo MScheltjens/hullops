@@ -103,6 +103,15 @@ apps/web/
             └── admin/     user management
 ```
 
+Each route folder holds its page and what only that page uses (forms, Server Actions, small components); `lib/` holds logic used by several routes or worth testing on its own (`*-input.ts` builders, `order-status.ts`, `dates.ts`), with its tests next to it.
+
+Conventions, the same as in `apps/api` and `apps/office` (`pnpm lint` checks the first three):
+
+- File names in kebab-case (`order-form.tsx`).
+- Named exports only, except where Next.js or next-intl find a file by name and read its default export (`page.tsx`, `layout.tsx`, `error.tsx`, `i18n/request.ts`, …; the list is in `eslint.config.mjs`).
+- No import cycles.
+- `@/` for imports from another folder, `./` within a folder; no barrel `index.ts` files.
+
 ## Next.js 16
 
 This version has breaking changes compared with older Next.js releases. Before writing Next.js code, read [`AGENTS.md`](AGENTS.md) and the docs bundled in `node_modules/next/dist/docs/`.

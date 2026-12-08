@@ -7,7 +7,7 @@ import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
 import { plannedCandidates } from "@/lib/crew";
 import { canChangeTeam, nextStatus } from "@/lib/order-status";
 import { addWeeks, mondayOf, toDateOnly } from "@/lib/week";
-import { StatusBadge } from "../status-badge";
+import { StatusBadge } from "@/app/(app)/orders/status-badge";
 import { assignMember, removeMember } from "./actions";
 import { CommentForm } from "./comment-form";
 import { PhotoGallery } from "./photo-gallery";

@@ -71,7 +71,7 @@ pnpm exec prisma generate
 pnpm exec prisma db seed                # demo data (prisma/seed-data.ts); password for all seed users: hullops-dev
 ```
 
-CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma migrate deploy` → lint → test → build against a Postgres service. A separate `e2e` job runs the Playwright tests and uploads the report on failure.
+CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma migrate deploy` → lint → test → build against a Postgres service. A separate `e2e` job runs the Playwright tests inside Playwright's container image (browser preinstalled; its tag must match `@playwright/test`, which is pinned exactly in `apps/web/package.json`) and uploads the report on failure.
 
 ## Prisma 7 notes
 

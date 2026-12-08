@@ -24,6 +24,7 @@
     "use-intl": "^4.15.1"
   },
   "devDependencies": {
+    "@hullops/oxlint-config": "workspace:*",
     "@hullops/tsconfig": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
@@ -36,7 +37,7 @@
     "gql.tada": "1.11.6",
     "jsdom": "^31.0.1",
     "msw": "^3.0.9",
-    "oxlint": "^1.94.0",
+    "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",

@@ -1,8 +1,5 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "oxc"],
-  "rules": {
-    "typescript/no-floating-promises": "error"
-  },
+  "extends": ["./node_modules/@hullops/oxlint-config/base.json"],
   "ignorePatterns": ["src/graphql-env.d.ts"]
 }

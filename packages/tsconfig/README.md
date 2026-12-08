@@ -2,10 +2,10 @@
 
 Shared TypeScript settings, so every workspace is equally strict.
 
-| File | For | Adds |
-| --- | --- | --- |
-| `base.json` | every workspace | `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, `isolatedModules`, `resolveJsonModule`, `skipLibCheck`, target ES2023 |
-| `bundler.json` | `apps/web`, `apps/office`, `packages/*` (compiled by Next.js, Vite or Node's type stripping) | `moduleResolution: bundler`, `noEmit`, `verbatimModuleSyntax`, `erasableSyntaxOnly` |
+| File           | For                                                                                          | Adds                                                                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base.json`    | every workspace                                                                              | `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, `isolatedModules`, `resolveJsonModule`, `skipLibCheck`, target ES2023 |
+| `bundler.json` | `apps/web`, `apps/office`, `packages/*` (compiled by Next.js, Vite or Node's type stripping) | `moduleResolution: bundler`, `noEmit`, `verbatimModuleSyntax`, `erasableSyntaxOnly`                                                                   |
 
 `apps/api` extends `base.json` only: Nest compiles it to CommonJS (`nodenext`) and needs decorators.
 
@@ -14,8 +14,8 @@ Shared TypeScript settings, so every workspace is equally strict.
   "extends": "@hullops/tsconfig/bundler.json",
   "compilerOptions": {
     "lib": ["ES2023", "DOM"],
-    "paths": { "@/*": ["./src/*"] }
-  }
+    "paths": { "@/*": ["./src/*"] },
+  },
 }
 ```
 

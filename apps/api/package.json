@@ -48,6 +48,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@hullops/oxlint-config": "workspace:*",
     "@hullops/tsconfig": "workspace:*",
     "@modelcontextprotocol/client": "2.4.0",
     "@nestjs/cli": "^12.0.0",
@@ -61,7 +62,7 @@
     "@types/supertest": "^7.0.0",
     "dotenv": "^18.0.5",
     "jest": "^30.0.0",
-    "oxlint": "^1.58.0",
+    "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2001",
     "prettier": "^3.4.2",
     "prisma": "7.10.0",

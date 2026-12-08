@@ -36,8 +36,10 @@ What the solution has to do:
 | `canvas` | the page | slate-50 | slate-950 |
 | `surface`, `surface-muted` | cards, header, inputs; hover | white, slate-100 | slate-900, slate-800 |
 | `ink`, `ink-muted` | text, secondary text | slate-900, slate-600 | slate-100, slate-400 |
-| `line` | borders | slate-300 | slate-700 |
-| `accent`, `accent-hover`, `on-accent` | primary action, links, focus; text on it | sky-700, sky-800, white | sky-400, sky-300, slate-950 |
+| `line`, `line-subtle` | borders; card edges and dividers | slate-300, slate-200 | slate-700, slate-800 |
+| `accent`, `accent-hover`, `on-accent` | primary action, links, focus; text on it | sky-700, sky-800, white | sky-500, sky-400, slate-950 |
+| `accent-soft` | a pale accent background (e.g. "in progress") | sky-100 | sky-950 |
+| `scrim`, `on-scrim` | over photos and behind dialogs; text on it | black, white | black, white |
 | `danger`, `warning`, `success` (+ `-soft`) | errors and statuses | red/amber/emerald-700 (on -50) | -400 (on -950) |
 
 - **Classes use the tokens:** `bg-surface text-ink border-line`, never `bg-white text-slate-900`.
@@ -74,4 +76,4 @@ What the solution has to do:
 
 - **New colours become tokens.** A colour that means something new is added to `theme.css` in light and dark, rather than reaching for the palette; the check enforces this.
 - **Web moves to the tokens in its own PR.** It is a mechanical change of about 300 classes, removing its `dark:` variants, using `Button`/`buttonClass` instead of the copied strings, and fixing the Arial override so Geist shows. After that PR, the check runs in web too.
-- **The contrast of the token pairs hasn't been measured yet.** They come from Tailwind's palette at the usual light/dark steps (text 900/100 on 50/950, muted 600/400). A measurement belongs in the web PR, with screenshots of both modes.
+- **Contrast is measured, not assumed.** Every text-on-background pair of the tokens meets WCAG AA (4.5:1) in both modes, computed from Tailwind's palette values: muted text 6.9–7.6 (light) and 5.6–7.7 (dark), the accent 5.1–5.9 and 5.1–7.4, status text on its soft background 4.9–5.9 and 5.6–8.7. The dark accent was first sky-400 (9.2:1, glaring on a phone at night) and became sky-500 (7.4:1); sky-600 with white text would have failed AA.

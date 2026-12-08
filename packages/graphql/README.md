@@ -51,7 +51,7 @@ const STATUS_FLOW = inDisplayOrder<OrderStatus>()([
 ## Using it in an app
 
 1. Add `"@hullops/graphql": "workspace:*"` to the app's dependencies, and `gql.tada` to its devDependencies.
-2. Add the editor plugin to the app's `tsconfig.json`, pointing at the same files:
+2. Add the editor plugin to the tsconfig that compiles the app's `src/`, pointing at the same files. That is `tsconfig.json` in `apps/web`, but `tsconfig.app.json` in `apps/office`: there `tsconfig.json` only lists project references and has no `compilerOptions` of its own.
 
    ```jsonc
    "plugins": [{
@@ -61,7 +61,7 @@ const STATUS_FLOW = inDisplayOrder<OrderStatus>()([
    }]
    ```
 
-3. Add `gql.tada check` to the app's `typecheck` script. It fails on a query that doesn't match the schema.
+3. Add `gql.tada check` to the app's `typecheck` script (with `--tsconfig tsconfig.app.json` when the plugin isn't in `tsconfig.json`). It fails on a query that doesn't match the schema. `tsc` can't do this: it skips editor plugins, so a query with a field the schema doesn't have still compiles.
 4. Next.js only: `transpilePackages: ["@hullops/graphql"]` in `next.config.ts`, because the package ships TypeScript source.
 
 ## When the API changes

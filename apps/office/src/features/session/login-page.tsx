@@ -1,3 +1,6 @@
+import { Alert } from "@hullops/ui/alert";
+import { Button } from "@hullops/ui/button";
+import { TextField } from "@hullops/ui/text-field";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -25,9 +28,6 @@ function text(form: FormData, name: string): string {
   const value = form.get(name);
   return typeof value === "string" ? value : "";
 }
-
-const inputClass =
-  "min-h-11 rounded-md border border-slate-300 bg-white px-3 py-2 text-base font-normal focus:border-sky-600 focus:ring-2 focus:ring-sky-600/30 focus:outline-none";
 
 export function LoginPage() {
   const t = useTranslations();
@@ -58,51 +58,34 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <main className="mx-auto max-w-sm px-6 py-16">
-        <p className="font-semibold text-sky-700">{t("app.name")}</p>
-        <h1 className="mt-1 text-2xl font-semibold">{t("login.title")}</h1>
+    <main className="mx-auto max-w-sm px-6 py-16">
+      <p className="font-semibold text-accent">{t("app.name")}</p>
+      <h1 className="mt-1 text-2xl font-semibold">{t("login.title")}</h1>
 
-        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-          <label className="flex flex-col gap-1 text-sm font-medium">
-            {t("login.email")}
-            <input
-              name="email"
-              type="email"
-              autoComplete="username"
-              required
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
-            {t("login.password")}
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              className={inputClass}
-            />
-          </label>
+      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+        <TextField
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          label={t("login.email")}
+        />
+        <TextField
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          label={t("login.password")}
+        />
 
-          {login.error && (
-            <p
-              role="alert"
-              className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
-            >
-              {t(`login.${errorKey(login.error)}`)}
-            </p>
-          )}
+        {login.error && <Alert>{t(`login.${errorKey(login.error)}`)}</Alert>}
 
-          <button
-            type="submit"
-            disabled={login.isPending}
-            className="min-h-11 rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800 disabled:opacity-60"
-          >
-            {login.isPending ? t("login.submitting") : t("login.submit")}
-          </button>
-        </form>
-      </main>
-    </div>
+        <Button type="submit" disabled={login.isPending}>
+          {login.isPending ? t("login.submitting") : t("login.submit")}
+        </Button>
+      </form>
+    </main>
   );
 }

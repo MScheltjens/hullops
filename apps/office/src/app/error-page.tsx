@@ -1,10 +1,7 @@
 import { Link, useRouteError } from "react-router";
 import { useTranslations } from "use-intl";
-import {
-  StatusScreen,
-  primaryAction,
-  secondaryAction,
-} from "@/shared/ui/status-screen";
+import { Button, buttonClass } from "@hullops/ui/button";
+import { StatusScreen } from "@hullops/ui/status-screen";
 
 /**
  * Shown by React Router when a page throws while rendering (or, later, when
@@ -19,18 +16,18 @@ export function ErrorPage() {
   const t = useTranslations();
   return (
     <StatusScreen title={t("error.title")} message={t("error.message")}>
-      <button
-        type="button"
-        onClick={() => window.location.reload()}
-        className={primaryAction}
-      >
+      <Button onClick={() => window.location.reload()}>
         {t("error.retry")}
-      </button>
-      <Link to="/" reloadDocument className={secondaryAction}>
+      </Button>
+      <Link
+        to="/"
+        reloadDocument
+        className={buttonClass({ variant: "secondary" })}
+      >
         {t("nav.home")}
       </Link>
       {import.meta.env.DEV && (
-        <pre className="mt-8 text-left text-xs whitespace-pre-wrap text-red-700">
+        <pre className="mt-8 text-left text-xs whitespace-pre-wrap text-danger">
           {error instanceof Error ? error.stack : String(error)}
         </pre>
       )}

@@ -52,7 +52,7 @@ src/
   main.tsx            entry: creates the query client and the router, renders
   app/                wiring: providers, routes, layout and header, error pages
   features/<name>/    one folder per feature: pages, queries, helpers, tests
-  shared/             api/ (request, ApiError, query client), i18n/, ui/
+  shared/             api/ (request, ApiError, query client), i18n/
   test/               test setup
 ```
 
@@ -124,6 +124,14 @@ A crash should never leave a blank white page. There are three layers:
 | A provider, or `ErrorPage` itself | [`AppErrorBoundary`](src/app/app-error-boundary.tsx) in `main.tsx` | a fixed English/German message, as translations may be what failed           |
 
 "Try again" reloads the page, which resets the router and the query cache and picks up a new deploy. The error itself is only shown in development. This is why the app uses data mode (`createBrowserRouter`): `<BrowserRouter>` has no error boundaries.
+
+### Look and feel
+
+The colours, the font (Geist), dark mode and the basic components (`Button`, `TextField`, `Alert`, `StatusScreen`) come from [`@hullops/ui`](../../packages/ui/README.md), shared with `apps/web` ([ADR 0006](../../docs/adr/0006-shared-design-tokens.md)).
+
+- **Tokens, not colours:** `bg-surface text-ink border-line`, `text-ink-muted`, `bg-accent`. `pnpm lint` fails on a palette class such as `text-slate-600` or `bg-white`.
+- **Dark mode follows the system** and is in the tokens, so there are no `dark:` classes.
+- **Denser than the phone app:** [`src/index.css`](src/index.css) sets buttons and inputs to 36px (`--spacing-control`) instead of the 44px tap targets of `apps/web`.
 
 ### Languages
 

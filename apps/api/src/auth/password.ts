@@ -12,11 +12,27 @@ import { promisify } from "node:util";
  *
  * Stored format: scrypt$<N>$<r>$<p>$<salt, base64>$<hash, base64>
  */
-const N = 2 ** 17;
+const N = scryptCost(process.env.NODE_ENV);
 const R = 8;
 const P = 1;
 const KEY_LENGTH = 64;
 const SALT_LENGTH = 16;
+
+/**
+ * The cost factor N for new hashes: OWASP's 2^17 everywhere except in
+ * tests (Jest sets NODE_ENV=test). There each hash would take ~128 MB and
+ * a noticeable fraction of a second; with Jest's parallel workers and
+ * `pnpm -r test` running every workspace at once, tests that hash timed
+ * out. Only the exact value "test" lowers it: a missing or mistyped
+ * NODE_ENV gets the full cost, and production runs with NODE_ENV=production
+ * (Dockerfile).
+ *
+ * Verifying is unaffected: N is read from each stored hash, so a test can
+ * still check a hash made with the production cost.
+ */
+export function scryptCost(nodeEnv: string | undefined): number {
+  return nodeEnv === "test" ? 2 ** 10 : 2 ** 17;
+}
 
 // Node's scrypt takes a callback whose options overload promisify can't infer.
 const scryptAsync = promisify(scrypt) as (

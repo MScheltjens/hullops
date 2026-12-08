@@ -47,9 +47,7 @@ export default async function AccessTokensPage() {
     <div className="flex flex-col gap-8">
       <div className="max-w-2xl">
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {t("subtitle")}
-        </p>
+        <p className="text-sm text-ink-muted">{t("subtitle")}</p>
       </div>
 
       <section className="flex flex-col gap-3">
@@ -60,7 +58,7 @@ export default async function AccessTokensPage() {
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t("yourTokens")}</h2>
         {myAccessTokens.length === 0 ? (
-          <p className="max-w-2xl rounded-md border border-dashed border-zinc-300 px-4 py-10 text-center text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+          <p className="max-w-2xl rounded-md border border-dashed border-line px-4 py-10 text-center text-ink-muted">
             {t("empty")}
           </p>
         ) : (
@@ -68,11 +66,11 @@ export default async function AccessTokensPage() {
             {myAccessTokens.map((token) => (
               <li
                 key={token.id}
-                className="flex items-center gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+                className="flex items-center gap-3 rounded-lg border border-line-subtle p-4"
               >
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{token.name}</div>
-                  <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                  <div className="text-sm text-ink-muted">
                     <span className="font-mono">…{token.lastFour}</span>
                     {" · "}
                     {t("createdAt", { date: date(token.createdAt) })}
@@ -86,7 +84,7 @@ export default async function AccessTokensPage() {
                   <button
                     type="submit"
                     aria-label={t("revokeNamed", { name: token.name })}
-                    className="min-h-11 rounded-md border border-red-300 px-4 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950"
+                    className="min-h-11 rounded-md border border-danger/40 px-4 text-sm font-medium text-danger hover:bg-danger-soft"
                   >
                     {t("revoke")}
                   </button>

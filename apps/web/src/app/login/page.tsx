@@ -22,7 +22,7 @@ export default async function LoginPage() {
         <h1 className="text-3xl font-semibold tracking-tight">
           {t("common.appName")}
         </h1>
-        <p className="mt-1 mb-8 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-1 mb-8 text-sm text-ink-muted">
           {t("common.tagline")}
         </p>
         {isDemoMode(process.env.DEMO_MODE) && <DemoLogin roles={DEMO_ROLES} />}

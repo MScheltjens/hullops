@@ -44,14 +44,14 @@ export async function CrewSection({
   return (
     <section
       aria-label={t("title")}
-      className="mt-3 flex flex-col gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-800"
+      className="mt-3 flex flex-col gap-3 border-t border-line-subtle pt-3"
     >
       <div className="text-sm">
         <span className="font-medium">{t("title")}</span>
         {" · "}
         {t("count", { count: crew.length })}
         {missing > 0 && (
-          <span className="ml-2 font-medium text-red-700 dark:text-red-400">
+          <span className="ml-2 font-medium text-danger">
             {t("short", { count: missing })}
           </span>
         )}
@@ -70,7 +70,7 @@ export async function CrewSection({
                   {person.name} <span aria-hidden>×</span>
                 </CrewButton>
               ) : (
-                <span className="flex min-h-11 items-center rounded-md border border-emerald-300 bg-emerald-50 px-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100">
+                <span className="flex min-h-11 items-center rounded-md border border-success/40 bg-success-soft px-3 text-sm text-success">
                   {person.name}
                 </span>
               )}
@@ -97,9 +97,7 @@ export async function CrewSection({
 
       {canPlan && candidates.length > 0 && (
         <div className="flex flex-col gap-2">
-          <div className="text-sm text-zinc-600 dark:text-zinc-400">
-            {t("add")}
-          </div>
+          <div className="text-sm text-ink-muted">{t("add")}</div>
           <ul className="flex flex-wrap gap-2">
             {candidates.map(({ worker, plannedOn }) => (
               <li key={worker.id}>
@@ -111,7 +109,7 @@ export async function CrewSection({
                 >
                   <span aria-hidden>+</span> {worker.name}
                   {plannedOn && (
-                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="text-xs text-ink-muted">
                       {t("onVessel", { vessel: plannedOn.name })}
                     </span>
                   )}

@@ -34,7 +34,7 @@ export function PhotoGallery({
               type="button"
               onClick={() => show(index)}
               aria-label={t("open", { number: index + 1 })}
-              className="block h-20 w-20 overflow-hidden rounded-md bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-sky-600 dark:bg-zinc-800"
+              className="block h-20 w-20 overflow-hidden rounded-md bg-surface-muted focus:outline-none focus:ring-2 focus:ring-accent"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- see the comment above */}
               <img
@@ -59,14 +59,14 @@ export function PhotoGallery({
         onClick={(event) => {
           if (event.target === event.currentTarget) dialogRef.current?.close();
         }}
-        className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/85"
+        className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-scrim/85"
       >
         {open !== null && (
           <div className="flex flex-col items-end gap-2 p-2">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="min-h-11 rounded-md bg-white/90 px-4 font-medium text-zinc-900"
+              className="min-h-11 rounded-md bg-surface/90 px-4 font-medium text-ink"
             >
               {t("close")}
             </button>

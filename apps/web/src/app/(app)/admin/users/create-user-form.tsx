@@ -3,12 +3,11 @@
 import { USER_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { buttonClass } from "@hullops/ui/button";
+import { inputClass } from "@hullops/ui/text-field";
 import { SERVICE_TYPES } from "@/lib/service-types";
 import type { Role } from "@/lib/user-roles";
 import { createUser, type CreateUserState } from "./actions";
-
-const inputClass =
-  "min-h-11 rounded-md border border-zinc-300 bg-white px-3 py-2 text-base font-normal text-zinc-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
 
 /** `roles`: the roles the logged-in user may create (HR gets fewer than admins). */
 export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
@@ -35,7 +34,7 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
           required
           maxLength={USER_LIMITS.name}
           defaultValue={value("name")}
-          className={inputClass}
+          className={inputClass()}
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -47,7 +46,7 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
           maxLength={USER_LIMITS.email}
           autoComplete="off"
           defaultValue={value("email")}
-          className={inputClass}
+          className={inputClass()}
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -59,9 +58,9 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
           minLength={USER_LIMITS.passwordMin}
           maxLength={USER_LIMITS.passwordMax}
           autoComplete="new-password"
-          className={inputClass}
+          className={inputClass()}
         />
-        <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
+        <span className="text-xs font-normal text-ink-muted">
           {t("passwordHint")}
         </span>
       </label>
@@ -70,7 +69,7 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
         <select
           name="role"
           defaultValue={value("role") ?? "WORKER"}
-          className={inputClass}
+          className={inputClass()}
         >
           {roles.map((role) => (
             <option key={role} value={role}>
@@ -103,7 +102,7 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
       {state.error && (
         <div
           role="alert"
-          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
         >
           <p>{t(`errors.${state.error}`)}</p>
           {state.messages && (
@@ -121,7 +120,7 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 self-start rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800 disabled:opacity-60"
+        className={`${buttonClass()} self-start`}
       >
         {pending ? t("creating") : t("create")}
       </button>

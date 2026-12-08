@@ -7,12 +7,12 @@ import type { CrewActionState } from "./actions";
 const styles = {
   // The main choice on a vessel card: plan everyone who was asked for.
   primary:
-    "bg-sky-700 px-4 font-medium text-white hover:bg-sky-800 disabled:opacity-60",
+    "bg-accent px-4 font-medium text-on-accent hover:bg-accent-hover disabled:opacity-60",
   // A planned worker; tapping takes him off again.
   planned:
-    "border border-emerald-300 bg-emerald-50 px-3 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100 dark:hover:bg-emerald-900",
+    "border border-success/40 bg-success-soft px-3 text-success hover:bg-success-soft",
   // A worker who can be added.
-  add: "border border-zinc-300 px-3 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900",
+  add: "border border-line px-3 hover:bg-surface-muted",
 };
 
 /**
@@ -50,7 +50,7 @@ export function CrewButton({
       {state.error && (
         <div
           role="alert"
-          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
         >
           <p>{t(`errors.${state.error}`)}</p>
           {state.messages && (

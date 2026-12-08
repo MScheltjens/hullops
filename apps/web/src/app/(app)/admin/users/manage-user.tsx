@@ -3,14 +3,13 @@
 import { USER_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { buttonClass } from "@hullops/ui/button";
+import { inputClass } from "@hullops/ui/text-field";
 import { SERVICE_TYPES } from "@/lib/service-types";
 import type { Role } from "@/lib/user-roles";
 import { resetPassword, updateUser, type ManageUserState } from "./actions";
 
-const inputClass =
-  "min-h-11 rounded-md border border-zinc-300 bg-white px-3 py-2 text-base font-normal text-zinc-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
-const buttonClass =
-  "min-h-11 self-start rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800 disabled:opacity-60";
+const submitClass = `${buttonClass()} self-start`;
 
 /** The result line under a form: an error with the API's messages, or "done". */
 function Result({
@@ -25,7 +24,7 @@ function Result({
     return (
       <div
         role="alert"
-        className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+        className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
       >
         <p>{t(`errors.${state.error}`)}</p>
         {state.messages && (
@@ -41,10 +40,7 @@ function Result({
   }
   if (state.done) {
     return (
-      <p
-        role="status"
-        className="text-sm text-emerald-700 dark:text-emerald-400"
-      >
+      <p role="status" className="text-sm text-success">
         {doneText}
       </p>
     );
@@ -85,17 +81,15 @@ export function EditUserForm({
           required
           maxLength={USER_LIMITS.name}
           defaultValue={name}
-          className={inputClass}
+          className={inputClass()}
         />
       </label>
       {isMe ? (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          {t("yourOwnRole")}
-        </p>
+        <p className="text-sm text-ink-muted">{t("yourOwnRole")}</p>
       ) : (
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t("role")}
-          <select name="role" defaultValue={role} className={inputClass}>
+          <select name="role" defaultValue={role} className={inputClass()}>
             {roles.map((r) => (
               <option key={r} value={r}>
                 {t(`roles.${r}`)}
@@ -125,7 +119,7 @@ export function EditUserForm({
         ))}
       </fieldset>
       <Result state={state} doneText={t("saved")} />
-      <button type="submit" disabled={pending} className={buttonClass}>
+      <button type="submit" disabled={pending} className={submitClass}>
         {pending ? t("saving") : t("save")}
       </button>
     </form>
@@ -151,14 +145,14 @@ export function ResetPasswordForm({ userId }: { userId: string }) {
           minLength={USER_LIMITS.passwordMin}
           maxLength={USER_LIMITS.passwordMax}
           autoComplete="new-password"
-          className={inputClass}
+          className={inputClass()}
         />
-        <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
+        <span className="text-xs font-normal text-ink-muted">
           {t("passwordHint")}
         </span>
       </label>
       <Result state={state} doneText={t("passwordChanged")} />
-      <button type="submit" disabled={pending} className={buttonClass}>
+      <button type="submit" disabled={pending} className={submitClass}>
         {pending ? t("saving") : t("setPassword")}
       </button>
     </form>

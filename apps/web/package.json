@@ -6,7 +6,7 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint && node ../../packages/ui/scripts/check-design-tokens.ts src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit && gql.tada check",
@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@hullops/graphql": "workspace:*",
+    "@hullops/ui": "workspace:*",
     "next": "16.3.8",
     "next-intl": "^4.14.9",
     "react": "catalog:",

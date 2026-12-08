@@ -4,6 +4,8 @@ import { ORDER_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { buttonClass } from "@hullops/ui/button";
+import { inputClass } from "@hullops/ui/text-field";
 import { PROTECTION_KINDS, PROTECTION_MATERIALS } from "@/lib/order-input";
 import { SERVICE_TYPES } from "@/lib/service-types";
 import { createOrder, type CreateOrderState } from "./actions";
@@ -13,9 +15,6 @@ export interface VesselOption {
   name: string;
   imoNumber: string | null;
 }
-
-const inputClass =
-  "min-h-11 rounded-md border border-zinc-300 bg-white px-3 py-2 text-base font-normal text-zinc-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
 
 export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
   const t = useTranslations("orderForm");
@@ -46,7 +45,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
           required
           maxLength={ORDER_LIMITS.title}
           defaultValue={value("title")}
-          className={inputClass}
+          className={inputClass()}
         />
       </Field>
 
@@ -56,7 +55,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
           rows={3}
           maxLength={ORDER_LIMITS.description}
           defaultValue={value("description")}
-          className={inputClass}
+          className={inputClass()}
         />
       </Field>
 
@@ -65,7 +64,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
           name="vesselId"
           required
           defaultValue={value("vesselId") ?? ""}
-          className={inputClass}
+          className={inputClass()}
         >
           <option value="" disabled>
             {t("chooseVessel")}
@@ -86,7 +85,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
             required
             maxLength={ORDER_LIMITS.shipyard}
             defaultValue={value("shipyard")}
-            className={inputClass}
+            className={inputClass()}
           />
         </Field>
         <Field label={t("berth")}>
@@ -94,7 +93,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
             name="berth"
             maxLength={ORDER_LIMITS.berth}
             defaultValue={value("berth")}
-            className={inputClass}
+            className={inputClass()}
           />
         </Field>
         <Field label={t("startDate")}>
@@ -103,7 +102,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
             type="date"
             required
             defaultValue={value("startDate")}
-            className={inputClass}
+            className={inputClass()}
           />
         </Field>
         <Field label={t("dueDate")}>
@@ -112,7 +111,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
             type="date"
             required
             defaultValue={value("dueDate")}
-            className={inputClass}
+            className={inputClass()}
           />
         </Field>
         <Field label={t("areaSqm")}>
@@ -122,7 +121,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
             min={0}
             step="any"
             defaultValue={value("areaSqm")}
-            className={inputClass}
+            className={inputClass()}
           />
         </Field>
       </div>
@@ -132,7 +131,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
           name="serviceType"
           value={serviceType}
           onChange={(event) => setServiceType(event.target.value)}
-          className={inputClass}
+          className={inputClass()}
         >
           {SERVICE_TYPES.map((type) => (
             <option key={type} value={type}>
@@ -154,7 +153,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
               required
               maxLength={ORDER_LIMITS.method}
               defaultValue={value("method")}
-              className={inputClass}
+              className={inputClass()}
             />
           </Field>
           <Field label={t("surface")} hint={t("surfaceHint")}>
@@ -163,7 +162,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
               required
               maxLength={ORDER_LIMITS.surface}
               defaultValue={value("surface")}
-              className={inputClass}
+              className={inputClass()}
             />
           </Field>
         </Section>
@@ -174,7 +173,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
               name="kind"
               value={kind}
               onChange={(event) => setKind(event.target.value)}
-              className={inputClass}
+              className={inputClass()}
             >
               {PROTECTION_KINDS.map((k) => (
                 <option key={k} value={k}>
@@ -188,7 +187,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
               name="protectedItem"
               maxLength={ORDER_LIMITS.protectedItem}
               defaultValue={value("protectedItem")}
-              className={inputClass}
+              className={inputClass()}
             />
           </Field>
 
@@ -221,7 +220,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
                   name="coatingProduct"
                   maxLength={ORDER_LIMITS.coatingProduct}
                   defaultValue={value("coatingProduct")}
-                  className={inputClass}
+                  className={inputClass()}
                 />
               </Field>
               <Field label={t("layers")}>
@@ -231,7 +230,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
                   min={1}
                   step={1}
                   defaultValue={value("layers")}
-                  className={inputClass}
+                  className={inputClass()}
                 />
               </Field>
               <Field label={t("targetThicknessUm")}>
@@ -241,7 +240,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
                   min={1}
                   step={1}
                   defaultValue={value("targetThicknessUm")}
-                  className={inputClass}
+                  className={inputClass()}
                 />
               </Field>
             </div>
@@ -252,7 +251,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
       {state.error && (
         <div
           role="alert"
-          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
         >
           <p>{t(`errors.${state.error}`)}</p>
           {state.messages && (
@@ -268,16 +267,12 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
       )}
 
       <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={pending}
-          className="min-h-11 rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800 disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className={buttonClass()}>
           {pending ? t("submitting") : t("submit")}
         </button>
         <Link
           href="/orders"
-          className="flex min-h-11 items-center text-sm text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+          className="flex min-h-11 items-center text-sm text-ink-muted hover:text-ink"
         >
           {t("cancel")}
         </Link>
@@ -300,9 +295,7 @@ function Field({
       {label}
       {children}
       {hint && (
-        <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
-          {hint}
-        </span>
+        <span className="text-xs font-normal text-ink-muted">{hint}</span>
       )}
     </label>
   );
@@ -316,7 +309,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-5 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+    <section className="flex flex-col gap-5 rounded-lg border border-line-subtle p-4">
       <h2 className="text-base font-semibold">{title}</h2>
       {children}
     </section>

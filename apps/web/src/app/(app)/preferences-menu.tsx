@@ -36,7 +36,7 @@ export async function PreferencesMenu({ user }: { user: CurrentUser }) {
         popoverTarget={PANEL_ID}
         aria-controls={PANEL_ID}
         aria-expanded={false}
-        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md px-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md px-2 text-sm text-ink hover:bg-surface-muted"
       >
         <PersonIcon />
         {/* The label: "Settings" for screen readers, plus the name, which
@@ -53,18 +53,18 @@ export async function PreferencesMenu({ user }: { user: CurrentUser }) {
         role="dialog"
         aria-label={t("preferences")}
         // A popover is centred by default; place it under the button.
-        className="fixed inset-auto top-[calc(env(safe-area-inset-top)+3.25rem)] right-4 m-0 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-zinc-200 bg-white p-4 text-sm text-zinc-900 shadow-lg dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+        className="fixed inset-auto top-[calc(env(safe-area-inset-top)+3.25rem)] right-4 m-0 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-line-subtle bg-surface p-4 text-sm text-ink shadow-lg"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="truncate font-medium">{user.name}</div>
-            <div className="text-zinc-600 dark:text-zinc-400">{role}</div>
+            <div className="text-ink-muted">{role}</div>
           </div>
           <button
             type="button"
             popoverTarget={PANEL_ID}
             popoverTargetAction="hide"
-            className="-mt-2 -mr-2 min-h-11 min-w-11 shrink-0 rounded-md text-lg text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+            className="-mt-2 -mr-2 min-h-11 min-w-11 shrink-0 rounded-md text-lg text-ink-muted hover:bg-surface-muted"
           >
             <span aria-hidden>×</span>
             <span className="sr-only">{t("close")}</span>
@@ -72,13 +72,11 @@ export async function PreferencesMenu({ user }: { user: CurrentUser }) {
         </div>
 
         <div className="mt-4 flex flex-col gap-2">
-          <span className="text-zinc-600 dark:text-zinc-400">
-            {t("language")}
-          </span>
+          <span className="text-ink-muted">{t("language")}</span>
           <div
             role="group"
             aria-label={t("language")}
-            className="flex self-start overflow-hidden rounded-md border border-zinc-300 dark:border-zinc-700"
+            className="flex self-start overflow-hidden rounded-md border border-line"
           >
             {USER_LOCALES.map((locale, i) => (
               <form key={locale} action={setLocale.bind(null, locale)}>
@@ -87,7 +85,7 @@ export async function PreferencesMenu({ user }: { user: CurrentUser }) {
                   // Focus lands here when the menu opens (see PopoverA11y).
                   data-autofocus={i === 0 ? "" : undefined}
                   aria-pressed={user.locale === locale}
-                  className="min-h-11 min-w-11 px-3 font-medium aria-pressed:bg-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900"
+                  className="min-h-11 min-w-11 px-3 font-medium aria-pressed:bg-ink aria-pressed:text-surface"
                 >
                   {locale}
                 </button>
@@ -100,19 +98,16 @@ export async function PreferencesMenu({ user }: { user: CurrentUser }) {
         {seesAiAssistants(user.role) && (
           <Link
             href="/access-tokens"
-            className="mt-4 flex min-h-11 items-center rounded-md px-2 font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+            className="mt-4 flex min-h-11 items-center rounded-md px-2 font-medium text-ink hover:bg-surface-muted"
           >
             {t("accessTokens")}
           </Link>
         )}
 
-        <form
-          action={logout}
-          className="mt-4 border-t border-zinc-200 pt-2 dark:border-zinc-800"
-        >
+        <form action={logout} className="mt-4 border-t border-line-subtle pt-2">
           <button
             type="submit"
-            className="min-h-11 w-full rounded-md px-2 text-left font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+            className="min-h-11 w-full rounded-md px-2 text-left font-medium text-ink hover:bg-surface-muted"
           >
             {t("logout")}
           </button>

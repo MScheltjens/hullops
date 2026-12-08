@@ -468,6 +468,9 @@ importers:
       '@hullops/graphql':
         specifier: workspace:*
         version: link:../../packages/graphql
+      '@hullops/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       next:
         specifier: 16.3.8
         version: 16.3.8(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.1)(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

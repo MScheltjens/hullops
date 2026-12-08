@@ -1,9 +1,10 @@
 import { Link, useRouteError } from "react-router";
 import { useTranslations } from "use-intl";
-import StatusScreen, {
+import {
+  StatusScreen,
   primaryAction,
   secondaryAction,
-} from "@/components/StatusScreen";
+} from "@/shared/ui/status-screen";
 
 /**
  * Shown by React Router when a page throws while rendering (or, later, when
@@ -13,7 +14,7 @@ import StatusScreen, {
  * in one go, and after a deploy it also fetches the new bundle. The error
  * message is only shown in development; users can't act on a stack trace.
  */
-export default function ErrorPage() {
+export function ErrorPage() {
   const error = useRouteError();
   const t = useTranslations();
   return (

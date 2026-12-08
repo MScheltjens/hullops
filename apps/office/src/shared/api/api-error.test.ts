@@ -1,6 +1,6 @@
 import { ClientError, type GraphQLResponse } from "graphql-request";
 import { describe, expect, it } from "vitest";
-import { ApiError, toApiError } from "./api-error.ts";
+import { ApiError, toApiError } from "./api-error";
 
 /** What graphql-request throws when the API answers with errors. */
 function clientError(

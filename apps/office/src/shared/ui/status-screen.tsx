@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** A title, a short message and actions: for the not-found and error pages. */
-export default function StatusScreen({
+export function StatusScreen({
   title,
   message,
   children,

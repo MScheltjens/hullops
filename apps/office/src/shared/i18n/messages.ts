@@ -1,5 +1,5 @@
-import de from "../../messages/de.json";
-import en from "../../messages/en.json";
+import de from "../../../messages/de.json";
+import en from "../../../messages/en.json";
 import type { AppLocale } from "./locales";
 
 /**

@@ -8,7 +8,7 @@ import { Component, type ReactNode } from "react";
  *
  * A class, because React still has no hook for catching render errors.
  */
-export default class AppErrorBoundary extends Component<
+export class AppErrorBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }
 > {

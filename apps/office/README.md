@@ -31,9 +31,25 @@ The browser only ever talks to the app's own origin. In development, Vite's `ser
 
 Unlike the Next.js app, this app has no server: everything in the bundle is public. Vite only puts variables prefixed with `VITE_` into the bundle (`import.meta.env.VITE_…`), so **never put a secret in a `VITE_` variable**. Settings only the dev server needs, such as `API_PROXY_TARGET`, have no prefix.
 
+### Structure
+
+Folders by feature, not by kind of file ([ADR 0005](../../docs/adr/0005-office-feature-folders.md)):
+
+```
+src/
+  main.tsx            entry: creates the query client and the router, renders
+  app/                wiring: providers, routes, layout and header, error pages
+  features/<name>/    one folder per feature: pages, queries, helpers, tests
+  shared/             api/ (request, ApiError, query client), i18n/, ui/
+  test/               test setup
+```
+
+- **Dependencies run one way: `app` → `features` → `shared`.** A feature uses its own files and `shared/`, never another feature; `shared/` uses nothing from the app. `pnpm lint` fails on an import that breaks this, and on import cycles.
+- **Names:** kebab-case files (`login-page.tsx`), named exports only, `@/` between folders and `./` within one, no barrel files (`index.ts`). The linter checks the first two.
+
 ### Providers and routes
 
-[`src/main.tsx`](src/main.tsx) wraps the app in `IntlProvider` (translations), `QueryClientProvider` (TanStack Query, for data from the API) and `RouterProvider`. The routes are one table in [`src/routes.tsx`](src/routes.tsx), in React Router's data mode; [`Layout`](src/components/Layout.tsx) draws the header around every page. Each page is its own file in [`src/pages/`](src/pages), shared UI goes in [`src/components/`](src/components).
+[`src/main.tsx`](src/main.tsx) wraps the router in [`Providers`](src/app/providers.tsx): `IntlProvider` (translations) and `QueryClientProvider` (TanStack Query, for data from the API). Tests render with the same `Providers` and their own empty query client. The routes are one table in [`src/app/routes.tsx`](src/app/routes.tsx), in React Router's data mode; [`Layout`](src/app/layout.tsx) draws the header around every page.
 
 ### Queries are checked against the schema
 
@@ -48,7 +64,7 @@ When the API's schema changes, regenerate the package (`pnpm --filter @hullops/g
 
 ### Talking to the API
 
-[`src/lib/api.ts`](src/lib/api.ts) has one function, `request`, which sends a `graphql()` document through [graphql-request](https://github.com/graffle-js/graffle) and returns its typed result. Pages call it inside TanStack Query:
+[`src/shared/api/api.ts`](src/shared/api/api.ts) has one function, `request`, which sends a `graphql()` document through [graphql-request](https://github.com/graffle-js/graffle) and returns its typed result. Pages call it inside TanStack Query:
 
 ```tsx
 const ME = graphql(`
@@ -68,7 +84,7 @@ Why graphql-request and not Apollo or urql: TanStack Query already caches, so th
 
 ### API errors
 
-Every failed request throws an [`ApiError`](src/lib/api-error.ts) with a `code` the app reacts to. The message is the API's, in English, for developers; pages show their own translated text per code.
+Every failed request throws an [`ApiError`](src/shared/api/api-error.ts) with a `code` the app reacts to. The message is the API's, in English, for developers; pages show their own translated text per code.
 
 | `code`            | When                                                                                             | The app                               |
 | ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------- |
@@ -79,17 +95,17 @@ Every failed request throws an [`ApiError`](src/lib/api-error.ts) with a `code` 
 
 The codes are one list, `API_ERROR_CODES`, from which the `ApiErrorCode` type is derived: a misspelled code doesn't compile, and the list checks codes from the API at runtime. The API only sends the first three of its own; `INTERNAL_SERVER_ERROR` and anything else becomes `UNKNOWN`.
 
-Only `UNKNOWN` errors can go away by themselves, so queries retry only those, twice ([`src/lib/query-client.ts`](src/lib/query-client.ts)). Mutations never retry: a write that may already have reached the API must not happen twice.
+Only `UNKNOWN` errors can go away by themselves, so queries retry only those, twice ([`src/shared/api/query-client.ts`](src/shared/api/query-client.ts)). Mutations never retry: a write that may already have reached the API must not happen twice.
 
 ### Errors
 
 A crash should never leave a blank white page. There are three layers:
 
-| Fails                             | Caught by                                                               | Shows                                                                         |
-| --------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| A page                            | the pathless route in `routes.tsx`                                      | [`ErrorPage`](src/pages/ErrorPage.tsx) inside the layout, so the header stays |
-| The layout                        | the root route                                                          | the same `ErrorPage`, without the header                                      |
-| A provider, or `ErrorPage` itself | [`AppErrorBoundary`](src/components/AppErrorBoundary.tsx) in `main.tsx` | a fixed English/German message, as translations may be what failed            |
+| Fails                             | Caught by                                                          | Shows                                                                        |
+| --------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| A page                            | the pathless route in `app/routes.tsx`                             | [`ErrorPage`](src/app/error-page.tsx) inside the layout, so the header stays |
+| The layout                        | the root route                                                     | the same `ErrorPage`, without the header                                     |
+| A provider, or `ErrorPage` itself | [`AppErrorBoundary`](src/app/app-error-boundary.tsx) in `main.tsx` | a fixed English/German message, as translations may be what failed           |
 
 "Try again" reloads the page, which resets the router and the query cache and picks up a new deploy. The error itself is only shown in development. This is why the app uses data mode (`createBrowserRouter`): `<BrowserRouter>` has no error boundaries.
 
@@ -98,8 +114,8 @@ A crash should never leave a blank white page. There are three layers:
 English (default) and German, via [use-intl](https://next-intl.dev/docs/environments/core-library), the core of the next-intl used in `apps/web`:
 
 - **Translations** are in [`messages/en.json`](messages/en.json) and [`messages/de.json`](messages/de.json).
-- **The language** comes from the browser for now ([`src/i18n/locales.ts`](src/i18n/locales.ts)); after login the user's `locale` setting will win (#92).
-- **Keys are type-checked** ([`src/global.d.ts`](src/global.d.ts)): a misspelled key is a compile error, and [`src/i18n/messages.ts`](src/i18n/messages.ts) fails `pnpm typecheck` when German misses a key.
+- **The language** comes from the browser for now ([`src/shared/i18n/locales.ts`](src/shared/i18n/locales.ts)); after login the user's `locale` setting will win (#92).
+- **Keys are type-checked** ([`src/global.d.ts`](src/global.d.ts)): a misspelled key is a compile error, and [`src/shared/i18n/messages.ts`](src/shared/i18n/messages.ts) fails `pnpm typecheck` when German misses a key.
 
 ## Testing
 

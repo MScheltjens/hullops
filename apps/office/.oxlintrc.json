@@ -1,12 +1,49 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
+  "plugins": ["react", "typescript", "oxc", "import", "unicorn"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
-    "typescript/no-floating-promises": "error"
+    "typescript/no-floating-promises": "error",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    "import/no-default-export": "error",
+    "import/no-cycle": "error"
   },
+  "overrides": [
+    {
+      "files": ["src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/features/**", "**/app/**"],
+                "message": "shared/ is used by everything, so it depends on nothing in the app: move what both need into shared/ (docs/adr/0005-office-feature-folders.md)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/features/**", "**/app/**"],
+                "message": "A feature uses only its own files (./) and shared/. Code two features need goes into shared/ (docs/adr/0005-office-feature-folders.md)"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "env": {
     "browser": true
   }

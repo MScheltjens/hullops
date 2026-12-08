@@ -1,9 +1,9 @@
 import { Link } from "react-router";
 import { useTranslations } from "use-intl";
-import StatusScreen, { primaryAction } from "@/components/StatusScreen";
+import { primaryAction, StatusScreen } from "@/shared/ui/status-screen";
 
 /** Any URL without a route. */
-export default function NotFoundPage() {
+export function NotFoundPage() {
   const t = useTranslations();
   return (
     <StatusScreen title={t("notFound.title")} message={t("notFound.message")}>

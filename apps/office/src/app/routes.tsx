@@ -1,8 +1,8 @@
 import type { RouteObject } from "react-router";
-import Layout from "@/components/Layout";
-import ErrorPage from "@/pages/ErrorPage";
-import HomePage from "@/pages/HomePage";
-import NotFoundPage from "@/pages/NotFoundPage";
+import { Layout } from "./layout";
+import { ErrorPage } from "./error-page";
+import { HomePage } from "@/features/home/home-page";
+import { NotFoundPage } from "./not-found-page";
 
 /**
  * The route table, in React Router's data mode: only that mode has error

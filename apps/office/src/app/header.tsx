@@ -1,6 +1,6 @@
 import { useTranslations } from "use-intl";
 
-export default function Header() {
+export function Header() {
   const t = useTranslations("app");
   return (
     <header className="border-b border-slate-200 bg-white">

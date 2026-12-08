@@ -1,7 +1,7 @@
 import { useTranslations } from "use-intl";
 
 /** Placeholder until the order overview lands. */
-export default function HomePage() {
+export function HomePage() {
   const t = useTranslations("home");
   return (
     <>

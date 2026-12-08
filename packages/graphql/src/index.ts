@@ -31,3 +31,4 @@ export { print } from "@0no-co/graphql.web";
 
 export * from "./enums.ts";
 export { inDisplayOrder } from "./display-order.ts";
+export * from "./limits.ts";

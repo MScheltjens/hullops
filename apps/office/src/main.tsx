@@ -5,20 +5,19 @@ import { AppErrorBoundary } from "@/app/app-error-boundary";
 import { Providers } from "@/app/providers";
 import { localeFromBrowser } from "@/shared/i18n/locales";
 import { createQueryClient } from "@/shared/api/query-client";
-import { routes } from "@/app/routes";
+import { createRoutes } from "@/app/routes";
+import { redirectToLoginOnExpiry } from "@/features/session/session";
 
 import "./index.css";
 
 const queryClient = createQueryClient();
-const router = createBrowserRouter(routes);
-const locale = localeFromBrowser();
-// index.html says "en"; screen readers and spell check go by this attribute.
-document.documentElement.lang = locale;
+const router = createBrowserRouter(createRoutes(queryClient));
+redirectToLoginOnExpiry(queryClient, router);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppErrorBoundary>
-      <Providers queryClient={queryClient} locale={locale}>
+      <Providers queryClient={queryClient} fallbackLocale={localeFromBrowser()}>
         <RouterProvider router={router} />
       </Providers>
     </AppErrorBoundary>

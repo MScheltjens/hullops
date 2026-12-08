@@ -10,14 +10,14 @@ import { toApiError } from "./api-error";
  * is no API URL to configure and no CORS. graphql-request needs an absolute
  * URL (it calls `new URL(url)` without a base), hence the origin.
  *
- * There is no token here on purpose. The session will be an httpOnly cookie
- * the API sets (#92); the browser sends it with every same-origin request,
- * which is fetch's default (`credentials: "same-origin"`). JavaScript never
- * sees it.
+ * There is no token here on purpose. The session is an httpOnly cookie the
+ * API sets (features/session); the browser sends it with every same-origin
+ * request, which is fetch's default (`credentials: "same-origin"`).
+ * JavaScript never sees it.
  */
-const client = new GraphQLClient(
-  new URL("/graphql", window.location.origin).href,
-);
+export const GRAPHQL_URL = new URL("/graphql", window.location.origin).href;
+
+const client = new GraphQLClient(GRAPHQL_URL);
 
 /**
  * Sends one GraphQL document to the API. Write documents with `graphql()`

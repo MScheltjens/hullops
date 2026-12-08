@@ -12,7 +12,7 @@ import { ClientError } from "graphql-request";
 /**
  * The codes the app reacts to. Anything else becomes UNKNOWN.
  *
- * - UNAUTHENTICATED: no valid session; back to the login page (#92).
+ * - UNAUTHENTICATED: no valid session; back to the login page.
  * - FORBIDDEN: logged in, but this role may not do this.
  * - BAD_REQUEST: the input broke a rule; the rules are in `validationErrors`.
  * - UNKNOWN: network down, the API unreachable, or a code the app doesn't know.

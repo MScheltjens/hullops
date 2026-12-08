@@ -41,6 +41,18 @@ describe('readSessionCookie', () => {
     expect(readSessionCookie(`${SESSION_COOKIE}_old=stale`)).toBeNull();
   });
 
+  it('splits on the first "=" only, so a value may contain "="', () => {
+    expect(readSessionCookie(`${SESSION_COOKIE}=a=b`)).toBe('a=b');
+  });
+
+  it('takes the first one when the cookie is sent twice', () => {
+    // Browsers list the cookie with the longer path first, so the first one
+    // is the most specific match.
+    expect(
+      readSessionCookie(`${SESSION_COOKIE}=first; ${SESSION_COOKIE}=second`),
+    ).toBe('first');
+  });
+
   it('returns null for a malformed value instead of throwing', () => {
     expect(readSessionCookie(`${SESSION_COOKIE}=%`)).toBeNull();
   });

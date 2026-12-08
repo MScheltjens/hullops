@@ -1,8 +1,11 @@
-import type { Role } from "../user-roles";
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import type { TadaDocumentNode } from "@hullops/graphql";
+import {
+  graphql,
+  type ResultOf,
+  type TadaDocumentNode,
+} from "@hullops/graphql";
 import { ApiError, graphqlRequest } from "./api";
 import { getSessionToken } from "./session";
 import { homePath, seesWork } from "../user-roles";
@@ -17,13 +20,19 @@ import type { UserLocale } from "@/i18n/locales";
 /** A user's language as the API stores it. */
 export type Locale = UserLocale;
 
-export interface CurrentUser {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  locale: Locale;
-}
+const ME = graphql(`
+  query {
+    me {
+      id
+      name
+      email
+      role
+      locale
+    }
+  }
+`);
+
+export type CurrentUser = ResultOf<typeof ME>["me"];
 
 /**
  * The logged-in user, or null. The API checks the token, so an expired or
@@ -34,11 +43,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const token = await getSessionToken();
   if (!token) return null;
   try {
-    const { me } = await graphqlRequest<{ me: CurrentUser }>(
-      "{ me { id name email role locale } }",
-      {},
-      token,
-    );
+    const { me } = await graphqlRequest(ME, {}, token);
     return me;
   } catch (error) {
     if (error instanceof ApiError && error.code === "UNAUTHENTICATED") {
@@ -78,25 +83,14 @@ export async function apiAsUser<Result, Variables>(
     ? [variables?: Variables]
     : [variables: Variables]
 ): Promise<Result>;
-/** @deprecated A plain query string is untyped; use graphql() (#82). */
-export async function apiAsUser<T>(
-  query: string,
-  variables?: Record<string, unknown>,
-): Promise<T>;
 export async function apiAsUser(
-  document: TadaDocumentNode<unknown, unknown> | string,
+  document: TadaDocumentNode<unknown, unknown>,
   variables: unknown = {},
 ): Promise<unknown> {
   const token = await getSessionToken();
   if (!token) redirect("/login");
   try {
-    return typeof document === "string"
-      ? await graphqlRequest(
-          document,
-          variables as Record<string, unknown>,
-          token,
-        )
-      : await graphqlRequest(document, variables, token);
+    return await graphqlRequest(document, variables, token);
   } catch (error) {
     if (error instanceof ApiError && error.code === "UNAUTHENTICATED") {
       redirect("/login");

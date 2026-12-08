@@ -1,4 +1,5 @@
-import { number, text } from "./form-data";
+import type { InputOf } from "@hullops/graphql";
+import { readForm, type Built } from "./form-data";
 
 /**
  * Limits of the staffing form. Copies of the API's input
@@ -13,22 +14,24 @@ export const STAFFING_FIELD_LIMITS = {
 
 /**
  * Turns the weekly staffing form into the `SaveStaffingRequestInput` the API
- * expects. A plain function, like order-input.ts. The API checks every rule
- * (a Monday, named workers within the total, only active workers).
+ * expects, or names the fields that are missing. A plain function, like
+ * order-input.ts. The API checks every rule (a Monday, named workers within
+ * the total, only active workers).
  */
 export function buildSaveStaffingInput(
   vesselId: string,
   weekStart: string,
   formData: FormData,
-) {
-  return {
+): Built<InputOf<"SaveStaffingRequestInput">> {
+  const form = readForm(formData);
+  return form.done({
     vesselId,
     weekStart,
-    workersNeeded: number(formData, "workersNeeded"),
+    workersNeeded: form.requiredNumber("workersNeeded"),
     // Optional: filled in afterwards, for the invoice.
-    workersActual: number(formData, "workersActual"),
+    workersActual: form.number("workersActual"),
     // Unchecking everyone must clear the list, so an empty list is sent.
-    requestedWorkerIds: formData.getAll("workerIds"),
-    note: text(formData, "note"),
-  };
+    requestedWorkerIds: form.strings("workerIds"),
+    note: form.text("note"),
+  });
 }

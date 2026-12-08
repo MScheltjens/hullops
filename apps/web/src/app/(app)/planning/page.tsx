@@ -1,10 +1,11 @@
+import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
 import { homePath, seesPlanning } from "@/lib/user-roles";
-import { crewByVessel, unplannedWorkers, type CrewRow } from "@/lib/crew";
+import { crewByVessel, unplannedWorkers } from "@/lib/crew";
 import {
   assignedFor,
   canEnterRequest,
@@ -15,34 +16,77 @@ import { addWeeks, isoWeek, parseWeekParam, toDateOnly } from "@/lib/week";
 import { CrewSection } from "./crew-section";
 import { StaffingForm, type StaffingDefaults } from "./staffing-form";
 
-interface Person {
-  id: string;
-  name: string;
-}
-interface VesselRow extends Person {
-  teamLead: Person | null;
-}
-interface RequestRow {
-  vessel: { id: string; name: string };
-  workersNeeded: number;
-  workersActual: number | null;
-  note: string | null;
-  requestedWorkers: Person[];
-}
+const VESSELS = graphql(`
+  query {
+    vessels {
+      id
+      name
+      teamLead {
+        id
+        name
+      }
+    }
+  }
+`);
 
-const CREW_PLAN = `
+const WORKERS = graphql(`
+  query {
+    users(role: WORKER) {
+      id
+      name
+    }
+  }
+`);
+
+const ORDERS = graphql(`
+  query {
+    orders(take: 100) {
+      status
+      startDate
+      dueDate
+      vessel {
+        id
+      }
+      team {
+        id
+        name
+      }
+    }
+  }
+`);
+
+const CREW_PLAN = graphql(`
   query ($week: String!) {
-    crewPlan(weekStart: $week) { user { id name } vessel { id name } }
-  }`;
+    crewPlan(weekStart: $week) {
+      user {
+        id
+        name
+      }
+      vessel {
+        id
+        name
+      }
+    }
+  }
+`);
 
-const REQUESTS = `
+const REQUESTS = graphql(`
   query ($week: String!) {
     staffingRequests(weekStart: $week) {
-      vessel { id name }
-      workersNeeded workersActual note
-      requestedWorkers { id name }
+      vessel {
+        id
+        name
+      }
+      workersNeeded
+      workersActual
+      note
+      requestedWorkers {
+        id
+        name
+      }
     }
-  }`;
+  }
+`);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("planning");
@@ -63,30 +107,16 @@ export default async function PlanningPage({
 
   const [{ vessels }, current, previous, { users }, { orders }, { crewPlan }] =
     await Promise.all([
-      apiAsUser<{ vessels: VesselRow[] }>(
-        "{ vessels { id name teamLead { id name } } }",
-      ),
-      apiAsUser<{ staffingRequests: RequestRow[] }>(REQUESTS, {
+      apiAsUser(VESSELS),
+      apiAsUser(REQUESTS, {
         week: weekStart,
       }),
-      apiAsUser<{ staffingRequests: RequestRow[] }>(REQUESTS, {
+      apiAsUser(REQUESTS, {
         week: previousWeek,
       }),
-      apiAsUser<{ users: Person[] }>("{ users(role: WORKER) { id name } }"),
-      apiAsUser<{
-        orders: {
-          status: string;
-          startDate: string;
-          dueDate: string;
-          vessel: { id: string };
-          team: Person[];
-        }[];
-      }>(
-        `{ orders(take: 100) {
-          status startDate dueDate vessel { id } team { id name }
-        } }`,
-      ),
-      apiAsUser<{ crewPlan: CrewRow[] }>(CREW_PLAN, { week: weekStart }),
+      apiAsUser(WORKERS),
+      apiAsUser(ORDERS),
+      apiAsUser(CREW_PLAN, { week: weekStart }),
     ]);
 
   const t = await getTranslations("planning");

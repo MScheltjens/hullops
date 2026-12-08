@@ -1,5 +1,6 @@
 "use server";
 
+import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/server/api";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
@@ -12,10 +13,13 @@ export interface AddCommentState {
   source?: string;
 }
 
-const ADD_COMMENT = `
+const ADD_COMMENT = graphql(`
   mutation ($input: AddOrderCommentInput!) {
-    addOrderComment(input: $input) { id }
-  }`;
+    addOrderComment(input: $input) {
+      id
+    }
+  }
+`);
 
 /** Bound to the order's id in the form: `addComment.bind(null, order.id)`. */
 export async function addComment(
@@ -61,10 +65,13 @@ export interface UpdateStatusState {
   note?: string;
 }
 
-const ADD_STATUS_UPDATE = `
+const ADD_STATUS_UPDATE = graphql(`
   mutation ($input: AddStatusUpdateInput!) {
-    addStatusUpdate(input: $input) { id }
-  }`;
+    addStatusUpdate(input: $input) {
+      id
+    }
+  }
+`);
 
 /**
  * Moves the order one step forward ("advance") or adds a note and/or photos
@@ -132,10 +139,18 @@ export type PhotoUploadsResult =
     }
   | { error: "forbidden" | "invalid" | "unavailable" };
 
-const REQUEST_PHOTO_UPLOADS = `
+const REQUEST_PHOTO_UPLOADS = graphql(`
   mutation ($input: RequestPhotoUploadsInput!) {
-    requestPhotoUploads(input: $input) { storageKey url headers { name value } }
-  }`;
+    requestPhotoUploads(input: $input) {
+      storageKey
+      url
+      headers {
+        name
+        value
+      }
+    }
+  }
+`);
 
 /**
  * Step 1 of adding photos: asks the API for one signed upload URL per photo.
@@ -160,12 +175,10 @@ export async function requestPhotoUploads(
     })),
   };
   try {
-    const { requestPhotoUploads: targets } = await apiAsUser<{
-      requestPhotoUploads: Extract<
-        PhotoUploadsResult,
-        { targets: unknown }
-      >["targets"];
-    }>(REQUEST_PHOTO_UPLOADS, { input });
+    const { requestPhotoUploads: targets } = await apiAsUser(
+      REQUEST_PHOTO_UPLOADS,
+      { input },
+    );
     return { targets };
   } catch (error) {
     if (error instanceof ApiError) {
@@ -179,14 +192,20 @@ export async function requestPhotoUploads(
   }
 }
 
-const ASSIGN = `
+const ASSIGN = graphql(`
   mutation ($orderId: ID!, $userId: ID!) {
-    assignTeamMember(orderId: $orderId, userId: $userId) { id }
-  }`;
-const REMOVE = `
+    assignTeamMember(orderId: $orderId, userId: $userId) {
+      id
+    }
+  }
+`);
+const REMOVE = graphql(`
   mutation ($orderId: ID!, $userId: ID!) {
-    removeTeamMember(orderId: $orderId, userId: $userId) { id }
-  }`;
+    removeTeamMember(orderId: $orderId, userId: $userId) {
+      id
+    }
+  }
+`);
 
 /**
  * Adds the person chosen in the form. For project leads, and team leads on

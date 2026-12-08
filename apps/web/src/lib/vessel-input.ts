@@ -1,4 +1,5 @@
-import { number, text } from "./form-data";
+import type { InputOf } from "@hullops/graphql";
+import { readForm, type Built } from "./form-data";
 
 /**
  * Text limits of the vessel form. Copies of the API's input
@@ -13,16 +14,20 @@ export const VESSEL_FIELD_LIMITS = {
 } as const;
 
 /**
- * Turns the "add a vessel" form into the `CreateVesselInput` the API expects.
- * A plain function, like order-input.ts. The API checks every rule (the IMO
- * number's check digit, a unique IMO number, a positive length).
+ * Turns the "add a vessel" form into the `CreateVesselInput` the API expects,
+ * or names the fields that are missing. A plain function, like
+ * order-input.ts. The API checks every rule (the IMO number's check digit, a
+ * unique IMO number, a positive length).
  */
-export function buildCreateVesselInput(formData: FormData) {
-  return {
-    name: text(formData, "name"),
+export function buildCreateVesselInput(
+  formData: FormData,
+): Built<InputOf<"CreateVesselInput">> {
+  const form = readForm(formData);
+  return form.done({
+    name: form.required("name"),
     // Optional: an empty field must be left out, not sent as "".
-    imoNumber: text(formData, "imoNumber"),
-    vesselType: text(formData, "vesselType"),
-    lengthM: number(formData, "lengthM"),
-  };
+    imoNumber: form.text("imoNumber"),
+    vesselType: form.text("vesselType"),
+    lengthM: form.number("lengthM"),
+  });
 }

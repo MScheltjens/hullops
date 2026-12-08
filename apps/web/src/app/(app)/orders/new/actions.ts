@@ -1,5 +1,6 @@
 "use server";
 
+import { graphql } from "@hullops/graphql";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/server/api";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
@@ -13,10 +14,13 @@ export interface CreateOrderState {
   values?: Record<string, string | string[]>;
 }
 
-const CREATE_ORDER = `
+const CREATE_ORDER = graphql(`
   mutation ($input: CreateOrderInput!) {
-    createOrder(input: $input) { id }
-  }`;
+    createOrder(input: $input) {
+      id
+    }
+  }
+`);
 
 export async function createOrder(
   _previous: CreateOrderState,
@@ -28,8 +32,12 @@ export async function createOrder(
   if (user.role !== "PROJECT_LEAD") return { error: "forbidden" };
 
   const values = echoValues(formData);
+  // A required field is missing or a code is unknown. The browser's
+  // `required` attributes normally prevent it.
+  const built = buildCreateOrderInput(formData);
+  if (built.invalid) return { error: "incomplete", values };
   try {
-    await apiAsUser(CREATE_ORDER, { input: buildCreateOrderInput(formData) });
+    await apiAsUser(CREATE_ORDER, { input: built.input });
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.code === "FORBIDDEN") return { error: "forbidden", values };

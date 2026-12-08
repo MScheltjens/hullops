@@ -1,5 +1,6 @@
 "use server";
 
+import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/server/api";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
@@ -13,10 +14,13 @@ export interface SaveRequestState {
   done?: boolean;
 }
 
-const SAVE_REQUEST = `
+const SAVE_REQUEST = graphql(`
   mutation ($input: SaveStaffingRequestInput!) {
-    saveStaffingRequest(input: $input) { id }
-  }`;
+    saveStaffingRequest(input: $input) {
+      id
+    }
+  }
+`);
 
 /** Bound in the page: `saveRequest.bind(null, vessel.id, weekStart)`. */
 export async function saveRequest(
@@ -33,10 +37,11 @@ export async function saveRequest(
     return { error: "forbidden" };
   }
 
+  // The number of workers is missing.
+  const built = buildSaveStaffingInput(vesselId, weekStart, formData);
+  if (built.invalid) return { error: "incomplete" };
   try {
-    await apiAsUser(SAVE_REQUEST, {
-      input: buildSaveStaffingInput(vesselId, weekStart, formData),
-    });
+    await apiAsUser(SAVE_REQUEST, { input: built.input });
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.code === "FORBIDDEN") return { error: "forbidden" };
@@ -67,14 +72,18 @@ export interface CrewActionState {
   messages?: string[];
 }
 
-const PLAN_CREW = `
+const PLAN_CREW = graphql(`
   mutation ($input: PlanCrewMembersInput!) {
-    planCrewMembers(input: $input) { weekStart }
-  }`;
-const UNPLAN_CREW = `
+    planCrewMembers(input: $input) {
+      weekStart
+    }
+  }
+`);
+const UNPLAN_CREW = graphql(`
   mutation ($week: String!, $userId: ID!) {
     unplanCrewMember(weekStart: $week, userId: $userId)
-  }`;
+  }
+`);
 
 /** Turns an API error from a crew change into what the button shows. */
 function crewError(error: unknown, what: string): CrewActionState {

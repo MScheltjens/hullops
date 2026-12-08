@@ -19,6 +19,15 @@ export const graphql = initGraphQLTada<{
   };
 }>();
 
+/**
+ * The TypeScript type of an input object (or enum) in the schema, by its
+ * name: `InputOf<"CreateVesselInput">`. For code that builds a mutation's
+ * input away from the document, such as a form's input builder.
+ */
+export type InputOf<Name extends string> = ReturnType<
+  typeof graphql.scalar<Name>
+>;
+
 export type {
   FragmentOf,
   ResultOf,

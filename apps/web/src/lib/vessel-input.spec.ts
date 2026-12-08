@@ -7,9 +7,14 @@ function form(entries: [string, string][]): FormData {
   return formData;
 }
 
+/** Builds from a form with the required name plus `entries`. */
+function build(entries: [string, string][] = []) {
+  return buildCreateVesselInput(form([["name", "MV Aurora"], ...entries]));
+}
+
 describe("buildCreateVesselInput", () => {
   it("trims the text fields", () => {
-    const input = buildCreateVesselInput(
+    const { input } = buildCreateVesselInput(
       form([
         ["name", "  MV Aurora "],
         ["imoNumber", " 9074729 "],
@@ -17,29 +22,32 @@ describe("buildCreateVesselInput", () => {
       ]),
     );
 
-    expect(input.name).toBe("MV Aurora");
-    expect(input.imoNumber).toBe("9074729");
-    expect(input.vesselType).toBe("yacht");
+    expect(input).toMatchObject({
+      name: "MV Aurora",
+      imoNumber: "9074729",
+      vesselType: "yacht",
+    });
   });
 
   it("leaves empty optional fields out", () => {
-    const input = buildCreateVesselInput(
-      form([
-        ["name", "MV Aurora"],
-        ["imoNumber", ""],
-        ["vesselType", "  "],
-        ["lengthM", ""],
-      ]),
-    );
+    const { input } = build([
+      ["imoNumber", ""],
+      ["vesselType", "  "],
+      ["lengthM", ""],
+    ]);
 
-    expect(input.imoNumber).toBeUndefined();
-    expect(input.vesselType).toBeUndefined();
-    expect(input.lengthM).toBeUndefined();
+    expect(input?.imoNumber).toBeUndefined();
+    expect(input?.vesselType).toBeUndefined();
+    expect(input?.lengthM).toBeUndefined();
   });
 
   it("turns the length into a number", () => {
-    expect(buildCreateVesselInput(form([["lengthM", "84.5"]])).lengthM).toBe(
-      84.5,
+    expect(build([["lengthM", "84.5"]]).input?.lengthM).toBe(84.5);
+  });
+
+  it("names a missing name and a length that isn't a number", () => {
+    expect(buildCreateVesselInput(form([["lengthM", "long"]])).invalid).toEqual(
+      ["name", "lengthM"],
     );
   });
 });

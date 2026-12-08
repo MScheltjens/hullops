@@ -1,5 +1,6 @@
 "use server";
 
+import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/server/api";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
@@ -14,10 +15,22 @@ export interface CreateAccessTokenState {
   created?: { name: string; token: string };
 }
 
-const CREATE_ACCESS_TOKEN = `
+const CREATE_ACCESS_TOKEN = graphql(`
   mutation ($input: CreatePersonalAccessTokenInput!) {
-    createAccessToken(input: $input) { token accessToken { name } }
-  }`;
+    createAccessToken(input: $input) {
+      token
+      accessToken {
+        name
+      }
+    }
+  }
+`);
+
+const REVOKE_ACCESS_TOKEN = graphql(`
+  mutation ($id: ID!) {
+    revokeAccessToken(id: $id)
+  }
+`);
 
 export async function createAccessToken(
   _previous: CreateAccessTokenState,
@@ -29,9 +42,9 @@ export async function createAccessToken(
   if (!name) return { error: "invalid" };
 
   try {
-    const { createAccessToken } = await apiAsUser<{
-      createAccessToken: { token: string; accessToken: { name: string } };
-    }>(CREATE_ACCESS_TOKEN, { input: { name } });
+    const { createAccessToken } = await apiAsUser(CREATE_ACCESS_TOKEN, {
+      input: { name },
+    });
     revalidatePath("/access-tokens");
     return {
       created: {
@@ -41,7 +54,7 @@ export async function createAccessToken(
     };
   } catch (error) {
     if (error instanceof ApiError) {
-      // The API's limit of 10 tokens per user (MAX_TOKENS_PER_USER).
+      // The API's limit of 10 tokens per user (ACCESS_TOKEN_LIMITS.perUser).
       if (error.code === "BAD_REQUEST" && /at most/.test(error.message)) {
         return { error: "tooMany" };
       }
@@ -61,8 +74,6 @@ export async function createAccessToken(
  */
 export async function revokeAccessToken(id: string) {
   await requireUser();
-  await apiAsUser("mutation ($id: ID!) { revokeAccessToken(id: $id) }", {
-    id,
-  });
+  await apiAsUser(REVOKE_ACCESS_TOKEN, { id });
   revalidatePath("/access-tokens");
 }

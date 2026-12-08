@@ -44,18 +44,12 @@ export async function graphqlRequest<Result, Variables>(
   variables: Variables,
   token?: string,
 ): Promise<Result>;
-/** @deprecated A plain query string is untyped; use graphql() (#82). */
-export async function graphqlRequest<T>(
-  query: string,
-  variables?: Record<string, unknown>,
-  token?: string,
-): Promise<T>;
 export async function graphqlRequest(
-  document: TadaDocumentNode<unknown, unknown> | string,
-  variables: unknown = {},
+  document: TadaDocumentNode<unknown, unknown>,
+  variables: unknown,
   token?: string,
 ): Promise<unknown> {
-  const query = typeof document === "string" ? document : print(document);
+  const query = print(document);
   const response = await fetch(API_URL, {
     method: "POST",
     headers: {

@@ -1,5 +1,6 @@
 "use server";
 
+import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/server/api";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
@@ -19,10 +20,13 @@ export interface CreateUserState {
   values?: Record<string, string | string[]>;
 }
 
-const CREATE_USER = `
+const CREATE_USER = graphql(`
   mutation ($input: CreateUserInput!) {
-    createUser(input: $input) { id }
-  }`;
+    createUser(input: $input) {
+      id
+    }
+  }
+`);
 
 export async function createUser(
   _previous: CreateUserState,
@@ -36,8 +40,10 @@ export async function createUser(
   // Never send a password back to the browser, not even to refill the form.
   const values = echoValues(formData);
   delete values.password;
+  const built = buildCreateUserInput(formData);
+  if (built.invalid) return { error: "invalid", values };
   try {
-    await apiAsUser(CREATE_USER, { input: buildCreateUserInput(formData) });
+    await apiAsUser(CREATE_USER, { input: built.input });
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.code === "FORBIDDEN") return { error: "forbidden", values };
@@ -66,10 +72,13 @@ export async function createUser(
   return {};
 }
 
-const SET_ACTIVE = `
+const SET_ACTIVE = graphql(`
   mutation ($userId: ID!, $active: Boolean!) {
-    setUserActive(userId: $userId, active: $active) { id }
-  }`;
+    setUserActive(userId: $userId, active: $active) {
+      id
+    }
+  }
+`);
 
 /** Bound in the page: `setActive.bind(null, user.id, !user.active)`. */
 export async function setActive(userId: string, active: boolean) {
@@ -87,27 +96,32 @@ export interface ManageUserState {
   done?: boolean;
 }
 
-const UPDATE_USER = `
+const UPDATE_USER = graphql(`
   mutation ($input: UpdateUserInput!) {
-    updateUser(input: $input) { id }
-  }`;
-const RESET_PASSWORD = `
+    updateUser(input: $input) {
+      id
+    }
+  }
+`);
+const RESET_PASSWORD = graphql(`
   mutation ($input: ResetPasswordInput!) {
-    resetUserPassword(input: $input) { id }
-  }`;
+    resetUserPassword(input: $input) {
+      id
+    }
+  }
+`);
 
 /**
- * Runs one of the manage mutations and turns the API's errors into form
- * state. Shared by the edit and the reset-password actions.
+ * Runs one of the manage mutations (`send`) and turns the API's errors into
+ * form state. Shared by the edit and the reset-password actions.
  */
 async function runManage(
-  mutation: string,
-  input: Record<string, unknown>,
+  send: () => Promise<unknown>,
 ): Promise<ManageUserState> {
   const user = await requireUser();
   if (!canManageUsers(user.role)) return { error: "forbidden" };
   try {
-    await apiAsUser(mutation, { input });
+    await send();
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.code === "FORBIDDEN") return { error: "forbidden" };
@@ -134,7 +148,9 @@ export async function updateUser(
   _previous: ManageUserState,
   formData: FormData,
 ): Promise<ManageUserState> {
-  return runManage(UPDATE_USER, buildUpdateUserInput(userId, formData));
+  const built = buildUpdateUserInput(userId, formData);
+  if (built.invalid) return { error: "invalid" };
+  return runManage(() => apiAsUser(UPDATE_USER, { input: built.input }));
 }
 
 /** Bound in the page: `resetPassword.bind(null, user.id)`. */
@@ -143,5 +159,6 @@ export async function resetPassword(
   _previous: ManageUserState,
   formData: FormData,
 ): Promise<ManageUserState> {
-  return runManage(RESET_PASSWORD, buildResetPasswordInput(userId, formData));
+  const input = buildResetPasswordInput(userId, formData);
+  return runManage(() => apiAsUser(RESET_PASSWORD, { input }));
 }

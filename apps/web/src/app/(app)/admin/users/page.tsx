@@ -1,25 +1,25 @@
+import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
-import {
-  canManageUsers,
-  homePath,
-  manageableRoles,
-  type Role,
-} from "@/lib/user-roles";
+import { canManageUsers, homePath, manageableRoles } from "@/lib/user-roles";
 import { setActive } from "./actions";
 import { CreateUserForm } from "./create-user-form";
 import { EditUserForm, ResetPasswordForm } from "./manage-user";
 
-interface UserRow {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  serviceTypes: ("CLEANING" | "PROTECTION")[];
-  active: boolean;
-}
+const ALL_USERS = graphql(`
+  query {
+    users(includeInactive: true) {
+      id
+      name
+      email
+      role
+      serviceTypes
+      active
+    }
+  }
+`);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin");
@@ -33,9 +33,7 @@ export default async function UsersPage() {
   if (!canManageUsers(me.role)) redirect(homePath(me.role));
   const myRoles = manageableRoles(me.role);
 
-  const { users } = await apiAsUser<{ users: UserRow[] }>(
-    "{ users(includeInactive: true) { id name email role serviceTypes active } }",
-  );
+  const { users } = await apiAsUser(ALL_USERS);
   const t = await getTranslations("admin");
 
   return (

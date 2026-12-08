@@ -7,9 +7,18 @@ function form(entries: [string, string][]): FormData {
   return formData;
 }
 
+/** Builds for vessel "v" in one week, with 6 workers needed plus `entries`. */
+function build(entries: [string, string][] = []) {
+  return buildSaveStaffingInput(
+    "v",
+    "2026-10-26",
+    form([["workersNeeded", "6"], ...entries]),
+  );
+}
+
 describe("buildSaveStaffingInput", () => {
   it("carries the vessel, the week and the numbers", () => {
-    const input = buildSaveStaffingInput(
+    const { input } = buildSaveStaffingInput(
       "vessel-1",
       "2026-10-26",
       form([
@@ -27,50 +36,30 @@ describe("buildSaveStaffingInput", () => {
   });
 
   it("leaves the actual number out until it is filled in", () => {
-    const input = buildSaveStaffingInput(
-      "v",
-      "2026-10-26",
-      form([
-        ["workersNeeded", "6"],
-        ["workersActual", ""],
-      ]),
-    );
-
-    expect(input.workersActual).toBeUndefined();
+    expect(build([["workersActual", ""]]).input?.workersActual).toBeUndefined();
   });
 
   it("collects the workers asked for by name", () => {
-    const input = buildSaveStaffingInput(
-      "v",
-      "2026-10-26",
-      form([
-        ["workerIds", "w-1"],
-        ["workerIds", "w-2"],
-      ]),
-    );
+    const { input } = build([
+      ["workerIds", "w-1"],
+      ["workerIds", "w-2"],
+    ]);
 
-    expect(input.requestedWorkerIds).toEqual(["w-1", "w-2"]);
+    expect(input?.requestedWorkerIds).toEqual(["w-1", "w-2"]);
   });
 
   it("sends an empty list when nobody is checked, so the old list is cleared", () => {
-    expect(
-      buildSaveStaffingInput("v", "2026-10-26", form([])).requestedWorkerIds,
-    ).toEqual([]);
+    expect(build().input?.requestedWorkerIds).toEqual([]);
   });
 
   it("trims the note and drops an empty one", () => {
-    const filled = buildSaveStaffingInput(
-      "v",
-      "2026-10-26",
-      form([["note", "  Same crew "]]),
-    );
-    const empty = buildSaveStaffingInput(
-      "v",
-      "2026-10-26",
-      form([["note", "   "]]),
-    );
+    expect(build([["note", "  Same crew "]]).input?.note).toBe("Same crew");
+    expect(build([["note", "   "]]).input?.note).toBeUndefined();
+  });
 
-    expect(filled.note).toBe("Same crew");
-    expect(empty.note).toBeUndefined();
+  it("names a missing number of workers", () => {
+    expect(buildSaveStaffingInput("v", "2026-10-26", form([])).invalid).toEqual(
+      ["workersNeeded"],
+    );
   });
 });

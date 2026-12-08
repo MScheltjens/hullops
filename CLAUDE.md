@@ -14,7 +14,7 @@ HullOps is a planning tool for subcontractors working on shipyards. It's a portf
 
 ## Stack
 
-pnpm 12 monorepo (`apps/*`, `packages/*`), Node 24.
+pnpm 12 monorepo (`apps/*`, `packages/*`), Node 24, TypeScript 6.0.3 pinned in every workspace. Not 7 yet: TypeScript 7 (the Go port) has no JavaScript API, which gql.tada (`gql.tada check`, the editor plugin), Next.js's type check and ts-jest need. Upgrade all workspaces together once those support it.
 
 - `apps/api`: NestJS (CommonJS), GraphQL, Prisma 7, PostgreSQL (via the root `docker-compose.yml`)
 - `apps/office`: React 19 + Vite SPA for project leads (React Router, TanStack Query, Tailwind CSS v4, use-intl, Vitest). Plan: `docs/office-app-plan.md`.

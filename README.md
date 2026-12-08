@@ -84,7 +84,7 @@ This is not built yet; see the [Roadmap](#roadmap).
 | Web ([`apps/web`](apps/web)) | Next.js 16 (App Router, Server Actions), React 19, Tailwind CSS v4, next-intl (English/German) |
 | Office ([`apps/office`](apps/office)) | React 19 + Vite single-page app, React Router, TanStack Query, Tailwind CSS v4, use-intl; in progress |
 | Shared ([`packages/graphql`](packages/graphql)) | The API contract for the clients: query types via gql.tada, enums and input limits from the API's schema |
-| Tooling | pnpm workspaces, TypeScript, Jest, Vitest, oxlint / ESLint, GitHub Actions |
+| Tooling | pnpm workspaces, TypeScript 6 (all workspaces; 7 has no compiler API for gql.tada yet), Jest, Vitest, oxlint / ESLint, GitHub Actions |
 
 ## Getting started
 

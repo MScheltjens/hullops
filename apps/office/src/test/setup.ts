@@ -1,7 +1,5 @@
-// Adds DOM matchers such as toBeInTheDocument() to Vitest's expect, and
-// their types.
-import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+// The DOM matchers and Testing Library's cleanup come from
+// @hullops/vitest-config (setup-react.ts). This app's own part: MSW.
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { server } from "./msw";
 
@@ -9,12 +7,7 @@ import { server } from "./msw";
 // through to the network.
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 
-afterEach(() => {
-  // Vitest runs without globals, so Testing Library can't register its own
-  // cleanup: unmount what each test rendered here.
-  cleanup();
-  // Each test starts without the answers an earlier test mocked.
-  server.resetHandlers();
-});
+// Each test starts without the answers an earlier test mocked.
+afterEach(() => server.resetHandlers());
 
 afterAll(() => server.close());

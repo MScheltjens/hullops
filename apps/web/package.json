@@ -17,25 +17,25 @@
     "@hullops/graphql": "workspace:*",
     "next": "16.3.8",
     "next-intl": "^4.14.9",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@hullops/tsconfig": "workspace:*",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "eslint": "^9",
     "eslint-config-next": "16.3.8",
-    "eslint-plugin-unicorn": "^80.0.0",
-    "gql.tada": "1.11.6",
-    "prettier": "^3.10.2",
-    "tailwindcss": "^4",
-    "typescript": "6.0.3",
-    "vitest": "^5.0.3"
+    "eslint-plugin-unicorn": "^65.0.0",
+    "gql.tada": "catalog:",
+    "prettier": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "packageManager": "pnpm@12.8.1"
 }

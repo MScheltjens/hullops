@@ -45,6 +45,9 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      # Fails on a dependency whose peer requirements aren't met (e.g. a lint
+      # plugin that needs a newer ESLint), which pnpm only warns about.
+      - run: pnpm peers check
       - run: pnpm --filter api exec prisma generate
       - run: pnpm --filter api exec prisma migrate deploy
       - run: pnpm -r lint

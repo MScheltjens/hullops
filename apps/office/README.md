@@ -143,7 +143,7 @@ English (default) and German, via [use-intl](https://next-intl.dev/docs/environm
 
 ## Testing
 
-Tests are `src/**/*.test.{ts,tsx}` and run in jsdom with Testing Library ([`src/test/setup.ts`](src/test/setup.ts)). Vitest runs without globals, so import `describe`, `it` and `expect` from `vitest`.
+Tests are `src/**/*.test.{ts,tsx}` and run in jsdom with Testing Library, set up by [`@hullops/vitest-config`](../../packages/vitest-config/README.md); [`src/test/setup.ts`](src/test/setup.ts) adds this app's MSW server. Vitest runs without globals, so import `describe`, `it` and `expect` from `vitest`.
 
 The API is mocked with [Mock Service Worker](https://mswjs.io) ([`src/test/msw.ts`](src/test/msw.ts)). It intercepts the app's own fetch calls, so `request()`, graphql-request and the error mapping run as in the app; only the API's answer is made up. A request no test mocked fails the test.
 

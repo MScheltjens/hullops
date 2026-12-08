@@ -1,13 +1,23 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
   "rules": {
     "typescript/no-explicit-any": "off",
-    "typescript/no-floating-promises": "error"
+    "typescript/no-floating-promises": "error",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    "import/no-default-export": "error",
+    "import/no-cycle": "error"
   },
+  "overrides": [
+    {
+      "files": ["test/global-setup.ts"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    }
+  ],
   "env": {
     "node": true
   },
-  "ignorePatterns": [
-    "src/generated/**"
-  ]
+  "ignorePatterns": ["src/generated/**"]
 }

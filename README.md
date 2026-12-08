@@ -83,6 +83,7 @@ This is not built yet; see the [Roadmap](#roadmap).
 | API ([`apps/api`](apps/api)) | NestJS, GraphQL (Apollo, code-first), Prisma 7, PostgreSQL 16 |
 | Web ([`apps/web`](apps/web)) | Next.js 16 (App Router, Server Actions), React 19, Tailwind CSS v4, next-intl (English/German) |
 | Office ([`apps/office`](apps/office)) | React 19 + Vite single-page app, React Router, TanStack Query, Tailwind CSS v4, use-intl; in progress |
+| Shared ([`packages/graphql`](packages/graphql)) | The API contract for the clients: query types via gql.tada, enums and input limits from the API's schema |
 | Tooling | pnpm workspaces, TypeScript, Jest, Vitest, oxlint / ESLint, GitHub Actions |
 
 ## Getting started
@@ -127,6 +128,8 @@ hullops/
 │   ├── api/            NestJS GraphQL API and the Prisma schema; see apps/api/README.md
 │   ├── web/            Next.js frontend; see apps/web/README.md
 │   └── office/         React + Vite desktop app for project leads; see apps/office/README.md
+├── packages/
+│   └── graphql/        @hullops/graphql, the API contract shared by the clients; see packages/graphql/README.md
 ├── .github/workflows/  CI
 ├── .vscode/            editor settings and recommended extensions
 └── docker-compose.yml  local Postgres
@@ -153,7 +156,7 @@ Once, install the browser: `pnpm --filter web exec playwright install chromium`.
 
 ## CI
 
-Every push to `main` and every pull request runs [the CI workflow](.github/workflows/ci.yml) against a throwaway Postgres container. It installs dependencies, generates the Prisma client, applies migrations, then runs lint, unit tests, API end-to-end tests and builds. A second job runs the browser tests and uploads the Playwright report when one fails.
+Every push to `main` and every pull request runs [the CI workflow](.github/workflows/ci.yml) against a throwaway Postgres container. It installs dependencies, generates the Prisma client, applies migrations, then runs lint, type checks (including every client query against the API's schema), unit tests, API end-to-end tests and builds. It also fails when the committed GraphQL schema or the contract generated from it is out of date. A second job runs the browser tests and uploads the Playwright report when one fails.
 
 ## Deployment
 

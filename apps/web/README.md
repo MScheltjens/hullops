@@ -39,7 +39,29 @@ This split follows the Next.js authentication guide: a cheap optimistic check in
 
 Pages are Server Components that fetch from the API on the server ([`src/lib/server/api.ts`](src/lib/server/api.ts)), with the user's token. The browser never sees the token or talks to the API directly. Nothing is cached, because data is per user and changes constantly.
 
-**Photos are the exception:** the browser uploads them straight to object storage, with signed URLs it gets from the API through a Server Action (`requestPhotoUploads`), and the status update then sends only their keys. Photos are checked against the API's limits and scaled down to JPEGs of at most 2000 px in the browser first ([`src/lib/photos.ts`](src/lib/photos.ts), [`src/lib/photo-upload.ts`](src/lib/photo-upload.ts)), so they don't travel through this server on slow yard connections. The bucket needs a CORS rule for that (see [DEPLOYMENT.md](../../DEPLOYMENT.md)).
+**Queries are typed from the API's schema** through [`@hullops/graphql`](../../packages/graphql/README.md):
+
+```ts
+const VESSELS = graphql(`
+  query {
+    vessels {
+      id
+      name
+      teamLead {
+        id
+        name
+      }
+    }
+  }
+`);
+const { vessels } = await apiAsUser(VESSELS); // typed, no hand-written interface
+```
+
+`apiAsUser` requires variables only when the query has required ones. `pnpm typecheck` runs `gql.tada check`, which fails on a query that no longer matches the schema; the editor shows the same while you type. Enum codes (`ServiceType`, `Role`, …) and the input limits (`ORDER_LIMITS.title` for `maxLength`) come from the same package. Lists in a meaningful order, such as `STATUS_FLOW`, use `inDisplayOrder()`, so a value the API adds fails typecheck until it has a place here.
+
+**Form input:** a Server Action turns its form into the mutation's input with a builder in `src/lib/*-input.ts`. Builders read the form through `readForm()` ([`src/lib/form-data.ts`](src/lib/form-data.ts)), which checks the shape (required fields present, codes known, numbers numeric) and returns either the schema's input type or the fields that failed. Business rules (a valid IMO number, start before due date) stay in the API, which reports them all at once.
+
+**Photos are the exception:** the browser uploads them straight to object storage, with signed URLs it gets from the API through a Server Action (`requestPhotoUploads`), and the status update then sends only their keys. Photos are checked against the API's limits (`PHOTO_LIMITS`) and scaled down to JPEGs of at most 2000 px in the browser first ([`src/lib/photos.ts`](src/lib/photos.ts), [`src/lib/photo-upload.ts`](src/lib/photo-upload.ts)), so they don't travel through this server on slow yard connections. The bucket needs a CORS rule for that (see [DEPLOYMENT.md](../../DEPLOYMENT.md)).
 
 Filters on the order overview live in the URL (`/orders?status=PLANNED&overdue=true`), so filtered views can be bookmarked and shared.
 

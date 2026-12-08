@@ -7,13 +7,14 @@ import {
   MaxLength,
 } from 'class-validator';
 import { IsImoNumber } from './imo-number';
+import { VESSEL_LIMITS } from './vessel-limits';
 
 @InputType()
 export class CreateVesselInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(200)
+  @MaxLength(VESSEL_LIMITS.name)
   name: string;
 
   @Field(() => String, {
@@ -27,7 +28,7 @@ export class CreateVesselInput {
   @Field(() => String, { nullable: true })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(VESSEL_LIMITS.vesselType)
   vesselType?: string;
 
   @Field(() => Float, { nullable: true })

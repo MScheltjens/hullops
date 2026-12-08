@@ -1,9 +1,9 @@
 "use client";
 
+import { USER_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { SERVICE_TYPES } from "@/lib/service-types";
-import { USER_FIELD_LIMITS } from "@/lib/user-input";
 import type { Role } from "@/lib/user-roles";
 import { createUser, type CreateUserState } from "./actions";
 
@@ -33,7 +33,7 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
         <input
           name="name"
           required
-          maxLength={USER_FIELD_LIMITS.name}
+          maxLength={USER_LIMITS.name}
           defaultValue={value("name")}
           className={inputClass}
         />
@@ -44,7 +44,7 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
           name="email"
           type="email"
           required
-          maxLength={USER_FIELD_LIMITS.email}
+          maxLength={USER_LIMITS.email}
           autoComplete="off"
           defaultValue={value("email")}
           className={inputClass}
@@ -56,8 +56,8 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
           name="password"
           type="password"
           required
-          minLength={USER_FIELD_LIMITS.passwordMin}
-          maxLength={USER_FIELD_LIMITS.passwordMax}
+          minLength={USER_LIMITS.passwordMin}
+          maxLength={USER_LIMITS.passwordMax}
           autoComplete="new-password"
           className={inputClass}
         />

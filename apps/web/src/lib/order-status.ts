@@ -1,3 +1,4 @@
+import { inDisplayOrder, type OrderStatus } from "@hullops/graphql";
 import type { Role } from "./user-roles";
 
 /**
@@ -7,8 +8,12 @@ import type { Role } from "./user-roles";
  */
 
 /** The order in which an order's status moves. */
-export const STATUS_FLOW = ["PLANNED", "IN_PROGRESS", "DONE"] as const;
-export type Status = (typeof STATUS_FLOW)[number];
+export const STATUS_FLOW = inDisplayOrder<OrderStatus>()([
+  "PLANNED",
+  "IN_PROGRESS",
+  "DONE",
+]);
+export type Status = OrderStatus;
 
 /** A status an order can move *to*: every status except the first. */
 export type ForwardStatus = Exclude<Status, "PLANNED">;

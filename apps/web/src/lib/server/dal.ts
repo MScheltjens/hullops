@@ -1,7 +1,11 @@
-import type { Role } from "../user-roles";
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import {
+  graphql,
+  type ResultOf,
+  type TadaDocumentNode,
+} from "@hullops/graphql";
 import { ApiError, graphqlRequest } from "./api";
 import { getSessionToken } from "./session";
 import { homePath, seesWork } from "../user-roles";
@@ -16,13 +20,19 @@ import type { UserLocale } from "@/i18n/locales";
 /** A user's language as the API stores it. */
 export type Locale = UserLocale;
 
-export interface CurrentUser {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  locale: Locale;
-}
+const ME = graphql(`
+  query {
+    me {
+      id
+      name
+      email
+      role
+      locale
+    }
+  }
+`);
+
+export type CurrentUser = ResultOf<typeof ME>["me"];
 
 /**
  * The logged-in user, or null. The API checks the token, so an expired or
@@ -33,11 +43,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const token = await getSessionToken();
   if (!token) return null;
   try {
-    const { me } = await graphqlRequest<{ me: CurrentUser }>(
-      "{ me { id name email role locale } }",
-      {},
-      token,
-    );
+    const { me } = await graphqlRequest(ME, {}, token);
     return me;
   } catch (error) {
     if (error instanceof ApiError && error.code === "UNAUTHENTICATED") {
@@ -69,14 +75,22 @@ export async function requireWorkUser(): Promise<CurrentUser> {
  * Runs an API request as the logged-in user. If the session has expired in
  * the meantime, the user is sent to the login page.
  */
-export async function apiAsUser<T>(
-  query: string,
-  variables?: Record<string, unknown>,
-): Promise<T> {
+export async function apiAsUser<Result, Variables>(
+  document: TadaDocumentNode<Result, Variables>,
+  // Variables are required only when the query has a required one: if an
+  // empty object would do, they may be left out.
+  ...[variables]: Record<string, never> extends Variables
+    ? [variables?: Variables]
+    : [variables: Variables]
+): Promise<Result>;
+export async function apiAsUser(
+  document: TadaDocumentNode<unknown, unknown>,
+  variables: unknown = {},
+): Promise<unknown> {
   const token = await getSessionToken();
   if (!token) redirect("/login");
   try {
-    return await graphqlRequest<T>(query, variables, token);
+    return await graphqlRequest(document, variables, token);
   } catch (error) {
     if (error instanceof ApiError && error.code === "UNAUTHENTICATED") {
       redirect("/login");

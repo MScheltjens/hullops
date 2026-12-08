@@ -152,7 +152,7 @@ one click in the Actions tab turns it back on.
 
 ## 4. Web
 
-On Vercel: import the repository, set the root directory to `apps/web`, and add:
+On Vercel: import the repository, set the root directory to `apps/web`, and leave "Include files outside the root directory in the Build Step" on (the default): the web app imports the workspace package `packages/graphql`, which Vercel installs from the repository root. Then add:
 
 | Variable | Value |
 |---|---|

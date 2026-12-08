@@ -10,6 +10,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { STAFFING_LIMITS } from './staffing-limits';
 
 /**
  * Rules that involve several fields (a Monday, named workers within the
@@ -31,7 +32,7 @@ export class SaveStaffingRequestInput {
   })
   @IsInt()
   @Min(0)
-  @Max(500)
+  @Max(STAFFING_LIMITS.maxWorkers)
   workersNeeded: number;
 
   @Field(() => Int, {
@@ -41,7 +42,7 @@ export class SaveStaffingRequestInput {
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(500)
+  @Max(STAFFING_LIMITS.maxWorkers)
   workersActual?: number;
 
   @Field(() => [ID], {
@@ -56,6 +57,6 @@ export class SaveStaffingRequestInput {
   @Field(() => String, { nullable: true })
   @IsOptional()
   @IsString()
-  @MaxLength(2000)
+  @MaxLength(STAFFING_LIMITS.note)
   note?: string;
 }

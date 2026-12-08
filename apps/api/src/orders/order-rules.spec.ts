@@ -3,12 +3,12 @@ import {
   canWorkOn,
   isAllowedStatusChange,
   isOverdue,
-  MAX_PHOTO_BYTES,
   splitOrderPage,
   validateOrderInput,
   validatePhotoKeys,
   validatePhotoUploads,
 } from './order-rules';
+import { PHOTO_LIMITS } from './order-limits';
 
 describe('isOverdue', () => {
   // A fixed moment, so the tests give the same result on every day.
@@ -333,11 +333,11 @@ describe('validatePhotoUploads', () => {
   });
 
   it('accepts exactly 10 MB', () => {
-    expect(validatePhotoUploads([jpeg(MAX_PHOTO_BYTES)])).toEqual([]);
+    expect(validatePhotoUploads([jpeg(PHOTO_LIMITS.bytes)])).toEqual([]);
   });
 
   it('rejects one byte more than 10 MB', () => {
-    expect(validatePhotoUploads([jpeg(MAX_PHOTO_BYTES + 1)])).toEqual([
+    expect(validatePhotoUploads([jpeg(PHOTO_LIMITS.bytes + 1)])).toEqual([
       'Photo 1: larger than 10 MB',
     ]);
   });
@@ -351,7 +351,7 @@ describe('validatePhotoUploads', () => {
   it('reports every violation at once, naming each photo', () => {
     const files = [
       jpeg(),
-      { mimeType: 'application/pdf', sizeBytes: MAX_PHOTO_BYTES + 1 },
+      { mimeType: 'application/pdf', sizeBytes: PHOTO_LIMITS.bytes + 1 },
       jpeg(),
       jpeg(),
       jpeg(0),

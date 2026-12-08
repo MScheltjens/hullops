@@ -49,11 +49,18 @@ jobs:
       - run: pnpm --filter api exec prisma migrate deploy
       - run: pnpm -r lint
       # API: also checks tests, which Jest and nest build skip.
-      # Web: also checks that the German translations are complete.
+      # Web: also checks that the German translations are complete, and
+      # every query against the API's schema (gql.tada check).
       - run: pnpm -r typecheck
       - run: pnpm -r test
       # Runs the API against the Postgres service above
       - run: pnpm --filter api test:e2e
+      # Booting the API in those tests rewrote src/schema.gql from its
+      # classes; regenerate @hullops/graphql's types and enums from it. A
+      # difference means the schema or the generated files weren't committed,
+      # and the clients would be checked against an old contract.
+      - run: pnpm --filter @hullops/graphql generate
+      - run: git diff --exit-code apps/api/src/schema.gql packages/graphql/src
       - run: pnpm -r build
 
   # Browser tests (Playwright): the real API and web app against a seeded

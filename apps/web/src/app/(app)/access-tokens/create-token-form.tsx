@@ -1,11 +1,9 @@
 "use client";
 
+import { ACCESS_TOKEN_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState, useId, useState } from "react";
-import {
-  ACCESS_TOKEN_FIELD_LIMITS,
-  claudeCodeCommand,
-} from "@/lib/access-token-input";
+import { claudeCodeCommand } from "@/lib/access-token-input";
 import { createAccessToken, type CreateAccessTokenState } from "./actions";
 
 const inputClass =
@@ -31,7 +29,7 @@ export function CreateTokenForm({ mcpUrl }: { mcpUrl: string }) {
           <input
             name="name"
             required
-            maxLength={ACCESS_TOKEN_FIELD_LIMITS.name}
+            maxLength={ACCESS_TOKEN_LIMITS.name}
             placeholder={t("namePlaceholder")}
             className={inputClass}
           />

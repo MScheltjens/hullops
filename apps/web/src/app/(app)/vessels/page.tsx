@@ -1,17 +1,34 @@
+import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
 import { setTeamLead } from "./actions";
 import { CreateVesselForm } from "./create-vessel-form";
 
-interface VesselRow {
-  id: string;
-  name: string;
-  imoNumber: string | null;
-  vesselType: string | null;
-  lengthM: number | null;
-  teamLead: { id: string; name: string } | null;
-}
+const VESSELS = graphql(`
+  query {
+    vessels {
+      id
+      name
+      imoNumber
+      vesselType
+      lengthM
+      teamLead {
+        id
+        name
+      }
+    }
+  }
+`);
+
+const TEAM_LEADS = graphql(`
+  query {
+    users(role: TEAM_LEAD) {
+      id
+      name
+    }
+  }
+`);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("vessels");
@@ -20,18 +37,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function VesselsPage() {
   const user = await requireWorkUser();
-  const { vessels } = await apiAsUser<{ vessels: VesselRow[] }>(
-    "{ vessels { id name imoNumber vesselType lengthM teamLead { id name } } }",
-  );
+  const { vessels } = await apiAsUser(VESSELS);
   // Only project leads choose team leads, so only they need the list.
   const isLead = user.role === "PROJECT_LEAD";
-  const teamLeads = isLead
-    ? (
-        await apiAsUser<{ users: { id: string; name: string }[] }>(
-          "{ users(role: TEAM_LEAD) { id name } }",
-        )
-      ).users
-    : [];
+  const teamLeads = isLead ? (await apiAsUser(TEAM_LEADS)).users : [];
   const t = await getTranslations("vessels");
   const format = await getFormatter();
 

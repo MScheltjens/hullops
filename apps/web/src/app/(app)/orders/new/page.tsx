@@ -1,9 +1,20 @@
+import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { OrderForm, type VesselOption } from "./order-form";
+import { OrderForm } from "./order-form";
+
+const VESSEL_OPTIONS = graphql(`
+  query {
+    vessels {
+      id
+      name
+      imoNumber
+    }
+  }
+`);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("orderForm");
@@ -16,9 +27,7 @@ export default async function NewOrderPage() {
   // would fail: the API and the Server Action enforce the rule.
   if (user.role !== "PROJECT_LEAD") redirect("/orders");
 
-  const { vessels } = await apiAsUser<{ vessels: VesselOption[] }>(
-    "{ vessels { id name imoNumber } }",
-  );
+  const { vessels } = await apiAsUser(VESSEL_OPTIONS);
   const t = await getTranslations("orderForm");
 
   return (

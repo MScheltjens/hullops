@@ -1,5 +1,6 @@
 "use server";
 
+import { graphql } from "@hullops/graphql";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { localeFromAcceptLanguage } from "@/i18n/locales";
@@ -13,15 +14,22 @@ export interface LoginState {
   email?: string;
 }
 
-const LOGIN = `
+const LOGIN = graphql(`
   mutation ($input: LoginInput!) {
-    login(input: $input) { accessToken expiresAt }
-  }`;
+    login(input: $input) {
+      accessToken
+      expiresAt
+    }
+  }
+`);
 
-const SET_LOCALE = `
+const SET_LOCALE = graphql(`
   mutation ($locale: Locale!) {
-    setMyLocale(locale: $locale) { locale }
-  }`;
+    setMyLocale(locale: $locale) {
+      locale
+    }
+  }
+`);
 
 /**
  * Logs in and saves the session. Returns what went wrong, or nothing when it
@@ -33,9 +41,9 @@ async function signIn(
   locale?: "EN" | "DE",
 ): Promise<LoginState["error"]> {
   try {
-    const { login } = await graphqlRequest<{
-      login: { accessToken: string; expiresAt: string };
-    }>(LOGIN, { input: { email, password } });
+    const { login } = await graphqlRequest(LOGIN, {
+      input: { email, password },
+    });
     if (locale) {
       await graphqlRequest(SET_LOCALE, { locale }, login.accessToken);
     }

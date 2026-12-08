@@ -7,6 +7,7 @@ import {
   IsNotEmpty,
   IsString,
 } from 'class-validator';
+import { STAFFING_LIMITS } from './staffing-limits';
 
 @InputType()
 export class PlanCrewMembersInput {
@@ -24,7 +25,7 @@ export class PlanCrewMembersInput {
   })
   @IsArray()
   @ArrayNotEmpty()
-  @ArrayMaxSize(200)
+  @ArrayMaxSize(STAFFING_LIMITS.crewPerPlan)
   @ArrayUnique()
   @IsString({ each: true })
   userIds: string[];

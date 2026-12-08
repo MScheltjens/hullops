@@ -1,34 +1,39 @@
+import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
 import { STATUS_FLOW } from "@/lib/order-status";
-import { SERVICE_TYPES, type ServiceType } from "@/lib/service-types";
-import { StatusBadge, type Status } from "./status-badge";
+import { SERVICE_TYPES } from "@/lib/service-types";
+import { StatusBadge } from "./status-badge";
 
-interface OrderRow {
-  id: string;
-  title: string;
-  status: Status;
-  serviceType: ServiceType;
-  overdue: boolean;
-  dueDate: string;
-  shipyard: string;
-  berth: string | null;
-  vessel: { name: string };
-  commentCount: number;
-  team: { id: string; name: string }[];
-}
-
-const ORDERS = `
+const ORDERS = graphql(`
   query ($status: OrderStatus, $serviceType: ServiceType, $overdue: Boolean) {
-    orders(status: $status, serviceType: $serviceType, overdue: $overdue, take: 100) {
-      id title status serviceType overdue dueDate shipyard berth
-      vessel { name }
+    orders(
+      status: $status
+      serviceType: $serviceType
+      overdue: $overdue
+      take: 100
+    ) {
+      id
+      title
+      status
+      serviceType
+      overdue
+      dueDate
+      shipyard
+      berth
+      vessel {
+        name
+      }
       commentCount
-      team { id name }
+      team {
+        id
+        name
+      }
     }
-  }`;
+  }
+`);
 
 /** Keeps a search param only if it's one of the allowed values. */
 function pick<T extends string>(
@@ -57,7 +62,7 @@ export default async function OrdersPage({
   const serviceType = pick(params.serviceType, SERVICE_TYPES);
   const overdue = pick(params.overdue, ["true", "false"] as const);
 
-  const { orders } = await apiAsUser<{ orders: OrderRow[] }>(ORDERS, {
+  const { orders } = await apiAsUser(ORDERS, {
     status,
     serviceType,
     overdue: overdue === undefined ? undefined : overdue === "true",

@@ -1,5 +1,6 @@
 "use server";
 
+import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/server/api";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
@@ -14,10 +15,13 @@ export interface CreateVesselState {
   values?: Record<string, string | string[]>;
 }
 
-const CREATE_VESSEL = `
+const CREATE_VESSEL = graphql(`
   mutation ($input: CreateVesselInput!) {
-    createVessel(input: $input) { id }
-  }`;
+    createVessel(input: $input) {
+      id
+    }
+  }
+`);
 
 export async function createVessel(
   _previous: CreateVesselState,
@@ -29,8 +33,10 @@ export async function createVessel(
   if (user.role !== "PROJECT_LEAD") return { error: "forbidden" };
 
   const values = echoValues(formData);
+  const built = buildCreateVesselInput(formData);
+  if (built.invalid) return { error: "invalid", values };
   try {
-    await apiAsUser(CREATE_VESSEL, { input: buildCreateVesselInput(formData) });
+    await apiAsUser(CREATE_VESSEL, { input: built.input });
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.code === "FORBIDDEN") return { error: "forbidden", values };
@@ -56,10 +62,13 @@ export async function createVessel(
   return {};
 }
 
-const SET_TEAM_LEAD = `
+const SET_TEAM_LEAD = graphql(`
   mutation ($vesselId: ID!, $userId: ID) {
-    setVesselTeamLead(vesselId: $vesselId, userId: $userId) { id }
-  }`;
+    setVesselTeamLead(vesselId: $vesselId, userId: $userId) {
+      id
+    }
+  }
+`);
 
 /**
  * Chooses the team lead responsible for a vessel; an empty choice clears it.

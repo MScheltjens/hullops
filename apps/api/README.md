@@ -59,7 +59,7 @@ apps/api/
 │   ├── app.setup.ts           app-wide setup (CORS, validation), shared with e2e tests
 │   ├── config/                environment variable validation
 │   ├── app.module.ts          root module: config, GraphQL, feature modules
-│   ├── schema.gql             generated GraphQL schema, committed so API changes show up in review
+│   ├── schema.gql             generated GraphQL schema, committed: API changes show up in review, and the clients are typed from it
 │   ├── generated/prisma/      generated Prisma client (gitignored)
 │   ├── prisma/                PrismaService: the single database client
 │   ├── graphql/               GraphQL enums and error formatting
@@ -179,6 +179,10 @@ How it works (see [`src/auth/`](src/auth)):
 ## GraphQL API
 
 The schema is code-first: it's generated from the decorated TypeScript classes into [`src/schema.gql`](src/schema.gql) when the app starts. Open http://localhost:4000/graphql to explore it in GraphiQL (not available in production).
+
+**The clients are typed from that file** through [`@hullops/graphql`](../../packages/graphql/README.md) ([ADR 0004](../../docs/adr/0004-shared-graphql-contract.md)). After a schema change, start the API (or run its tests) so `schema.gql` is rewritten, run `pnpm --filter @hullops/graphql generate`, and commit both; CI fails otherwise.
+
+**Input limits** (longest texts, most photos, …) live per domain in a `*-limits.ts` file without imports, e.g. [`orders/order-limits.ts`](src/orders/order-limits.ts), used by the validation decorators (`@MaxLength(ORDER_LIMITS.title)`). They aren't part of the schema, so `@hullops/graphql` keeps a copy for the clients, and a test there fails when the two differ: change both.
 
 ### Vessels
 

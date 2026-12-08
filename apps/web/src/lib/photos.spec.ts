@@ -1,5 +1,6 @@
+import { PHOTO_LIMITS } from "@hullops/graphql";
 import { describe, expect, it } from "vitest";
-import { fitWithin, MAX_PHOTO_BYTES, photoProblem } from "./photos";
+import { fitWithin, photoProblem } from "./photos";
 
 describe("photoProblem", () => {
   const photo = (type: string, size = 1000) => ({ type, size });
@@ -21,8 +22,8 @@ describe("photoProblem", () => {
   });
 
   it("accepts exactly 10 MB and refuses one byte more", () => {
-    expect(photoProblem(photo("image/jpeg", MAX_PHOTO_BYTES))).toBeNull();
-    expect(photoProblem(photo("image/jpeg", MAX_PHOTO_BYTES + 1))).toBe(
+    expect(photoProblem(photo("image/jpeg", PHOTO_LIMITS.bytes))).toBeNull();
+    expect(photoProblem(photo("image/jpeg", PHOTO_LIMITS.bytes + 1))).toBe(
       "tooLarge",
     );
   });

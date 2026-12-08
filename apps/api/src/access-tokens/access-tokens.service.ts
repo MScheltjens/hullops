@@ -5,12 +5,7 @@ import {
 } from '@nestjs/common';
 import { generatePersonalAccessToken } from '../auth/personal-access-token';
 import { PrismaService } from '../prisma/prisma.service';
-
-/**
- * Enough for every device and assistant a person realistically uses, and a
- * ceiling on the rows one account can create.
- */
-export const MAX_TOKENS_PER_USER = 10;
+import { ACCESS_TOKEN_LIMITS } from './access-token-limits';
 
 /**
  * Creates, lists and revokes a user's own personal access tokens. Every
@@ -39,9 +34,9 @@ export class AccessTokensService {
     const count = await this.prisma.personalAccessToken.count({
       where: { userId },
     });
-    if (count >= MAX_TOKENS_PER_USER) {
+    if (count >= ACCESS_TOKEN_LIMITS.perUser) {
       throw new BadRequestException(
-        `You can have at most ${MAX_TOKENS_PER_USER} tokens; revoke one first`,
+        `You can have at most ${ACCESS_TOKEN_LIMITS.perUser} tokens; revoke one first`,
       );
     }
 

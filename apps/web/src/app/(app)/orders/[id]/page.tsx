@@ -1,3 +1,4 @@
+import { graphql, type ResultOf } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -6,75 +7,89 @@ import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
 import { plannedCandidates } from "@/lib/crew";
 import { canChangeTeam, nextStatus } from "@/lib/order-status";
 import { addWeeks, mondayOf, toDateOnly } from "@/lib/week";
-import { StatusBadge, type Status } from "../status-badge";
+import { StatusBadge } from "../status-badge";
 import { assignMember, removeMember } from "./actions";
 import { CommentForm } from "./comment-form";
 import { PhotoGallery } from "./photo-gallery";
 import { StatusActions } from "./status-actions";
 
-interface OrderDetail {
-  id: string;
-  title: string;
-  description: string | null;
-  status: Status;
-  serviceType: "CLEANING" | "PROTECTION";
-  overdue: boolean;
-  /** Decided by the API, the same rule it enforces on addStatusUpdate. */
-  viewerCanUpdate: boolean;
-  shipyard: string;
-  berth: string | null;
-  areaSqm: number | null;
-  startDate: string;
-  dueDate: string;
-  vessel: {
-    id: string;
-    name: string;
-    imoNumber: string | null;
-    teamLead: { id: string } | null;
-  };
-  createdBy: { name: string };
-  cleaningDetails: { method: string; surface: string } | null;
-  protectionDetails: {
-    kind: string;
-    protectedItem: string | null;
-    materials: string[];
-    coatingProduct: string | null;
-    layers: number | null;
-    targetThicknessUm: number | null;
-  } | null;
-  team: { id: string; name: string }[];
-  history: {
-    status: Status;
-    note: string | null;
-    createdAt: string;
-    author: { name: string };
-    photos: { id: string; url: string }[];
-  }[];
-  comments: {
-    id: string;
-    text: string;
-    source: string | null;
-    createdAt: string;
-    author: { name: string };
-  }[];
-}
-
-const ORDER = `
+const ORDER = graphql(`
   query ($id: ID!) {
     order(id: $id) {
-      id title description status serviceType overdue viewerCanUpdate
-      shipyard berth areaSqm startDate dueDate
-      vessel { id name imoNumber teamLead { id } }
-      createdBy { name }
-      cleaningDetails { method surface }
-      protectionDetails {
-        kind protectedItem materials coatingProduct layers targetThicknessUm
+      id
+      title
+      description
+      status
+      serviceType
+      overdue
+      viewerCanUpdate
+      shipyard
+      berth
+      areaSqm
+      startDate
+      dueDate
+      vessel {
+        id
+        name
+        imoNumber
+        teamLead {
+          id
+        }
       }
-      team { id name }
-      history { status note createdAt author { name } photos { id url } }
-      comments { id text source createdAt author { name } }
+      createdBy {
+        name
+      }
+      cleaningDetails {
+        method
+        surface
+      }
+      protectionDetails {
+        kind
+        protectedItem
+        materials
+        coatingProduct
+        layers
+        targetThicknessUm
+      }
+      team {
+        id
+        name
+      }
+      history {
+        status
+        note
+        createdAt
+        author {
+          name
+        }
+        photos {
+          id
+          url
+        }
+      }
+      comments {
+        id
+        text
+        source
+        createdAt
+        author {
+          name
+        }
+      }
     }
-  }`;
+  }
+`);
+
+/** An order as this page shows it; `viewerCanUpdate` is decided by the API. */
+type OrderDetail = NonNullable<ResultOf<typeof ORDER>["order"]>;
+
+const ORDER_TITLE = graphql(`
+  query ($id: ID!) {
+    order(id: $id) {
+      title
+    }
+  }
+`);
 
 export async function generateMetadata({
   params,
@@ -82,10 +97,7 @@ export async function generateMetadata({
   const { id } = await params;
   // Metadata runs alongside the page, so it needs the page's checks too.
   await requireWorkUser();
-  const { order } = await apiAsUser<{ order: { title: string } | null }>(
-    "query ($id: ID!) { order(id: $id) { title } }",
-    { id },
-  );
+  const { order } = await apiAsUser(ORDER_TITLE, { id });
   if (!order) notFound();
   return { title: order.title };
 }
@@ -95,7 +107,7 @@ export default async function OrderDetailPage({
 }: PageProps<"/orders/[id]">) {
   const { id } = await params;
   const user = await requireWorkUser();
-  const { order } = await apiAsUser<{ order: OrderDetail | null }>(ORDER, {
+  const { order } = await apiAsUser(ORDER, {
     id,
   });
   // The API answers null for an unknown id.
@@ -370,33 +382,47 @@ function Item({
   );
 }
 
+const USERS_IN_SERVICE_AREA = graphql(`
+  query ($serviceType: ServiceType) {
+    users(serviceType: $serviceType) {
+      id
+      name
+    }
+  }
+`);
+
 /** Who a project lead can add: anyone in the order's service area not on the team yet. */
 async function inServiceArea(order: OrderDetail) {
-  const { users } = await apiAsUser<{ users: { id: string; name: string }[] }>(
-    "query ($serviceType: ServiceType) { users(serviceType: $serviceType) { id name } }",
-    { serviceType: order.serviceType },
-  );
+  const { users } = await apiAsUser(USERS_IN_SERVICE_AREA, {
+    serviceType: order.serviceType,
+  });
   return users.filter((u) => !order.team.some((m) => m.id === u.id));
 }
 
-const CREW_PLAN = `
+const CREW_PLAN = graphql(`
   query ($week: String!) {
     crewPlan(weekStart: $week) {
-      user { id name serviceTypes }
-      vessel { id }
+      user {
+        id
+        name
+        serviceTypes
+      }
+      vessel {
+        id
+      }
     }
-  }`;
+  }
+`);
 
 /**
  * The workers a team lead can put on this order: those the project lead
  * planned on its vessel this week or next week (the API allows the same).
  */
 async function plannedOnVessel(order: OrderDetail) {
-  type Rows = Parameters<typeof plannedCandidates>[0];
   const thisWeek = mondayOf(new Date());
   const weeks = [thisWeek, addWeeks(thisWeek, 1)].map(toDateOnly);
   const plans = await Promise.all(
-    weeks.map((week) => apiAsUser<{ crewPlan: Rows }>(CREW_PLAN, { week })),
+    weeks.map((week) => apiAsUser(CREW_PLAN, { week })),
   );
   return plannedCandidates(
     plans.flatMap((plan) => plan.crewPlan),

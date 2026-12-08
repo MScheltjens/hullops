@@ -1,3 +1,4 @@
+import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { mcpUrlFrom } from "@/lib/access-token-input";
@@ -8,13 +9,17 @@ import { homePath, seesAiAssistants } from "@/lib/user-roles";
 import { revokeAccessToken } from "./actions";
 import { CreateTokenForm } from "./create-token-form";
 
-interface AccessTokenRow {
-  id: string;
-  name: string;
-  lastFour: string;
-  createdAt: string;
-  lastUsedAt: string | null;
-}
+const MY_ACCESS_TOKENS = graphql(`
+  query {
+    myAccessTokens {
+      id
+      name
+      lastFour
+      createdAt
+      lastUsedAt
+    }
+  }
+`);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("accessTokens");
@@ -29,9 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AccessTokensPage() {
   const user = await requireUser();
   if (!seesAiAssistants(user.role)) redirect(homePath(user.role));
-  const { myAccessTokens } = await apiAsUser<{
-    myAccessTokens: AccessTokenRow[];
-  }>("{ myAccessTokens { id name lastFour createdAt lastUsedAt } }");
+  const { myAccessTokens } = await apiAsUser(MY_ACCESS_TOKENS);
   const t = await getTranslations("accessTokens");
   const format = await getFormatter();
   const date = (value: string) =>

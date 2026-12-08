@@ -1,3 +1,5 @@
+import { inDisplayOrder, type Role } from "@hullops/graphql";
+
 /**
  * Which roles may manage which users, and where each role starts. Plain
  * functions, like the other files in this folder. The screens only use them
@@ -5,14 +7,16 @@
  * (apps/api/src/users/user-rules.ts).
  */
 
-export const ROLES = [
+export type { Role };
+
+/** Every role, in the order the user management shows them. */
+export const ROLES = inDisplayOrder<Role>()([
   "WORKER",
   "TEAM_LEAD",
   "PROJECT_LEAD",
   "HR",
   "ADMIN",
-] as const;
-export type Role = (typeof ROLES)[number];
+]);
 
 /** The roles HR may manage. HR can't make or touch admins or other HR. */
 const HR_MANAGED_ROLES: readonly Role[] = [

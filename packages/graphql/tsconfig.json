@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "module": "esnext",
+    // Used through bundlers (Next.js, Vite) and Vitest, never by Node
+    // directly: src/ imports without extensions, so the apps' tsc accepts it.
+    // scripts/ run in Node, which needs the .ts extension.
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "plugins": [
+      {
+        // The schema the API writes from its TypeScript classes. gql.tada
+        // turns it into src/graphql-env.d.ts (`pnpm generate`), and its
+        // editor plugin checks queries against it as you type.
+        "name": "gql.tada/ts-plugin",
+        "schema": "../../apps/api/src/schema.gql",
+        "tadaOutputLocation": "./src/graphql-env.d.ts"
+      }
+    ]
+  },
+  "include": ["src", "scripts"]
+}

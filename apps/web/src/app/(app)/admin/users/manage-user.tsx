@@ -1,9 +1,9 @@
 "use client";
 
+import { USER_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { SERVICE_TYPES } from "@/lib/service-types";
-import { USER_FIELD_LIMITS } from "@/lib/user-input";
 import type { Role } from "@/lib/user-roles";
 import { resetPassword, updateUser, type ManageUserState } from "./actions";
 
@@ -83,7 +83,7 @@ export function EditUserForm({
         <input
           name="name"
           required
-          maxLength={USER_FIELD_LIMITS.name}
+          maxLength={USER_LIMITS.name}
           defaultValue={name}
           className={inputClass}
         />
@@ -148,8 +148,8 @@ export function ResetPasswordForm({ userId }: { userId: string }) {
           name="password"
           type="password"
           required
-          minLength={USER_FIELD_LIMITS.passwordMin}
-          maxLength={USER_FIELD_LIMITS.passwordMax}
+          minLength={USER_LIMITS.passwordMin}
+          maxLength={USER_LIMITS.passwordMax}
           autoComplete="new-password"
           className={inputClass}
         />

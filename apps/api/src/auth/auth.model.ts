@@ -1,12 +1,13 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { User } from '../users/user.model';
+import { USER_LIMITS } from '../users/user-limits';
 
 @InputType()
 export class LoginInput {
   @Field()
   @IsEmail()
-  @MaxLength(254)
+  @MaxLength(USER_LIMITS.email)
   email: string;
 
   @Field()
@@ -14,7 +15,7 @@ export class LoginInput {
   @IsNotEmpty()
   // Long enough for any real password, short enough that nobody can make
   // the server hash megabytes of input.
-  @MaxLength(200)
+  @MaxLength(USER_LIMITS.passwordMax)
   password: string;
 }
 

@@ -12,6 +12,7 @@ import {
 } from './auth-context';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
+import { SESSION_COOKIE } from './session-cookie';
 
 describe('AuthGuard', () => {
   const worker = { id: 'worker-1', role: 'WORKER' };
@@ -22,15 +23,20 @@ describe('AuthGuard', () => {
 
   // Builds what Nest hands the guard: the request plus the decorators
   // (metadata) on the endpoint being called.
+  // A REST call by default (like /mcp); `graphql: true` for a GraphQL
+  // operation, where Nest keeps the request in the GraphQL context.
   const run = (
     authorization: string | undefined,
     metadata: Record<string, unknown> = {},
+    { cookie, graphql = false }: { cookie?: string; graphql?: boolean } = {},
   ) => {
-    const request = { headers: { authorization } } as AuthRequest;
+    const request = { headers: { authorization, cookie } } as AuthRequest;
     const context = {
-      getType: () => 'http',
+      getType: () => (graphql ? 'graphql' : 'http'),
       getHandler: () => () => undefined,
       getClass: () => class {},
+      // GraphQL resolvers get (root, args, context, info).
+      getArgs: () => [undefined, {}, { req: request }, undefined],
       switchToHttp: () => ({ getRequest: () => request }),
     } as unknown as ExecutionContext;
     const reflector = {
@@ -124,6 +130,80 @@ describe('AuthGuard', () => {
       expect(
         authService.authenticatePersonalAccessToken,
       ).not.toHaveBeenCalled();
+    });
+  });
+  // docs/adr/0003-auth-for-browser-clients.md: header first, then the
+  // session cookie, and the cookie on GraphQL only.
+  describe('session cookie', () => {
+    const cookie = `theme=dark; ${SESSION_COOKIE}=eyJ.cookie-jwt`;
+    const mcpOnly = { [ACCEPTS_PERSONAL_ACCESS_TOKEN]: true };
+
+    it('accepts the cookie on GraphQL when there is no header', async () => {
+      authService.authenticate.mockResolvedValue(worker);
+      const { result, request } = run(undefined, {}, { cookie, graphql: true });
+      await expect(result).resolves.toBe(true);
+      expect(authService.authenticate).toHaveBeenCalledWith('eyJ.cookie-jwt');
+      expect(request.user).toBe(worker);
+    });
+
+    it('uses only the header when both are sent', async () => {
+      authService.authenticate.mockResolvedValue(worker);
+      const { result } = run(
+        'Bearer eyJ.header-jwt',
+        {},
+        { cookie, graphql: true },
+      );
+      await expect(result).resolves.toBe(true);
+      expect(authService.authenticate).toHaveBeenCalledTimes(1);
+      expect(authService.authenticate).toHaveBeenCalledWith('eyJ.header-jwt');
+    });
+
+    it('does not fall back to the cookie when the header is bad', async () => {
+      authService.authenticate.mockResolvedValue(null);
+      const { result } = run(
+        'Bearer eyJ.expired',
+        {},
+        { cookie, graphql: true },
+      );
+      await expect(result).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(authService.authenticate).toHaveBeenCalledTimes(1);
+      expect(authService.authenticate).toHaveBeenCalledWith('eyJ.expired');
+    });
+
+    it('ignores the cookie outside GraphQL (/mcp)', async () => {
+      authService.authenticate.mockResolvedValue(worker);
+      const { result } = run(undefined, mcpOnly, { cookie });
+      await expect(result).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(authService.authenticate).not.toHaveBeenCalled();
+    });
+
+    it('rejects an expired or invalid cookie', async () => {
+      authService.authenticate.mockResolvedValue(null);
+      const { result } = run(undefined, {}, { cookie, graphql: true });
+      await expect(result).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+
+    it('never checks a cookie as a personal access token', async () => {
+      authService.authenticate.mockResolvedValue(null);
+      const { result } = run(
+        undefined,
+        {},
+        { cookie: `${SESSION_COOKIE}=hop_secret`, graphql: true },
+      );
+      await expect(result).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(
+        authService.authenticatePersonalAccessToken,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('still applies @Roles() to a cookie session', async () => {
+      authService.authenticate.mockResolvedValue(worker);
+      const { result } = run(
+        undefined,
+        { [ROLES]: ['PROJECT_LEAD'] },
+        { cookie, graphql: true },
+      );
+      await expect(result).rejects.toBeInstanceOf(ForbiddenException);
     });
   });
 });

@@ -37,8 +37,12 @@ import { VesselsModule } from './vessels/vessels.module';
             ? true
             : join(process.cwd(), 'src/schema.gql'),
           sortSchema: true,
-          // Makes the HTTP request available to guards and @CurrentUser().
-          context: ({ req }: { req: unknown }) => ({ req }),
+          // Makes the HTTP request available to guards and @CurrentUser(),
+          // and the response to the session mutations, which set a cookie.
+          context: ({ req, res }: { req: unknown; res: unknown }) => ({
+            req,
+            res,
+          }),
           // In production, don't let anyone browse or download the schema.
           graphiql: !isProduction,
           introspection: !isProduction,

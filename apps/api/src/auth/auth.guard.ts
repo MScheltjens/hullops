@@ -6,16 +6,20 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { GqlContextType } from '@nestjs/graphql';
 import type { Role } from '../generated/prisma/client';
 import {
   ACCEPTS_PERSONAL_ACCESS_TOKEN,
   getRequest,
   IS_PUBLIC,
   ROLES,
+  type AuthRequest,
+  type AuthUser,
 } from './auth-context';
 import { AuthService } from './auth.service';
 import { extractBearerToken } from './bearer-token';
 import { isPersonalAccessToken } from './personal-access-token';
+import { readSessionCookie } from './session-cookie';
 
 /**
  * Runs before every resolver and controller (registered globally in
@@ -38,16 +42,7 @@ export class AuthGuard implements CanActivate {
     }
 
     const request = getRequest(context);
-    const token = extractBearerToken(request.headers.authorization);
-    if (!token) {
-      throw new UnauthorizedException('Log in to use this');
-    }
-    const user = await this.authenticate(token, targets);
-    if (!user) {
-      throw new UnauthorizedException(
-        'Your session is invalid or has expired; log in again',
-      );
-    }
+    const user = await this.authenticateRequest(request, context, targets);
     request.user = user;
 
     const roles = this.reflector.getAllAndOverride<Role[] | undefined>(
@@ -58,6 +53,44 @@ export class AuthGuard implements CanActivate {
       throw new ForbiddenException('Your role does not allow this');
     }
     return true;
+  }
+
+  /**
+   * Finds the token and checks it. Two places, in this order
+   * (docs/adr/0003-auth-for-browser-clients.md):
+   *
+   * 1. The Authorization header, for every endpoint. When it is there, it is
+   *    the only thing looked at: a bad header is not rescued by a cookie, so
+   *    a client always gets the answer for the token it sent.
+   * 2. Without a header, the session cookie, on GraphQL only. `/mcp` keeps
+   *    needing the header, so a browser can't drive the MCP tools with its
+   *    cookie. The cookie only ever holds a login JWT, so it is checked as
+   *    one and never as a personal access token.
+   */
+  private async authenticateRequest(
+    request: AuthRequest,
+    context: ExecutionContext,
+    targets: Parameters<Reflector['getAllAndOverride']>[1],
+  ) {
+    let user: AuthUser | null;
+    if (request.headers.authorization !== undefined) {
+      const token = extractBearerToken(request.headers.authorization);
+      if (!token) throw new UnauthorizedException('Log in to use this');
+      user = await this.authenticate(token, targets);
+    } else {
+      const isGraphql = context.getType<GqlContextType>() === 'graphql';
+      const token = isGraphql
+        ? readSessionCookie(request.headers.cookie)
+        : null;
+      if (!token) throw new UnauthorizedException('Log in to use this');
+      user = await this.authService.authenticate(token);
+    }
+    if (!user) {
+      throw new UnauthorizedException(
+        'Your session is invalid or has expired; log in again',
+      );
+    }
+    return user;
   }
 
   /**

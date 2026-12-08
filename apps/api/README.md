@@ -133,7 +133,7 @@ Defined in [`prisma/schema.prisma`](prisma/schema.prisma):
 
 ## Authentication
 
-Every endpoint requires login, except the `login` mutation and `GET /health`. That includes the [MCP endpoint](#mcp-server), which also accepts [personal access tokens](#personal-access-tokens).
+Every endpoint requires login, except the `login`, `startSession` and `endSession` mutations and `GET /health`. That includes the [MCP endpoint](#mcp-server), which also accepts [personal access tokens](#personal-access-tokens).
 
 1. Log in. The demo users from the seed all have the password `hullops-dev`:
 
@@ -172,6 +172,7 @@ How it works (see [`src/auth/`](src/auth)):
 
 - **Secure by default.** A global guard ([`auth.guard.ts`](src/auth/auth.guard.ts)) runs before every endpoint. Endpoints are opened with `@Public()` and restricted further with `@Roles('PROJECT_LEAD')`. A new endpoint is protected without anyone having to remember it.
 - **Tokens** are JWTs signed with `JWT_SECRET` (HS256 only). They contain just the user id. The user is loaded from the database on every request, so a deleted user or a changed role takes effect immediately.
+- **Cookie sessions** are for browser apps without a server of their own (the office app; [ADR 0003](../../docs/adr/0003-auth-for-browser-clients.md)). `startSession(input)` checks the password like `login`, but puts the JWT in an httpOnly `SameSite=Strict` cookie for `/graphql` ([`session-cookie.ts`](src/auth/session-cookie.ts)) and returns only the user and the expiry. `endSession` deletes the cookie. The guard reads the cookie only when there is no `Authorization` header, and only on GraphQL, never on `/mcp`.
 - **Personal access tokens** (`hop_…`) are for AI clients and only work on `/mcp`; GraphQL refuses them. See [below](#personal-access-tokens).
 - **Passwords** are hashed with scrypt ([`password.ts`](src/auth/password.ts)). The database client never loads `passwordHash` unless a query asks for it explicitly, and only the login does. The field doesn't exist in the GraphQL schema.
 - **No hints for attackers.** A wrong password and an unknown email get the same error, `Invalid email or password`, and take the same time.

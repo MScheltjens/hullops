@@ -56,9 +56,9 @@ sequenceDiagram
 - **The API trusts no one.** The global [`AuthGuard`](../apps/api/src/auth/auth.guard.ts) runs on every request except those marked `@Public()`. It verifies the JWT and then loads the user ([`auth.service.ts`](../apps/api/src/auth/auth.service.ts)), so deactivating a user ends their sessions at once, not when the token expires. `@Roles(...)` then limits endpoints to certain roles.
 - **Language.** After login the UI uses the user's `locale` setting, not the browser's.
 
-### The office app (planned, #92)
+### The office app
 
-The office app (`apps/office`) is a single-page app without a server of its own, so it can't hide the token the way the web app does. Instead it talks only to its own origin, a rewrite forwards `/graphql` to the API, and the API keeps the session in an httpOnly cookie. Why, and the options that were rejected: [ADR 0003](adr/0003-auth-for-browser-clients.md).
+The office app (`apps/office`) is a single-page app without a server of its own, so it can't hide the token the way the web app does. The API side below is in place; the office login screen follows in #92. Instead it talks only to its own origin, a rewrite forwards `/graphql` to the API, and the API keeps the session in an httpOnly cookie. Why, and the options that were rejected: [ADR 0003](adr/0003-auth-for-browser-clients.md).
 
 ```mermaid
 sequenceDiagram

@@ -33,7 +33,7 @@ export function renderApp(
   });
   redirectToLoginOnExpiry(queryClient, router);
   render(
-    <Providers queryClient={queryClient} locale="en">
+    <Providers queryClient={queryClient} fallbackLocale="en">
       <RouterProvider router={router} />
     </Providers>,
   );

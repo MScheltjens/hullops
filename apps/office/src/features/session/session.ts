@@ -1,5 +1,10 @@
 import { graphql, type ResultOf, type Role } from "@hullops/graphql";
-import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { useCallback, useSyncExternalStore } from "react";
+import {
+  queryOptions,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import {
   redirect,
   useRouteLoaderData,
@@ -96,6 +101,28 @@ export function useSessionUser(): SessionUser {
   if (!data)
     throw new Error("useSessionUser is used outside the session route");
   return data.me;
+}
+
+/**
+ * The user in the query cache, or undefined without a session. Never
+ * fetches. For what sits above the router (the language), where there is no
+ * loader data.
+ *
+ * It listens to the cache itself rather than using useQuery: a useQuery
+ * observer stays attached to the query object that queryClient.clear()
+ * removes, so it would keep the old user after logout and miss the new one
+ * that the login page puts in.
+ */
+export function useCachedSessionUser(): SessionUser | undefined {
+  const queryClient = useQueryClient();
+  const subscribe = useCallback(
+    (onChange: () => void) => queryClient.getQueryCache().subscribe(onChange),
+    [queryClient],
+  );
+  const data = useSyncExternalStore(subscribe, () =>
+    queryClient.getQueryData(meQuery.queryKey),
+  );
+  return data?.me;
 }
 
 /**

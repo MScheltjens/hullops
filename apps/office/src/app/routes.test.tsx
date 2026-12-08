@@ -144,9 +144,10 @@ describe("session", () => {
     const { router, queryClient } = renderApp("/does-not-exist");
     await screen.findByRole("heading", { name: "Page not found" });
 
-    // The cookie expires; the next query the app makes is refused.
+    // The cookie expires; the next query the app makes is refused. Any
+    // query will do; `me` is the one the app has.
     server.use(loggedOut());
-    await queryClient.refetchQueries({ queryKey: meQuery.queryKey });
+    await queryClient.fetchQuery({ ...meQuery, staleTime: 0 }).catch(() => {});
 
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
     expect(router.state.location.search).toBe("?next=%2Fdoes-not-exist");

@@ -13,14 +13,11 @@ import "./index.css";
 const queryClient = createQueryClient();
 const router = createBrowserRouter(createRoutes(queryClient));
 redirectToLoginOnExpiry(queryClient, router);
-const locale = localeFromBrowser();
-// index.html says "en"; screen readers and spell check go by this attribute.
-document.documentElement.lang = locale;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppErrorBoundary>
-      <Providers queryClient={queryClient} locale={locale}>
+      <Providers queryClient={queryClient} fallbackLocale={localeFromBrowser()}>
         <RouterProvider router={router} />
       </Providers>
     </AppErrorBoundary>

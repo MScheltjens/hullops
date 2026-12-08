@@ -33,3 +33,15 @@ export class AuthPayload {
   @Field(() => User)
   user: User;
 }
+
+@ObjectType({
+  description:
+    'A cookie session for browser apps: the token is in an httpOnly cookie, never in this answer',
+})
+export class SessionPayload {
+  @Field({ description: 'After this moment, log in again' })
+  expiresAt: Date;
+
+  @Field(() => User)
+  user: User;
+}

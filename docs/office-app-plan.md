@@ -27,7 +27,7 @@ Out of scope for now: creating or editing users and vessels (stays in `apps/web`
 | Routing | React Router | Data routers not needed at first |
 | Server state | TanStack Query | `invalidateQueries` after mutations is the counterpart of `revalidatePath` in `apps/web` |
 | GraphQL client | `graphql-request` | Light; no Apollo cache next to TanStack Query |
-| Types | GraphQL Code Generator from `apps/api/src/schema.gql` | Typed documents, no hand-written types |
+| Types | `@hullops/graphql` (gql.tada, from `apps/api/src/schema.gql`; #82, [ADR 0004](adr/0004-shared-graphql-contract.md)) | Typed documents, no hand-written types, shared with `apps/web` |
 | Forms | react-hook-form + Zod | Validation stays in the API; Zod only reshapes input |
 | Styling | Tailwind CSS v4 | Same as `apps/web` |
 | Drag and drop | dnd-kit | Accessible, keyboard support |
@@ -55,7 +55,7 @@ Note: a plain host rewrite (e.g. Vercel) only forwards the request; it can't tur
 |---|---|---|
 | #89 | ADR: auth for browser clients (decide before writing login code) | 4 |
 | #90 | Scaffold `apps/office`: Vite, TypeScript, Tailwind, lint, typecheck and test scripts in `pnpm -r` and CI | 4 |
-| #91 | API client + codegen: `graphql-request`, generated types (builds on #82), error mapping to the API's codes | 4 |
+| #91 | API client: `graphql-request` with `@hullops/graphql` (#82), error mapping to the API's codes | 4 |
 | #92 | Login following the ADR; protected routes; project leads only | 4 |
 | #93 | API: sorting and a total count on `orders` (today the order is fixed and there is no count) | 5 |
 | #94 | Order table with filters in the URL (`useSearchParams`), sorting and paging | 5 |

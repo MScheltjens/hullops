@@ -79,12 +79,18 @@ Each feature follows the same layout:
 
 | File | Role |
 |---|---|
-| `*.model.ts` | GraphQL output type (`@ObjectType`) |
-| `*.input.ts` | GraphQL input type (`@InputType`) with class-validator rules |
+| `*.model.ts` | GraphQL output types (`@ObjectType`) |
+| `*.inputs.ts` | GraphQL input types (`@InputType`, `@ArgsType`) with class-validator rules |
 | `*.service.ts` | Business logic and database access; the only layer that uses Prisma |
 | `*.resolver.ts` | GraphQL queries and mutations; thin, delegates to the service |
+| `*.controller.ts`, `*.guard.ts`, `*.tool.ts` | REST endpoints, guards, MCP tools |
 | `*.module.ts` | Registers the resolver and service |
 | `*.spec.ts` | Unit tests, next to the code they test |
+
+Naming, the same in every workspace:
+
+- **A dot before the Nest role, a hyphen inside a name.** `order.model.ts` and `orders.service.ts` are Nest building blocks of the orders feature; `order-rules.ts`, `order-limits.ts` and `vessel-scope.ts` are plain modules with plain functions. So the file name says whether Nest wires it up.
+- **kebab-case file names, named exports, no import cycles.** `pnpm lint` checks all three (`.oxlintrc.json`); the only default export is `test/global-setup.ts`, because Jest asks for one.
 
 ## Demo data
 

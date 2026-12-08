@@ -38,6 +38,7 @@ Don't close issues, change milestones or edit acceptance criteria yourself; ask 
 
 - Always use pnpm, never npm or yarn.
 - Code, comments and enum values are in English.
+- File names in kebab-case, named exports, no import cycles; `pnpm lint` checks these in `apps/api` and `apps/office`. In the API, a dot marks the Nest role (`order.model.ts`, `orders.service.ts`, `*.inputs.ts` for input types) and a hyphen joins words of a plain module (`order-rules.ts`).
 - Never commit `.env` files or secrets.
 - Change the schema only through `prisma migrate dev`. Never edit migration files.
 - Write tests for new backend logic.

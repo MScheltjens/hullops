@@ -1,5 +1,5 @@
 /**
- * Limits on vessel input, used by create-vessel.input.ts. No imports, so
+ * Limits on vessel input, used by vessel.inputs.ts. No imports, so
  * packages/graphql can compare its copy for the clients with these
  * (limits.test.ts there).
  */

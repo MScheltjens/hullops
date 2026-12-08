@@ -1,8 +1,8 @@
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser, type AuthUser } from '../auth/auth-context';
+import { CreatePersonalAccessTokenInput } from './access-token.inputs';
 import {
   CreatedPersonalAccessToken,
-  CreatePersonalAccessTokenInput,
   PersonalAccessToken,
 } from './access-token.model';
 import { AccessTokensService } from './access-tokens.service';

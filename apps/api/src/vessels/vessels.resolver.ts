@@ -15,7 +15,7 @@ import {
 } from '../auth/auth-context';
 import type { Vessel as VesselRecord } from '../generated/prisma/client';
 import { User } from '../users/user.model';
-import { CreateVesselInput } from './create-vessel.input';
+import { CreateVesselInput } from './vessel.inputs';
 import { Vessel } from './vessel.model';
 import { VesselsService } from './vessels.service';
 

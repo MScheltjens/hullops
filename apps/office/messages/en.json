@@ -17,5 +17,23 @@
   },
   "nav": {
     "home": "Back to start"
+  },
+  "login": {
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "invalid": "Invalid email or password.",
+    "unavailable": "The server can't be reached right now. Please try again later."
+  },
+  "logout": {
+    "submit": "Log out",
+    "pending": "Logging out…",
+    "failed": "Logging out failed. Please try again."
+  },
+  "useMobileApp": {
+    "title": "Use the mobile app",
+    "message": "The office app is for project leads. Your orders and your crew plan are in the HullOps app on your phone."
   }
 }

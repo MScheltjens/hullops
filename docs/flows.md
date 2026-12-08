@@ -58,7 +58,9 @@ sequenceDiagram
 
 ### The office app
 
-The office app (`apps/office`) is a single-page app without a server of its own, so it can't hide the token the way the web app does. The API side below is in place; the office login screen follows in #92. Instead it talks only to its own origin, a rewrite forwards `/graphql` to the API, and the API keeps the session in an httpOnly cookie. Why, and the options that were rejected: [ADR 0003](adr/0003-auth-for-browser-clients.md).
+The office app (`apps/office`) is a single-page app without a server of its own, so it can't hide the token the way the web app does. Instead it talks only to its own origin, a rewrite forwards `/graphql` to the API, and the API keeps the session in an httpOnly cookie. Why, and the options that were rejected: [ADR 0003](adr/0003-auth-for-browser-clients.md).
+
+What goes over the wire:
 
 ```mermaid
 sequenceDiagram
@@ -94,6 +96,33 @@ sequenceDiagram
 
 - **The browser sees one site.** CORS doesn't come into it, and `SameSite=Strict` works in every browser. Apollo's `csrfPrevention` refuses requests that a form or a plain link could send.
 - **The cookie is for GraphQL only.** `/mcp` still needs the `Authorization` header, and the cookie only ever holds a login JWT, never a personal access token.
+
+What the app decides, in [`features/session/`](../apps/office/src/features/session) (the app can't read the cookie, so it knows about the session only from the answer to `me`):
+
+```mermaid
+flowchart TD
+    open([Open a page, e.g. /orders]) --> loader{"Session loader:<br/>me in the cache, or from the API?"}
+    loader -- UNAUTHENTICATED --> login["/login?next=/orders"]
+    loader -- user --> role{"Role ADMIN or<br/>PROJECT_LEAD?"}
+    role -- no --> mobile["'Use the mobile app'<br/>with a logout button"]
+    role -- yes --> page[The page, in the user's language]
+
+    login --> submit[startSession]
+    submit -- wrong password --> message[Message on the form]
+    submit -- ok --> fill["Empty the cache, put the user in as me"]
+    fill --> next{"next a path<br/>inside the app?"}
+    next -- yes --> page
+    next -- "no (e.g. https://…)" --> start["/"]
+
+    page -. "a later query: UNAUTHENTICATED<br/>(the session expired)" .-> expired["Empty the cache"]
+    expired --> login
+    page -. "Log out: endSession" .-> out["Empty the cache"] --> login
+```
+
+- **The loader runs before the page renders**, so nobody sees the app without a session, not even for a moment.
+- **The cache is emptied on every change of user**: at login, at logout and when the session expires. Whoever logs in next on the same computer sees nothing of the one before.
+- **Only queries lead back to the login page, not mutations.** A wrong password is an `UNAUTHENTICATED` mutation too, and the form shows it itself.
+- **The role check is UX only.** Workers and team leads use the mobile web app; HR joins once the office app has pages for HR. The API checks every request by itself.
 
 ### An AI assistant over MCP
 

@@ -34,6 +34,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "gql.tada": "1.11.6",
     "jsdom": "^31.0.1",
+    "msw": "^3.0.9",
     "oxlint": "^1.94.0",
     "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.2",

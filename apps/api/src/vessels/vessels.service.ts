@@ -7,7 +7,7 @@ import {
 import type { AuthUser } from '../auth/auth-context';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateVesselInput } from './create-vessel.input';
+import { CreateVesselInput } from './vessel.inputs';
 import { visibleVesselsWhere } from './vessel-scope';
 
 @Injectable()

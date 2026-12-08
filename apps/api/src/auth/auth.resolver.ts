@@ -11,7 +11,8 @@ import {
   type AuthRequest,
   type AuthUser,
 } from './auth-context';
-import { AuthPayload, LoginInput, SessionPayload } from './auth.model';
+import { LoginInput } from './auth.inputs';
+import { AuthPayload, SessionPayload } from './auth.model';
 import { AuthService } from './auth.service';
 import { SESSION_COOKIE, sessionCookieOptions } from './session-cookie';
 

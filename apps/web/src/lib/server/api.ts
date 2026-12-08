@@ -1,6 +1,6 @@
 import "server-only";
 import { print, type TadaDocumentNode } from "@hullops/graphql";
-import { parseApiUrl } from "../api-url";
+import { parseApiUrl } from "@/lib/api-url";
 
 /**
  * Talks to the HullOps GraphQL API. Server-only: requests carry the user's

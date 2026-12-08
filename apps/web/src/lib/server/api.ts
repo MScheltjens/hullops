@@ -13,15 +13,18 @@ const API_URL = parseApiUrl(process.env.API_URL);
 
 /** An error returned by the API, with its machine-readable code. */
 export class ApiError extends Error {
-  constructor(
-    message: string,
-    /** e.g. UNAUTHENTICATED, FORBIDDEN, BAD_REQUEST (see the API README). */
-    readonly code: string,
-    /** Each failed rule, for BAD_REQUEST validation errors. */
-    readonly validationErrors: string[] = [],
-  ) {
+  /** e.g. UNAUTHENTICATED, FORBIDDEN, BAD_REQUEST (see the API README). */
+  readonly code: string;
+  /** Each failed rule, for BAD_REQUEST validation errors. */
+  readonly validationErrors: string[];
+
+  // Fields assigned by hand, not as constructor parameter properties: those
+  // generate code, which erasableSyntaxOnly (@hullops/tsconfig) forbids.
+  constructor(message: string, code: string, validationErrors: string[] = []) {
     super(message);
     this.name = "ApiError";
+    this.code = code;
+    this.validationErrors = validationErrors;
   }
 }
 

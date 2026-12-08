@@ -3,11 +3,10 @@
 import { ACCESS_TOKEN_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState, useId, useState } from "react";
+import { buttonClass } from "@hullops/ui/button";
+import { inputClass } from "@hullops/ui/text-field";
 import { claudeCodeCommand } from "@/lib/access-token-input";
 import { createAccessToken, type CreateAccessTokenState } from "./actions";
-
-const inputClass =
-  "min-h-11 rounded-md border border-zinc-300 bg-white px-3 py-2 text-base font-normal text-zinc-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
 
 /**
  * Creates a token and shows it once. The token only lives in this
@@ -31,13 +30,13 @@ export function CreateTokenForm({ mcpUrl }: { mcpUrl: string }) {
             required
             maxLength={ACCESS_TOKEN_LIMITS.name}
             placeholder={t("namePlaceholder")}
-            className={inputClass}
+            className={inputClass()}
           />
         </label>
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 self-start rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800 disabled:opacity-60 sm:self-end"
+          className={`${buttonClass()} self-start sm:self-end`}
         >
           {pending ? t("creating") : t("create")}
         </button>
@@ -46,7 +45,7 @@ export function CreateTokenForm({ mcpUrl }: { mcpUrl: string }) {
       {state.error && (
         <p
           role="alert"
-          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
         >
           {t(`errors.${state.error}`)}
         </p>
@@ -55,7 +54,7 @@ export function CreateTokenForm({ mcpUrl }: { mcpUrl: string }) {
       {state.created && (
         <section
           aria-labelledby="new-token-heading"
-          className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950"
+          className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning-soft p-4"
         >
           <h3 id="new-token-heading" className="font-semibold">
             {t("createdTitle", { name: state.created.name })}
@@ -109,7 +108,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
           onClick={copy}
           // Two copy buttons on the page: the name says which one.
           aria-label={t("copyNamed", { label })}
-          className="min-h-11 shrink-0 rounded-md border border-zinc-300 bg-white px-4 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+          className="min-h-11 shrink-0 rounded-md border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-muted"
         >
           {copied ? t("copied") : t("copy")}
         </button>

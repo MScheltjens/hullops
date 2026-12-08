@@ -40,9 +40,7 @@ export default async function UsersPage() {
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {t("subtitle")}
-        </p>
+        <p className="text-sm text-ink-muted">{t("subtitle")}</p>
       </div>
 
       <section className="flex flex-col gap-3">
@@ -59,27 +57,25 @@ export default async function UsersPage() {
           return (
             <li
               key={user.id}
-              className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+              className="rounded-lg border border-line-subtle p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className={user.active ? "" : "opacity-60"}>
                   <div className="font-medium">
                     {user.name}
                     {isMe && (
-                      <span className="ml-2 text-xs font-normal text-zinc-500">
+                      <span className="ml-2 text-xs font-normal text-ink-muted">
                         ({t("you")})
                       </span>
                     )}
                     {!user.active && (
-                      <span className="ml-2 rounded bg-zinc-200 px-1.5 py-0.5 text-xs font-medium dark:bg-zinc-800">
+                      <span className="ml-2 rounded bg-line-subtle px-1.5 py-0.5 text-xs font-medium">
                         {t("inactive")}
                       </span>
                     )}
                   </div>
-                  <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                    {user.email}
-                  </div>
-                  <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                  <div className="text-sm text-ink-muted">{user.email}</div>
+                  <div className="text-sm text-ink-muted">
                     {[
                       t(`roles.${user.role}`),
                       ...user.serviceTypes.map((s) =>
@@ -93,7 +89,7 @@ export default async function UsersPage() {
                   <form action={setActive.bind(null, user.id, !user.active)}>
                     <button
                       type="submit"
-                      className="min-h-11 rounded-md border border-zinc-300 px-4 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                      className="min-h-11 rounded-md border border-line px-4 text-sm font-medium hover:bg-surface-muted"
                     >
                       {user.active ? t("deactivate") : t("reactivate")}
                     </button>
@@ -104,7 +100,7 @@ export default async function UsersPage() {
               {/* Collapsed by default, so the list stays short on a phone. */}
               {canManage && (
                 <details className="mt-3">
-                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-sky-700 dark:text-sky-400">
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-accent">
                     {t("manage")}
                   </summary>
                   <div className="mt-2 flex max-w-xl flex-col gap-6">
@@ -121,7 +117,7 @@ export default async function UsersPage() {
                       isMe={isMe}
                       roles={myRoles}
                     />
-                    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                    <div className="flex flex-col gap-3 border-t border-line-subtle pt-4">
                       <h3 className="text-sm font-semibold">
                         {t("resetPassword")}
                       </h3>

@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         administrator's four links fit at 390px, also in German; on a
         narrower phone the navigation scrolls sideways instead of wrapping.
       */}
-      <header className="border-b border-zinc-200 bg-white pt-[env(safe-area-inset-top)] dark:border-zinc-800 dark:bg-zinc-950">
+      <header className="border-b border-line-subtle bg-surface pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-6xl items-center gap-x-2.5 px-4 sm:gap-x-6">
           <Link
             href={homePath(user.role)}
@@ -43,13 +43,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               <>
                 <Link
                   href="/orders"
-                  className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                  className="flex min-h-11 items-center text-sm font-medium text-ink-muted hover:text-ink"
                 >
                   {t("nav.orders")}
                 </Link>
                 <Link
                   href="/vessels"
-                  className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                  className="flex min-h-11 items-center text-sm font-medium text-ink-muted hover:text-ink"
                 >
                   {t("nav.vessels")}
                 </Link>
@@ -57,7 +57,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
                 {seesPlanning(user.role) && (
                   <Link
                     href="/planning"
-                    className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                    className="flex min-h-11 items-center text-sm font-medium text-ink-muted hover:text-ink"
                   >
                     {t("nav.planning")}
                   </Link>
@@ -68,7 +68,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             {canManageUsers(user.role) && (
               <Link
                 href="/admin/users"
-                className="flex min-h-11 items-center text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+                className="flex min-h-11 items-center text-sm font-medium text-ink-muted hover:text-ink"
               >
                 {t("nav.users")}
               </Link>

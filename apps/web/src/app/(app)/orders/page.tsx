@@ -2,6 +2,7 @@ import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { buttonClass } from "@hullops/ui/button";
 import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
 import { STATUS_FLOW } from "@/lib/order-status";
 import { SERVICE_TYPES } from "@/lib/service-types";
@@ -78,16 +79,11 @@ export default async function OrdersPage({
           <h1 className="text-2xl font-semibold tracking-tight">
             {t("title")}
           </h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            {t("subtitle")}
-          </p>
+          <p className="text-sm text-ink-muted">{t("subtitle")}</p>
         </div>
         {/* Hidden for workers; the API and the form page enforce the rule. */}
         {user.role === "PROJECT_LEAD" && (
-          <Link
-            href="/orders/new"
-            className="flex min-h-11 items-center rounded-md bg-sky-700 px-4 text-sm font-medium text-white hover:bg-sky-800"
-          >
+          <Link href="/orders/new" className={`${buttonClass()} text-sm`}>
             {t("newOrder")}
           </Link>
         )}
@@ -120,22 +116,19 @@ export default async function OrdersPage({
           <option value="true">{t("filters.onlyOverdue")}</option>
           <option value="false">{t("filters.onlyOnTime")}</option>
         </Filter>
-        <button
-          type="submit"
-          className="min-h-11 rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800"
-        >
+        <button type="submit" className={buttonClass()}>
           {t("filters.apply")}
         </button>
         <Link
           href="/orders"
-          className="flex min-h-11 items-center justify-center px-1 text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+          className="flex min-h-11 items-center justify-center px-1 text-ink-muted hover:text-ink"
         >
           {t("filters.reset")}
         </Link>
       </form>
 
       {orders.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 px-4 py-10 text-center text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+        <p className="rounded-md border border-dashed border-line px-4 py-10 text-center text-ink-muted">
           {t("empty")}
         </p>
       ) : (
@@ -150,7 +143,7 @@ export default async function OrdersPage({
               <li key={order.id}>
                 <Link
                   href={`/orders/${order.id}`}
-                  className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-4 active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:active:bg-zinc-900"
+                  className="flex flex-col gap-2 rounded-lg border border-line-subtle bg-surface p-4 active:bg-surface-muted"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <span className="font-medium">{order.title}</span>
@@ -158,7 +151,7 @@ export default async function OrdersPage({
                       {t(`status.${order.status}`)}
                     </StatusBadge>
                   </div>
-                  <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                  <div className="text-sm text-ink-muted">
                     {[order.vessel.name, order.shipyard, order.berth]
                       .filter(Boolean)
                       .join(" · ")}
@@ -172,22 +165,22 @@ export default async function OrdersPage({
                       })}
                     </span>
                     {order.overdue && (
-                      <span className="rounded bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-800 dark:bg-red-950 dark:text-red-300">
+                      <span className="rounded bg-danger-soft px-1.5 py-0.5 text-xs font-medium text-danger">
                         {t("overdue")}
                       </span>
                     )}
                   </div>
-                  <div className="text-sm text-zinc-700 dark:text-zinc-300">
+                  <div className="text-sm text-ink">
                     {order.team.length > 0 ? (
                       order.team.map((member) => member.name).join(", ")
                     ) : (
-                      <span className="text-zinc-400 italic">
+                      <span className="text-ink-muted italic">
                         {t("noTeam")}
                       </span>
                     )}
                   </div>
                   {order.commentCount > 0 && (
-                    <div className="text-xs text-sky-700 dark:text-sky-400">
+                    <div className="text-xs text-accent">
                       {t("comments", { count: order.commentCount })}
                     </div>
                   )}
@@ -196,9 +189,9 @@ export default async function OrdersPage({
             ))}
           </ul>
 
-          <div className="hidden overflow-x-auto rounded-lg border border-zinc-200 md:block dark:border-zinc-800">
+          <div className="hidden overflow-x-auto rounded-lg border border-line-subtle md:block">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+              <thead className="bg-surface-muted text-xs uppercase tracking-wide text-ink-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">
                     {t("columns.order")}
@@ -216,7 +209,7 @@ export default async function OrdersPage({
                   <th className="px-4 py-3 font-medium">{t("columns.team")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              <tbody className="divide-y divide-line-subtle">
                 {orders.map((order) => (
                   <tr key={order.id} className="align-top">
                     <td className="px-4 py-3">
@@ -226,13 +219,13 @@ export default async function OrdersPage({
                       >
                         {order.title}
                       </Link>
-                      <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                      <div className="text-xs text-ink-muted">
                         {[order.shipyard, order.berth]
                           .filter(Boolean)
                           .join(" · ")}
                       </div>
                       {order.commentCount > 0 && (
-                        <div className="text-xs text-sky-700 dark:text-sky-400">
+                        <div className="text-xs text-accent">
                           {t("comments", { count: order.commentCount })}
                         </div>
                       )}
@@ -251,16 +244,16 @@ export default async function OrdersPage({
                         dateStyle: "medium",
                       })}
                       {order.overdue && (
-                        <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-800 dark:bg-red-950 dark:text-red-300">
+                        <span className="ml-2 rounded bg-danger-soft px-1.5 py-0.5 text-xs font-medium text-danger">
                           {t("overdue")}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                    <td className="px-4 py-3 text-ink">
                       {order.team.length > 0 ? (
                         order.team.map((member) => member.name).join(", ")
                       ) : (
-                        <span className="text-zinc-400 italic">
+                        <span className="text-ink-muted italic">
                           {t("noTeam")}
                         </span>
                       )}
@@ -293,7 +286,7 @@ function Filter({
       <select
         name={name}
         defaultValue={value ?? ""}
-        className="min-h-11 rounded-md border border-zinc-300 bg-white px-2 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900"
+        className="min-h-11 rounded-md border border-line bg-surface px-2 text-base font-normal"
       >
         {children}
       </select>

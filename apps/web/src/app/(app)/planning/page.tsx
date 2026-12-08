@@ -143,15 +143,13 @@ export default async function PlanningPage({
   );
 
   const nav =
-    "flex min-h-11 items-center rounded-md border border-zinc-300 px-4 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900";
+    "flex min-h-11 items-center rounded-md border border-line px-4 text-sm font-medium hover:bg-surface-muted";
 
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {t("subtitle")}
-        </p>
+        <p className="text-sm text-ink-muted">{t("subtitle")}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -160,7 +158,7 @@ export default async function PlanningPage({
         </Link>
         <div className="font-medium">
           {t("week", { number: isoWeek(week) })}{" "}
-          <span className="font-normal text-zinc-600 dark:text-zinc-400">
+          <span className="font-normal text-ink-muted">
             {day(week)} – {day(lastDay)}
           </span>
         </div>
@@ -176,8 +174,8 @@ export default async function PlanningPage({
         <p
           className={
             unplanned.length > 0
-              ? "rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
-              : "text-sm text-zinc-600 dark:text-zinc-400"
+              ? "rounded-md bg-warning-soft px-3 py-2 text-sm text-warning"
+              : "text-sm text-ink-muted"
           }
         >
           {unplanned.length > 0
@@ -190,7 +188,7 @@ export default async function PlanningPage({
       )}
 
       {sortedVessels.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 px-4 py-10 text-center text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+        <p className="rounded-md border border-dashed border-line px-4 py-10 text-center text-ink-muted">
           {t("noVessels")}
         </p>
       ) : (
@@ -213,10 +211,10 @@ export default async function PlanningPage({
             return (
               <li
                 key={vessel.id}
-                className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+                className="rounded-lg border border-line-subtle p-4"
               >
                 <div className="font-medium">{vessel.name}</div>
-                <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                <div className="text-sm text-ink-muted">
                   {vessel.teamLead
                     ? t("teamLeadIs", { name: vessel.teamLead.name })
                     : t("noTeamLead")}
@@ -230,7 +228,7 @@ export default async function PlanningPage({
                         ` · ${t("namedCount", { count: request.requestedWorkers.length })}`}
                     </div>
                     {request.requestedWorkers.length > 0 && (
-                      <div className="text-zinc-700 dark:text-zinc-300">
+                      <div className="text-ink">
                         {request.requestedWorkers.map((w, i) => (
                           <span key={w.id}>
                             {i > 0 && ", "}
@@ -245,7 +243,7 @@ export default async function PlanningPage({
                         <div
                           key={w.id}
                           role="alert"
-                          className="rounded bg-amber-50 px-2 py-1 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                          className="rounded bg-warning-soft px-2 py-1 text-warning"
                         >
                           {t("doubleBooked", {
                             name: w.name,
@@ -257,22 +255,22 @@ export default async function PlanningPage({
                           })}
                         </div>
                       ))}
-                    <div className="text-zinc-600 dark:text-zinc-400">
+                    <div className="text-ink-muted">
                       {t("onOrders", { count: assigned.length })}
                     </div>
                     {request.workersActual !== null && (
-                      <div className="text-zinc-600 dark:text-zinc-400">
+                      <div className="text-ink-muted">
                         {t("actual", { count: request.workersActual })}
                       </div>
                     )}
                     {request.note && (
-                      <div className="whitespace-pre-line text-zinc-700 dark:text-zinc-300">
+                      <div className="whitespace-pre-line text-ink">
                         {request.note}
                       </div>
                     )}
                   </div>
                 ) : (
-                  <p className="mt-1 text-sm text-zinc-500 italic dark:text-zinc-400">
+                  <p className="mt-1 text-sm text-ink-muted italic">
                     {t("noRequest")}
                     {assigned.length > 0 &&
                       ` · ${t("onOrders", { count: assigned.length })}`}
@@ -292,7 +290,7 @@ export default async function PlanningPage({
                 {/* Project leads and the vessel's own team lead enter requests; the API checks too. */}
                 {canEnterRequest(user, vessel) && (
                   <details className="mt-3">
-                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-sky-700 dark:text-sky-400">
+                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-accent">
                       {request ? t("edit") : t("enter")}
                     </summary>
                     <div className="mt-2">

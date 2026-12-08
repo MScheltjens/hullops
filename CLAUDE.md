@@ -126,7 +126,7 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 
 ## UI (`packages/ui/`)
 
-- Colours are tokens (`bg-surface`, `text-ink-muted`, `border-line`, `bg-accent`, `text-danger`), never palette classes (`text-slate-600`, `bg-white`): `scripts/check-design-tokens.ts` fails `pnpm lint` (office, ui; web after its migration). A new colour role is a new token in `theme.css`, light and dark. No `dark:` classes: dark mode is in the tokens.
+- Colours are tokens (`bg-surface`, `text-ink-muted`, `border-line`, `bg-accent`, `text-danger`), never palette classes (`text-slate-600`, `bg-white`): `scripts/check-design-tokens.ts` fails `pnpm lint` (web, office, ui). A new colour role is a new token in `theme.css`, light and dark. No `dark:` classes: dark mode is in the tokens.
 - Buttons and inputs use `min-h-control` (`--spacing-control`): 44px by default, office sets 36px.
 - A component goes into `@hullops/ui` only if more than one app or page uses it, and then without framework imports (`next/*`, `react-router`), without hooks (it must work as a Server Component) and without translations (text via props). One file per component, imported by its own path (`@hullops/ui/button`), no barrel.
 

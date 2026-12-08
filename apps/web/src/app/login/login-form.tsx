@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { buttonClass } from "@hullops/ui/button";
+import { inputClass } from "@hullops/ui/text-field";
 import { login, type LoginState } from "./actions";
 
 export function LoginForm() {
@@ -23,7 +25,7 @@ export function LoginForm() {
           autoComplete="username"
           required
           defaultValue={state.email}
-          className="min-h-11 rounded-md border border-zinc-300 bg-white px-3 py-2 text-base font-normal text-zinc-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+          className={inputClass()}
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -33,24 +35,20 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
-          className="min-h-11 rounded-md border border-zinc-300 bg-white px-3 py-2 text-base font-normal text-zinc-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+          className={inputClass()}
         />
       </label>
 
       {state.error && (
         <p
           role="alert"
-          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
         >
           {t(state.error)}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="min-h-11 rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800 disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className={buttonClass()}>
         {pending ? t("submitting") : t("submit")}
       </button>
     </form>

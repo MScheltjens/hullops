@@ -30,8 +30,10 @@ Use the semantic names; never a palette colour (`slate-600`, `sky-700`, `white`)
 | `canvas`                                          | the page background (set on `body` by the theme)        |
 | `surface`, `surface-muted`                        | cards, header, inputs; hover and quiet blocks           |
 | `ink`, `ink-muted`                                | text, secondary text                                    |
-| `line`                                            | borders                                                 |
+| `line`, `line-subtle`                             | borders; card edges and dividers                        |
 | `accent`, `accent-hover`, `on-accent`             | primary action, links, focus; text on accent or danger  |
+| `accent-soft`                                     | a pale accent background                                |
+| `scrim`, `on-scrim`                               | over photos and behind dialogs (dark in both modes)     |
 | `danger`, `warning`, `success`, each with `-soft` | errors and statuses: text colour, and a pale background |
 | `min-h-control`                                   | the height of buttons and inputs                        |
 

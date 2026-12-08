@@ -1,5 +1,6 @@
 "use client"; // Error boundaries are Client Components.
 
+import { buttonClass } from "@hullops/ui/button";
 import "./globals.css";
 
 /**
@@ -17,13 +18,13 @@ export default function GlobalError({ retry }: { retry: () => void }) {
           <h1 className="text-2xl font-semibold tracking-tight">
             Something went wrong
           </h1>
-          <p lang="de" className="mt-1 text-zinc-600 dark:text-zinc-400">
+          <p lang="de" className="mt-1 text-ink-muted">
             Etwas ist schiefgelaufen
           </p>
           <button
             type="button"
             onClick={retry}
-            className="mt-8 min-h-11 w-full rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800"
+            className={`${buttonClass()} mt-8 w-full`}
           >
             Try again · Erneut versuchen
           </button>

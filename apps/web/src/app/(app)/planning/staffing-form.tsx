@@ -3,10 +3,9 @@
 import { STAFFING_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { buttonClass } from "@hullops/ui/button";
+import { inputClass } from "@hullops/ui/text-field";
 import { saveRequest, type SaveRequestState } from "./actions";
-
-const inputClass =
-  "min-h-11 rounded-md border border-zinc-300 bg-white px-3 py-2 text-base font-normal text-zinc-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
 
 export interface StaffingDefaults {
   workersNeeded: number | null;
@@ -44,7 +43,7 @@ export function StaffingForm({
   return (
     <form action={formAction} className="flex max-w-xl flex-col gap-4">
       {prefilled && (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <p className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">
           {t("prefilled")}
         </p>
       )}
@@ -60,15 +59,13 @@ export function StaffingForm({
           max={STAFFING_LIMITS.maxWorkers}
           step={1}
           defaultValue={defaults.workersNeeded ?? undefined}
-          className={inputClass}
+          className={inputClass()}
         />
       </label>
 
       <fieldset className="flex flex-col gap-1">
         <legend className="text-sm font-medium">{t("byName")}</legend>
-        <p className="mb-1 text-xs text-zinc-500 dark:text-zinc-400">
-          {t("byNameHint")}
-        </p>
+        <p className="mb-1 text-xs text-ink-muted">{t("byNameHint")}</p>
         {workers.map((worker) => (
           <label
             key={worker.id}
@@ -93,7 +90,7 @@ export function StaffingForm({
           rows={2}
           maxLength={STAFFING_LIMITS.note}
           defaultValue={defaults.note}
-          className={inputClass}
+          className={inputClass()}
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -106,9 +103,9 @@ export function StaffingForm({
           max={STAFFING_LIMITS.maxWorkers}
           step={1}
           defaultValue={defaults.workersActual ?? undefined}
-          className={inputClass}
+          className={inputClass()}
         />
-        <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
+        <span className="text-xs font-normal text-ink-muted">
           {t("workersActualHint")}
         </span>
       </label>
@@ -116,7 +113,7 @@ export function StaffingForm({
       {state.error && (
         <div
           role="alert"
-          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
         >
           <p>{t(`errors.${state.error}`)}</p>
           {state.messages && (
@@ -130,10 +127,7 @@ export function StaffingForm({
         </div>
       )}
       {state.done && (
-        <p
-          role="status"
-          className="text-sm text-emerald-700 dark:text-emerald-400"
-        >
+        <p role="status" className="text-sm text-success">
           {t("saved")}
         </p>
       )}
@@ -141,7 +135,7 @@ export function StaffingForm({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 self-start rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800 disabled:opacity-60"
+        className={`${buttonClass()} self-start`}
       >
         {pending ? t("saving") : t("save")}
       </button>

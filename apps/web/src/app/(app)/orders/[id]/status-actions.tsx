@@ -3,6 +3,7 @@
 import { ORDER_LIMITS, PHOTO_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { inputClass } from "@hullops/ui/text-field";
 import type { ForwardStatus, Status } from "@/lib/order-status";
 import { shrinkPhoto, uploadPhoto } from "@/lib/photo-upload";
 import { photoProblem, type PhotoProblem } from "@/lib/photos";
@@ -12,11 +13,8 @@ import {
   type UpdateStatusState,
 } from "./actions";
 
-const inputClass =
-  "min-h-11 rounded-md border border-zinc-300 bg-white px-3 py-2 text-base font-normal text-zinc-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
-
 const secondaryButtonClass =
-  "min-h-12 rounded-md border border-zinc-300 px-5 font-medium hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-900";
+  "min-h-12 rounded-md border border-line px-5 font-medium hover:bg-surface-muted disabled:opacity-60";
 
 /** A photo picked for the coming update, already shrunk. */
 interface PickedPhoto {
@@ -200,10 +198,10 @@ export function StatusActions({
           rows={3}
           maxLength={ORDER_LIMITS.statusNote}
           defaultValue={state.note}
-          className={inputClass}
+          className={inputClass()}
         />
         {next && (
-          <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
+          <span className="text-xs font-normal text-ink-muted">
             {t("noteHint")}
           </span>
         )}
@@ -222,7 +220,7 @@ export function StatusActions({
             {photos.map((photo, index) => (
               <li
                 key={photo.id}
-                className="relative aspect-square overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-800"
+                className="relative aspect-square overflow-hidden rounded-md bg-surface-muted"
               >
                 {/* A local blob URL: next/image has nothing to optimize here. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -238,10 +236,10 @@ export function StatusActions({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(photo.progress * 100)}
-                    className="absolute inset-x-0 bottom-0 h-1.5 bg-black/30"
+                    className="absolute inset-x-0 bottom-0 h-1.5 bg-scrim/30"
                   >
                     <div
-                      className="h-full bg-sky-500 transition-[width]"
+                      className="h-full bg-accent transition-[width]"
                       style={{ width: `${photo.progress * 100}%` }}
                     />
                   </div>
@@ -251,7 +249,7 @@ export function StatusActions({
                     type="button"
                     onClick={() => removePhoto(photo.id)}
                     aria-label={t("photos.remove", { number: index + 1 })}
-                    className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg text-white hover:bg-black/80"
+                    className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-scrim/60 text-lg text-on-scrim hover:bg-scrim/80"
                   >
                     ×
                   </button>
@@ -282,14 +280,12 @@ export function StatusActions({
         </div>
 
         {preparing && (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            {t("photos.preparing")}
-          </p>
+          <p className="text-sm text-ink-muted">{t("photos.preparing")}</p>
         )}
         {pickProblem && (
           <p
             role="alert"
-            className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+            className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning"
           >
             {pickProblem.kind === "tooMany"
               ? t("photos.problems.tooMany", { max: PHOTO_LIMITS.perUpdate })
@@ -304,7 +300,7 @@ export function StatusActions({
       {state.error && (
         <p
           role="alert"
-          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
         >
           {t(`errors.${state.error}`)}
         </p>
@@ -324,7 +320,7 @@ export function StatusActions({
                 event.preventDefault();
               }
             }}
-            className="min-h-12 rounded-md bg-sky-700 px-5 font-medium text-white hover:bg-sky-800 disabled:opacity-60"
+            className="min-h-12 rounded-md bg-accent px-5 font-medium text-on-accent hover:bg-accent-hover disabled:opacity-60"
           >
             {pending
               ? t(uploading ? "uploadingPhotos" : "saving")
@@ -366,7 +362,7 @@ function PhotoInput({
 }) {
   return (
     <label
-      className={`${secondaryButtonClass} flex flex-1 cursor-pointer items-center justify-center has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-600`}
+      className={`${secondaryButtonClass} flex flex-1 cursor-pointer items-center justify-center has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent`}
     >
       <input
         type="file"

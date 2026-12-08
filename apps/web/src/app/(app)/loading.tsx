@@ -10,7 +10,7 @@ export default async function Loading() {
     <div role="status" className="flex justify-center py-16">
       <span
         aria-hidden
-        className="size-8 animate-spin rounded-full border-4 border-zinc-200 border-t-sky-700 dark:border-zinc-800"
+        className="size-8 animate-spin rounded-full border-4 border-line-subtle border-t-accent"
       />
       <span className="sr-only">{t("loading")}</span>
     </div>

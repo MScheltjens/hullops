@@ -48,9 +48,7 @@ export default async function VesselsPage() {
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {t("subtitle")}
-        </p>
+        <p className="text-sm text-ink-muted">{t("subtitle")}</p>
       </div>
 
       {/* Only project leads add vessels; the Server Action and the API check too. */}
@@ -62,7 +60,7 @@ export default async function VesselsPage() {
       )}
 
       {vessels.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 px-4 py-10 text-center text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+        <p className="rounded-md border border-dashed border-line px-4 py-10 text-center text-ink-muted">
           {t("empty")}
         </p>
       ) : (
@@ -70,10 +68,10 @@ export default async function VesselsPage() {
           {vessels.map((vessel) => (
             <li
               key={vessel.id}
-              className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+              className="rounded-lg border border-line-subtle p-4"
             >
               <div className="font-medium">{vessel.name}</div>
-              <div className="text-sm text-zinc-600 dark:text-zinc-400">
+              <div className="text-sm text-ink-muted">
                 {[
                   vessel.imoNumber ? `IMO ${vessel.imoNumber}` : null,
                   vessel.vesselType,
@@ -84,7 +82,7 @@ export default async function VesselsPage() {
                   .filter(Boolean)
                   .join(" · ") || t("noDetails")}
               </div>
-              <div className="text-sm text-zinc-600 dark:text-zinc-400">
+              <div className="text-sm text-ink-muted">
                 {vessel.teamLead
                   ? t("teamLeadIs", { name: vessel.teamLead.name })
                   : t("noTeamLead")}
@@ -99,7 +97,7 @@ export default async function VesselsPage() {
                     name="userId"
                     defaultValue={vessel.teamLead?.id ?? ""}
                     aria-label={t("teamLead")}
-                    className="min-h-11 min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 text-base dark:border-zinc-700 dark:bg-zinc-900"
+                    className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-surface px-2 text-base"
                   >
                     <option value="">{t("noTeamLead")}</option>
                     {teamLeads.map((lead) => (
@@ -110,7 +108,7 @@ export default async function VesselsPage() {
                   </select>
                   <button
                     type="submit"
-                    className="min-h-11 rounded-md border border-zinc-300 px-4 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                    className="min-h-11 rounded-md border border-line px-4 text-sm font-medium hover:bg-surface-muted"
                   >
                     {t("saveTeamLead")}
                   </button>

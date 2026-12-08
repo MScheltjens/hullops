@@ -65,6 +65,14 @@ const { vessels } = await apiAsUser(VESSELS); // typed, no hand-written interfac
 
 Filters on the order overview live in the URL (`/orders?status=PLANNED&overdue=true`), so filtered views can be bookmarked and shared.
 
+### Look and feel
+
+Colours, the font (Geist, loaded by `next/font` in `src/app/layout.tsx`), dark mode and `buttonClass()`/`inputClass()` come from [`@hullops/ui`](../../packages/ui/README.md), shared with `apps/office` ([ADR 0006](../../docs/adr/0006-shared-design-tokens.md)).
+
+- **Tokens, not colours:** `bg-surface text-ink border-line`, `text-ink-muted`, `bg-accent`. `pnpm lint` fails on a palette class such as `text-zinc-600` or `bg-white`.
+- **Dark mode follows the system** and is in the tokens, so there are no `dark:` classes.
+- **Tap targets stay 44px** (the theme's default `--spacing-control`), for workers on a phone.
+
 ### Languages
 
 The app is in **English** (default) and **German**, via [next-intl](https://next-intl.dev):

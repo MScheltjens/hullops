@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { buttonClass } from "@hullops/ui/button";
 import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
 import { plannedCandidates } from "@/lib/crew";
 import { canChangeTeam, nextStatus } from "@/lib/order-status";
@@ -141,7 +142,7 @@ export default async function OrderDetailPage({
       <div className="flex flex-col gap-2">
         <Link
           href="/orders"
-          className="flex min-h-11 items-center text-sm text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+          className="flex min-h-11 items-center text-sm text-ink-muted hover:text-ink"
         >
           ← {t("back")}
         </Link>
@@ -153,16 +154,14 @@ export default async function OrderDetailPage({
             {tOrders(`status.${order.status}`)}
           </StatusBadge>
           {order.overdue && (
-            <span className="rounded bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-800 dark:bg-red-950 dark:text-red-300">
+            <span className="rounded bg-danger-soft px-1.5 py-0.5 text-xs font-medium text-danger">
               {tOrders("overdue")}
             </span>
           )}
         </div>
         {order.description && (
           // whitespace-pre-line keeps the line breaks the lead typed.
-          <p className="whitespace-pre-line text-zinc-700 dark:text-zinc-300">
-            {order.description}
-          </p>
+          <p className="whitespace-pre-line text-ink">{order.description}</p>
         )}
       </div>
 
@@ -235,9 +234,7 @@ export default async function OrderDetailPage({
 
       <Section title={t("team")}>
         {order.team.length === 0 ? (
-          <p className="text-sm text-zinc-500 italic dark:text-zinc-400">
-            {t("noTeam")}
-          </p>
+          <p className="text-sm text-ink-muted italic">{t("noTeam")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {order.team.map((member) => (
@@ -251,7 +248,7 @@ export default async function OrderDetailPage({
                     <button
                       type="submit"
                       aria-label={`${t("removeMember")}: ${member.name}`}
-                      className="min-h-11 rounded-md px-3 text-sm font-medium text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
+                      className="min-h-11 rounded-md px-3 text-sm font-medium text-danger hover:bg-danger-soft"
                     >
                       {t("removeMember")}
                     </button>
@@ -263,7 +260,7 @@ export default async function OrderDetailPage({
         )}
         {isLead &&
           (candidates.length === 0 ? (
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="text-sm text-ink-muted">
               {user.role === "TEAM_LEAD"
                 ? t("noPlannedToAdd")
                 : t("noOneToAdd")}
@@ -278,7 +275,7 @@ export default async function OrderDetailPage({
                 required
                 defaultValue=""
                 aria-label={t("addMember")}
-                className="min-h-11 min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 text-base dark:border-zinc-700 dark:bg-zinc-900"
+                className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-surface px-2 text-base"
               >
                 <option value="" disabled>
                   {t("chooseMember")}
@@ -289,10 +286,7 @@ export default async function OrderDetailPage({
                   </option>
                 ))}
               </select>
-              <button
-                type="submit"
-                className="min-h-11 rounded-md bg-sky-700 px-4 font-medium text-white hover:bg-sky-800"
-              >
+              <button type="submit" className={buttonClass()}>
                 {t("add")}
               </button>
             </form>
@@ -301,18 +295,16 @@ export default async function OrderDetailPage({
 
       <Section title={t("comments")}>
         {order.comments.length === 0 ? (
-          <p className="text-sm text-zinc-500 italic dark:text-zinc-400">
-            {t("noComments")}
-          </p>
+          <p className="text-sm text-ink-muted italic">{t("noComments")}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {order.comments.map((comment) => (
               <li
                 key={comment.id}
-                className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+                className="rounded-lg border border-line-subtle p-3"
               >
                 <p className="whitespace-pre-line">{comment.text}</p>
-                <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-2 text-xs text-ink-muted">
                   {comment.author.name} · {dateTime(comment.createdAt)}
                   {comment.source && ` · ${t("from")} ${comment.source}`}
                 </p>
@@ -331,7 +323,7 @@ export default async function OrderDetailPage({
               <StatusBadge status={entry.status}>
                 {tOrders(`status.${entry.status}`)}
               </StatusBadge>
-              <span className="text-zinc-500 dark:text-zinc-400">
+              <span className="text-ink-muted">
                 {entry.author.name} · {dateTime(entry.createdAt)}
               </span>
               {entry.note && <span className="w-full">{entry.note}</span>}
@@ -374,7 +366,7 @@ function Item({
   }
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <dt className="text-xs uppercase tracking-wide text-ink-muted">
         {label}
       </dt>
       <dd>{children}</dd>

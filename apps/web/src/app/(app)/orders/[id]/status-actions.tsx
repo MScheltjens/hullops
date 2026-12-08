@@ -1,16 +1,11 @@
 "use client";
 
+import { ORDER_LIMITS, PHOTO_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { ORDER_FIELD_LIMITS } from "@/lib/order-input";
 import type { ForwardStatus, Status } from "@/lib/order-status";
 import { shrinkPhoto, uploadPhoto } from "@/lib/photo-upload";
-import {
-  MAX_PHOTO_BYTES,
-  MAX_PHOTOS,
-  photoProblem,
-  type PhotoProblem,
-} from "@/lib/photos";
+import { photoProblem, type PhotoProblem } from "@/lib/photos";
 import {
   requestPhotoUploads,
   updateStatus,
@@ -157,7 +152,7 @@ export function StatusActions({
     if (picked.length === 0) return;
 
     setPickProblem(null);
-    const room = MAX_PHOTOS - photos.length;
+    const room = PHOTO_LIMITS.perUpdate - photos.length;
     if (picked.length > room) setPickProblem({ kind: "tooMany" });
 
     setPreparing(true);
@@ -194,7 +189,7 @@ export function StatusActions({
   const uploading = photos.some(
     (photo) => photo.progress !== undefined && photo.progress < 1,
   );
-  const canAddMore = photos.length < MAX_PHOTOS && !busy;
+  const canAddMore = photos.length < PHOTO_LIMITS.perUpdate && !busy;
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
@@ -203,7 +198,7 @@ export function StatusActions({
         <textarea
           name="note"
           rows={3}
-          maxLength={ORDER_FIELD_LIMITS.statusNote}
+          maxLength={ORDER_LIMITS.statusNote}
           defaultValue={state.note}
           className={inputClass}
         />
@@ -216,7 +211,10 @@ export function StatusActions({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium">
-          {t("photos.title", { count: photos.length, max: MAX_PHOTOS })}
+          {t("photos.title", {
+            count: photos.length,
+            max: PHOTO_LIMITS.perUpdate,
+          })}
         </legend>
 
         {photos.length > 0 && (
@@ -294,10 +292,10 @@ export function StatusActions({
             className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
           >
             {pickProblem.kind === "tooMany"
-              ? t("photos.problems.tooMany", { max: MAX_PHOTOS })
+              ? t("photos.problems.tooMany", { max: PHOTO_LIMITS.perUpdate })
               : t(`photos.problems.${pickProblem.kind}`, {
                   name: pickProblem.name,
-                  max: MAX_PHOTO_BYTES / (1024 * 1024),
+                  max: PHOTO_LIMITS.bytes / (1024 * 1024),
                 })}
           </p>
         )}

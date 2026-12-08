@@ -1,13 +1,10 @@
 "use client";
 
+import { ORDER_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import {
-  ORDER_FIELD_LIMITS,
-  PROTECTION_KINDS,
-  PROTECTION_MATERIALS,
-} from "@/lib/order-input";
+import { PROTECTION_KINDS, PROTECTION_MATERIALS } from "@/lib/order-input";
 import { SERVICE_TYPES } from "@/lib/service-types";
 import { createOrder, type CreateOrderState } from "./actions";
 
@@ -47,7 +44,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
         <input
           name="title"
           required
-          maxLength={ORDER_FIELD_LIMITS.title}
+          maxLength={ORDER_LIMITS.title}
           defaultValue={value("title")}
           className={inputClass}
         />
@@ -57,7 +54,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
         <textarea
           name="description"
           rows={3}
-          maxLength={ORDER_FIELD_LIMITS.description}
+          maxLength={ORDER_LIMITS.description}
           defaultValue={value("description")}
           className={inputClass}
         />
@@ -87,7 +84,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
           <input
             name="shipyard"
             required
-            maxLength={ORDER_FIELD_LIMITS.shipyard}
+            maxLength={ORDER_LIMITS.shipyard}
             defaultValue={value("shipyard")}
             className={inputClass}
           />
@@ -95,7 +92,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
         <Field label={t("berth")}>
           <input
             name="berth"
-            maxLength={ORDER_FIELD_LIMITS.berth}
+            maxLength={ORDER_LIMITS.berth}
             defaultValue={value("berth")}
             className={inputClass}
           />
@@ -155,7 +152,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
             <input
               name="method"
               required
-              maxLength={ORDER_FIELD_LIMITS.method}
+              maxLength={ORDER_LIMITS.method}
               defaultValue={value("method")}
               className={inputClass}
             />
@@ -164,7 +161,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
             <input
               name="surface"
               required
-              maxLength={ORDER_FIELD_LIMITS.surface}
+              maxLength={ORDER_LIMITS.surface}
               defaultValue={value("surface")}
               className={inputClass}
             />
@@ -189,7 +186,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
           <Field label={t("protectedItem")} hint={t("protectedItemHint")}>
             <input
               name="protectedItem"
-              maxLength={ORDER_FIELD_LIMITS.protectedItem}
+              maxLength={ORDER_LIMITS.protectedItem}
               defaultValue={value("protectedItem")}
               className={inputClass}
             />
@@ -222,7 +219,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
               <Field label={t("coatingProduct")}>
                 <input
                   name="coatingProduct"
-                  maxLength={ORDER_FIELD_LIMITS.coatingProduct}
+                  maxLength={ORDER_LIMITS.coatingProduct}
                   defaultValue={value("coatingProduct")}
                   className={inputClass}
                 />

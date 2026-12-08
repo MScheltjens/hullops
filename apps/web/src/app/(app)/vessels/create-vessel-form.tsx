@@ -1,8 +1,8 @@
 "use client";
 
+import { VESSEL_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { VESSEL_FIELD_LIMITS } from "@/lib/vessel-input";
 import { createVessel, type CreateVesselState } from "./actions";
 
 const inputClass =
@@ -29,7 +29,7 @@ export function CreateVesselForm() {
         <input
           name="name"
           required
-          maxLength={VESSEL_FIELD_LIMITS.name}
+          maxLength={VESSEL_LIMITS.name}
           defaultValue={value("name")}
           className={inputClass}
         />
@@ -39,7 +39,7 @@ export function CreateVesselForm() {
         <input
           name="imoNumber"
           inputMode="numeric"
-          maxLength={VESSEL_FIELD_LIMITS.imoNumber}
+          maxLength={VESSEL_LIMITS.imoNumber}
           defaultValue={value("imoNumber")}
           className={inputClass}
         />
@@ -51,7 +51,7 @@ export function CreateVesselForm() {
         {t("vesselType")}
         <input
           name="vesselType"
-          maxLength={VESSEL_FIELD_LIMITS.vesselType}
+          maxLength={VESSEL_LIMITS.vesselType}
           defaultValue={value("vesselType")}
           className={inputClass}
         />

@@ -1,20 +1,12 @@
+import { PHOTO_LIMITS } from "@hullops/graphql";
+
 /**
  * Rules for photos on a status update, checked in the browser before
  * anything is uploaded, so a worker on a slow yard network doesn't wait for
- * an upload the API would refuse anyway. The API checks the same rules
- * (validatePhotoUploads in apps/api/src/orders/order-rules.ts); keep the two
- * in step.
+ * an upload the API would refuse anyway. The limits are the API's own
+ * (PHOTO_LIMITS from @hullops/graphql), and so are the rules
+ * (validatePhotoUploads in apps/api/src/orders/order-rules.ts).
  */
-
-export const MAX_PHOTOS = 5;
-export const MAX_PHOTO_BYTES = 10 * 1024 * 1024; // 10 MB
-export const ALLOWED_PHOTO_TYPES: readonly string[] = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/heic",
-  "image/heif",
-];
 
 /** Long side of a photo after resizing: sharp on a phone, a fraction of the bytes. */
 export const RESIZED_LONG_SIDE = 2000;
@@ -26,9 +18,11 @@ export function photoProblem(file: {
   type: string;
   size: number;
 }): PhotoProblem | null {
-  if (!ALLOWED_PHOTO_TYPES.includes(file.type)) return "wrongType";
+  if (!(PHOTO_LIMITS.types as readonly string[]).includes(file.type)) {
+    return "wrongType";
+  }
   if (file.size <= 0) return "empty";
-  if (file.size > MAX_PHOTO_BYTES) return "tooLarge";
+  if (file.size > PHOTO_LIMITS.bytes) return "tooLarge";
   return null;
 }
 

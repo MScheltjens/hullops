@@ -9,46 +9,29 @@
  */
 
 import {
+  inDisplayOrder,
   PROTECTION_KIND_VALUES,
   PROTECTION_MATERIAL_VALUES,
   SERVICE_TYPE_VALUES,
   type InputOf,
+  type ProtectionKind,
+  type ProtectionMaterial,
 } from "@hullops/graphql";
 import { readForm, type Built } from "./form-data";
 
-/**
- * Longest text per order field. Copies of the API's input
- * validation, so the browser stops a too long text before sending; #82
- * will take them from the API instead.
- * See apps/api/src/orders/order.inputs.ts.
- */
-export const ORDER_FIELD_LIMITS = {
-  title: 200,
-  description: 2000,
-  shipyard: 100,
-  berth: 100,
-  method: 100,
-  surface: 100,
-  protectedItem: 200,
-  coatingProduct: 100,
-  statusNote: 2000,
-  comment: 4000,
-  commentSource: 200,
-} as const;
-
-export const PROTECTION_KINDS = [
+export const PROTECTION_KINDS = inDisplayOrder<ProtectionKind>()([
   "ENCLOSURE",
   "COVERING",
   "FLOOR",
   "COATING",
-] as const;
-export const PROTECTION_MATERIALS = [
+]);
+export const PROTECTION_MATERIALS = inDisplayOrder<ProtectionMaterial>()([
   "OSB_STANDARD",
   "OSB_FIRE_RESISTANT",
   "PROPLEX_3MM",
   "PROPLEX_HD",
   "GLASS_FIBER_FABRIC",
-] as const;
+]);
 
 /**
  * A date field (`<input type="date">` gives "2026-10-05") as a timestamp.

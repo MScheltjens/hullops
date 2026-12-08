@@ -1,20 +1,20 @@
-import { ConfigService } from '@nestjs/config';
-import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
-import type { Response } from 'express';
-import type { Env } from '../config/env';
-import { Locale } from '../graphql/enums';
-import { User } from '../users/user.model';
-import { UsersService } from '../users/users.service';
+import { ConfigService } from "@nestjs/config";
+import { Args, Context, Mutation, Query, Resolver } from "@nestjs/graphql";
+import type { Response } from "express";
+import type { Env } from "../config/env";
+import { Locale } from "../graphql/enums";
+import { User } from "../users/user.model";
+import { UsersService } from "../users/users.service";
 import {
   CurrentUser,
   Public,
   type AuthRequest,
   type AuthUser,
-} from './auth-context';
-import { LoginInput } from './auth.inputs';
-import { AuthPayload, SessionPayload } from './auth.model';
-import { AuthService } from './auth.service';
-import { SESSION_COOKIE, sessionCookieOptions } from './session-cookie';
+} from "./auth-context";
+import { LoginInput } from "./auth.inputs";
+import { AuthPayload, SessionPayload } from "./auth.model";
+import { AuthService } from "./auth.service";
+import { SESSION_COOKIE, sessionCookieOptions } from "./session-cookie";
 
 /** What a GraphQL resolver gets as its context (see app.module.ts). */
 type HttpContext = { req: AuthRequest; res: Response };
@@ -28,13 +28,13 @@ export class AuthResolver {
   ) {}
 
   private get isProduction() {
-    return this.config.get('NODE_ENV', { infer: true }) === 'production';
+    return this.config.get("NODE_ENV", { infer: true }) === "production";
   }
 
   @Public()
   @Mutation(() => AuthPayload)
   async login(
-    @Args('input') input: LoginInput,
+    @Args("input") input: LoginInput,
     @Context() context: { req: AuthRequest },
   ) {
     const payload = await this.authService.login(input.email, input.password);
@@ -53,10 +53,10 @@ export class AuthResolver {
   @Public()
   @Mutation(() => SessionPayload, {
     description:
-      'Log in with a cookie session (browser apps). The token goes into an httpOnly cookie, not into the answer.',
+      "Log in with a cookie session (browser apps). The token goes into an httpOnly cookie, not into the answer.",
   })
   async startSession(
-    @Args('input') input: LoginInput,
+    @Args("input") input: LoginInput,
     @Context() context: HttpContext,
   ): Promise<SessionPayload> {
     const { accessToken, expiresAt, user } = await this.authService.login(
@@ -79,7 +79,7 @@ export class AuthResolver {
    */
   @Public()
   @Mutation(() => Boolean, {
-    description: 'Log out of a cookie session: deletes the session cookie',
+    description: "Log out of a cookie session: deletes the session cookie",
   })
   endSession(@Context() context: HttpContext): boolean {
     context.res.clearCookie(
@@ -89,17 +89,17 @@ export class AuthResolver {
     return true;
   }
 
-  @Query(() => User, { description: 'The logged-in user' })
+  @Query(() => User, { description: "The logged-in user" })
   me(@CurrentUser() user: AuthUser) {
     return user;
   }
 
   @Mutation(() => User, {
-    description: 'Language for text the server sends you, such as emails',
+    description: "Language for text the server sends you, such as emails",
   })
   setMyLocale(
     @CurrentUser() user: AuthUser,
-    @Args('locale', { type: () => Locale }) locale: Locale,
+    @Args("locale", { type: () => Locale }) locale: Locale,
   ) {
     return this.usersService.setLocale(user.id, locale);
   }

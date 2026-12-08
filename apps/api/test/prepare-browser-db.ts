@@ -1,5 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import { ensureDatabaseExists } from './test-database';
+import { execFileSync } from "node:child_process";
+import { ensureDatabaseExists } from "./test-database";
 
 /**
  * Prepares the database for the browser tests (Playwright in apps/web):
@@ -15,9 +15,9 @@ import { ensureDatabaseExists } from './test-database';
  */
 async function main(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) throw new Error('DATABASE_URL is not set');
+  if (!databaseUrl) throw new Error("DATABASE_URL is not set");
   const name = new URL(databaseUrl).pathname.slice(1);
-  if (!name.endsWith('_e2e')) {
+  if (!name.endsWith("_e2e")) {
     throw new Error(
       `Refusing to reset "${name}": the browser test database must end in _e2e`,
     );
@@ -25,13 +25,13 @@ async function main(): Promise<void> {
 
   await ensureDatabaseExists(databaseUrl);
   const env = { ...process.env, DATABASE_URL: databaseUrl };
-  execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
+  execFileSync("pnpm", ["exec", "prisma", "migrate", "deploy"], {
     env,
-    stdio: 'inherit',
+    stdio: "inherit",
   });
-  execFileSync('pnpm', ['exec', 'prisma', 'db', 'seed'], {
-    env: { ...env, SEED_RESET: 'true' },
-    stdio: 'inherit',
+  execFileSync("pnpm", ["exec", "prisma", "db", "seed"], {
+    env: { ...env, SEED_RESET: "true" },
+    stdio: "inherit",
   });
 }
 

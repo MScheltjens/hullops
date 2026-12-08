@@ -2,11 +2,11 @@ import {
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
-} from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import type { Env } from '../config/env';
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import type { Env } from "../config/env";
 
 /** Download links are signed on every page load, so they can be short-lived:
  *  a forwarded link stops working after a few minutes. */
@@ -20,7 +20,7 @@ const UPLOAD_URL_TTL_SECONDS = 5 * 60;
  *  exactly these headers, or the storage rejects it. */
 export interface SignedUpload {
   url: string;
-  headers: { 'Content-Type': string };
+  headers: { "Content-Type": string };
 }
 
 /**
@@ -34,15 +34,15 @@ export class StorageService {
   private readonly bucket: string;
 
   constructor(configService: ConfigService<Env, true>) {
-    this.bucket = configService.get('S3_BUCKET', { infer: true });
+    this.bucket = configService.get("S3_BUCKET", { infer: true });
     // Opens no connection: the SDK only talks to the network when a command
     // is sent, and signing a URL is computed locally.
     this.client = new S3Client({
-      endpoint: configService.get('S3_ENDPOINT', { infer: true }),
-      region: configService.get('S3_REGION', { infer: true }),
+      endpoint: configService.get("S3_ENDPOINT", { infer: true }),
+      region: configService.get("S3_REGION", { infer: true }),
       credentials: {
-        accessKeyId: configService.get('S3_ACCESS_KEY_ID', { infer: true }),
-        secretAccessKey: configService.get('S3_SECRET_ACCESS_KEY', {
+        accessKeyId: configService.get("S3_ACCESS_KEY_ID", { infer: true }),
+        secretAccessKey: configService.get("S3_SECRET_ACCESS_KEY", {
           infer: true,
         }),
       },
@@ -93,9 +93,9 @@ export class StorageService {
       // The SDK signs content-length on its own once ContentLength is set,
       // but content-type only when listed here. Both are named so the
       // storage visibly enforces size and type (the spec checks this).
-      signableHeaders: new Set(['content-type', 'content-length']),
+      signableHeaders: new Set(["content-type", "content-length"]),
     });
 
-    return { url, headers: { 'Content-Type': mimeType } };
+    return { url, headers: { "Content-Type": mimeType } };
   }
 }

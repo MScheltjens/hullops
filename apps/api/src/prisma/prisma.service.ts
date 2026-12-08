@@ -1,7 +1,7 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { Prisma, PrismaClient } from '../generated/prisma/client';
+import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Prisma, PrismaClient } from "../generated/prisma/client";
 
 /**
  * The single Prisma client for the whole app. Each PrismaClient owns a
@@ -32,7 +32,7 @@ export class PrismaService
   constructor(config: ConfigService) {
     super({
       adapter: new PrismaPg({
-        connectionString: config.getOrThrow<string>('DATABASE_URL'),
+        connectionString: config.getOrThrow<string>("DATABASE_URL"),
       }),
       omit: OMIT_BY_DEFAULT,
     });

@@ -1,4 +1,4 @@
-import type { CookieOptions } from 'express';
+import type { CookieOptions } from "express";
 
 /**
  * The cookie session for browser clients without a server of their own (the
@@ -8,7 +8,7 @@ import type { CookieOptions } from 'express';
  * checks it exactly like a token from the Authorization header.
  */
 
-export const SESSION_COOKIE = 'hullops_session';
+export const SESSION_COOKIE = "hullops_session";
 
 /**
  * The cookie's attributes, also used to delete it: a browser only removes a
@@ -25,8 +25,8 @@ export function sessionCookieOptions(isProduction: boolean): CookieOptions {
   return {
     httpOnly: true,
     secure: isProduction,
-    sameSite: 'strict',
-    path: '/graphql',
+    sameSite: "strict",
+    path: "/graphql",
   };
 }
 
@@ -40,8 +40,8 @@ export function sessionCookieOptions(isProduction: boolean): CookieOptions {
  */
 export function readSessionCookie(header: string | undefined): string | null {
   if (!header) return null;
-  for (const pair of header.split(';')) {
-    const separator = pair.indexOf('=');
+  for (const pair of header.split(";")) {
+    const separator = pair.indexOf("=");
     if (separator === -1) continue;
     if (pair.slice(0, separator).trim() !== SESSION_COOKIE) continue;
     const value = pair.slice(separator + 1).trim();

@@ -1,4 +1,4 @@
-import { Field, ID, InputType } from '@nestjs/graphql';
+import { Field, ID, InputType } from "@nestjs/graphql";
 import {
   ArrayUnique,
   IsArray,
@@ -9,9 +9,9 @@ import {
   IsString,
   MaxLength,
   MinLength,
-} from 'class-validator';
-import { Locale, Role, ServiceType } from '../graphql/enums';
-import { USER_LIMITS } from './user-limits';
+} from "class-validator";
+import { Locale, Role, ServiceType } from "../graphql/enums";
+import { USER_LIMITS } from "./user-limits";
 
 @InputType()
 export class CreateUserInput {
@@ -40,14 +40,14 @@ export class CreateUserInput {
 
   @Field(() => [ServiceType], {
     defaultValue: [],
-    description: 'Service areas this person can work in',
+    description: "Service areas this person can work in",
   })
   @IsArray()
   @ArrayUnique()
   @IsEnum(ServiceType, { each: true })
   serviceTypes: ServiceType[];
 
-  @Field(() => Locale, { defaultValue: 'EN' })
+  @Field(() => Locale, { defaultValue: "EN" })
   @IsEnum(Locale)
   locale: Locale;
 }

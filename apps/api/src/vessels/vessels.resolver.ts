@@ -6,18 +6,18 @@ import {
   Query,
   ResolveField,
   Resolver,
-} from '@nestjs/graphql';
+} from "@nestjs/graphql";
 import {
   CurrentUser,
   Roles,
   WORK_ROLES,
   type AuthUser,
-} from '../auth/auth-context';
-import type { Vessel as VesselRecord } from '../generated/prisma/client';
-import { User } from '../users/user.model';
-import { CreateVesselInput } from './vessel.inputs';
-import { Vessel } from './vessel.model';
-import { VesselsService } from './vessels.service';
+} from "../auth/auth-context";
+import type { Vessel as VesselRecord } from "../generated/prisma/client";
+import { User } from "../users/user.model";
+import { CreateVesselInput } from "./vessel.inputs";
+import { Vessel } from "./vessel.model";
+import { VesselsService } from "./vessels.service";
 
 @Resolver(() => Vessel)
 export class VesselsResolver {
@@ -34,26 +34,26 @@ export class VesselsResolver {
   // isn't one this user may see.
   @Query(() => Vessel, { nullable: true })
   vessel(
-    @Args('id', { type: () => ID }) id: string,
+    @Args("id", { type: () => ID }) id: string,
     @CurrentUser() user: AuthUser,
   ) {
     return this.vesselsService.findOne(id, user);
   }
 
-  @Roles('PROJECT_LEAD')
+  @Roles("PROJECT_LEAD")
   @Mutation(() => Vessel)
-  createVessel(@Args('input') input: CreateVesselInput) {
+  createVessel(@Args("input") input: CreateVesselInput) {
     return this.vesselsService.create(input);
   }
 
-  @Roles('PROJECT_LEAD')
+  @Roles("PROJECT_LEAD")
   @Mutation(() => Vessel, {
     description:
-      'Choose the team lead responsible for a vessel, or pass no user to clear it',
+      "Choose the team lead responsible for a vessel, or pass no user to clear it",
   })
   setVesselTeamLead(
-    @Args('vesselId', { type: () => ID }) vesselId: string,
-    @Args('userId', { type: () => ID, nullable: true }) userId?: string,
+    @Args("vesselId", { type: () => ID }) vesselId: string,
+    @Args("userId", { type: () => ID, nullable: true }) userId?: string,
   ) {
     return this.vesselsService.setTeamLead(vesselId, userId ?? null);
   }

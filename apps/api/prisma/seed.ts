@@ -1,9 +1,9 @@
-import 'dotenv/config';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { hashPassword } from '../src/auth/password';
-import { PrismaClient } from '../src/generated/prisma/client';
-import { removeNonSeedRecords } from './demo-reset';
-import { buildSeedData, SEED_PASSWORD, weekStartFor } from './seed-data';
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { hashPassword } from "../src/auth/password";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { removeNonSeedRecords } from "./demo-reset";
+import { buildSeedData, SEED_PASSWORD, weekStartFor } from "./seed-data";
 
 /**
  * Writes the demo data from seed-data.ts. Run with `pnpm exec prisma db seed`.
@@ -16,8 +16,8 @@ import { buildSeedData, SEED_PASSWORD, weekStartFor } from './seed-data';
  * the public demo is restored every night (.github/workflows/demo-reset.yml).
  */
 async function main() {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('Refusing to seed demo data with NODE_ENV=production');
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Refusing to seed demo data with NODE_ENV=production");
   }
 
   const prisma = new PrismaClient({
@@ -35,7 +35,7 @@ async function main() {
 
     await prisma.$transaction(
       async (tx) => {
-        if (process.env.SEED_RESET === 'true') {
+        if (process.env.SEED_RESET === "true") {
           await removeNonSeedRecords(
             tx,
             users.map((user) => user.email),
@@ -83,18 +83,18 @@ async function main() {
         const vesselIds = vessels.map((vessel) => vessel.id);
         await tx.order.deleteMany({
           where: {
-            id: { startsWith: 'seed-', notIn: orders.map((order) => order.id) },
+            id: { startsWith: "seed-", notIn: orders.map((order) => order.id) },
           },
         });
         await tx.staffingRequest.deleteMany({
-          where: { vesselId: { startsWith: 'seed-', notIn: vesselIds } },
+          where: { vesselId: { startsWith: "seed-", notIn: vesselIds } },
         });
         await tx.crewAssignment.deleteMany({
-          where: { vesselId: { startsWith: 'seed-', notIn: vesselIds } },
+          where: { vesselId: { startsWith: "seed-", notIn: vesselIds } },
         });
         await tx.vessel.deleteMany({
           where: {
-            id: { startsWith: 'seed-', notIn: vesselIds },
+            id: { startsWith: "seed-", notIn: vesselIds },
             orders: { none: {} },
             staffingRequests: { none: {} },
             crewAssignments: { none: {} },
@@ -140,7 +140,7 @@ async function main() {
 
           await tx.order.create({
             data:
-              order.serviceType === 'CLEANING'
+              order.serviceType === "CLEANING"
                 ? { ...common, cleaningDetails: { create: order.cleaning } }
                 : {
                     ...common,

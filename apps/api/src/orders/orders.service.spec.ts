@@ -2,16 +2,16 @@ import {
   BadRequestException,
   ForbiddenException,
   NotFoundException,
-} from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import type { AuthUser } from '../auth/auth-context';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreateOrderInput } from './order.inputs';
+} from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import type { AuthUser } from "../auth/auth-context";
+import { PrismaService } from "../prisma/prisma.service";
+import { CreateOrderInput } from "./order.inputs";
 import {
   buildOrdersWhere,
   ORDER_INCLUDE,
   OrdersService,
-} from './orders.service';
+} from "./orders.service";
 
 // A fake database: one jest.fn() per Prisma method the service uses.
 const db = {
@@ -36,56 +36,56 @@ const db = {
 
 // The logged-in user, as the resolver passes it to the service.
 const makeUser = (
-  fields: Pick<AuthUser, 'id' | 'name' | 'role' | 'serviceTypes'>,
+  fields: Pick<AuthUser, "id" | "name" | "role" | "serviceTypes">,
 ): AuthUser => ({
   ...fields,
   email: `${fields.id}@hullops.example`,
-  locale: 'EN',
+  locale: "EN",
   active: true,
   createdAt: new Date(0),
   updatedAt: new Date(0),
 });
 const lead = makeUser({
-  id: 'lead-1',
-  name: 'Lena Hoffmann',
-  role: 'PROJECT_LEAD',
-  serviceTypes: ['CLEANING', 'PROTECTION'],
+  id: "lead-1",
+  name: "Lena Hoffmann",
+  role: "PROJECT_LEAD",
+  serviceTypes: ["CLEANING", "PROTECTION"],
 });
 const cleaner = makeUser({
-  id: 'worker-1',
-  name: 'Mehmet Yilmaz',
-  role: 'WORKER',
-  serviceTypes: ['CLEANING'],
+  id: "worker-1",
+  name: "Mehmet Yilmaz",
+  role: "WORKER",
+  serviceTypes: ["CLEANING"],
 });
 const protector = makeUser({
-  id: 'worker-2',
-  name: 'Anna Schulz',
-  role: 'WORKER',
-  serviceTypes: ['PROTECTION'],
+  id: "worker-2",
+  name: "Anna Schulz",
+  role: "WORKER",
+  serviceTypes: ["PROTECTION"],
 });
 
 const teamLead = makeUser({
-  id: 'team-lead-1',
-  name: 'Heinz Brandt',
-  role: 'TEAM_LEAD',
+  id: "team-lead-1",
+  name: "Heinz Brandt",
+  role: "TEAM_LEAD",
   serviceTypes: [],
 });
 
 const cleaningInput = (
   overrides: Partial<CreateOrderInput> = {},
 ): CreateOrderInput => ({
-  title: 'Hull cleaning',
-  serviceType: 'CLEANING',
-  shipyard: 'Elbe Werft',
-  startDate: new Date('2026-10-05'),
-  dueDate: new Date('2026-10-08'),
-  vesselId: 'vessel-1',
-  cleaning: { method: 'High-pressure water', surface: 'Hull' },
+  title: "Hull cleaning",
+  serviceType: "CLEANING",
+  shipyard: "Elbe Werft",
+  startDate: new Date("2026-10-05"),
+  dueDate: new Date("2026-10-08"),
+  vesselId: "vessel-1",
+  cleaning: { method: "High-pressure water", surface: "Hull" },
   teamIds: [],
   ...overrides,
 });
 
-describe('OrdersService', () => {
+describe("OrdersService", () => {
   let service: OrdersService;
 
   beforeEach(async () => {
@@ -101,22 +101,22 @@ describe('OrdersService', () => {
     service = moduleRef.get(OrdersService);
   });
 
-  describe('findAll', () => {
-    it('lists open orders first and pages across both groups', async () => {
+  describe("findAll", () => {
+    it("lists open orders first and pages across both groups", async () => {
       // Three open orders: skipping 2 of 4 leaves one open and three done.
       db.order.count.mockResolvedValue(3);
       db.order.findMany
-        .mockResolvedValueOnce([{ id: 'open' }])
-        .mockResolvedValueOnce([{ id: 'done' }]);
+        .mockResolvedValueOnce([{ id: "open" }])
+        .mockResolvedValueOnce([{ id: "done" }]);
 
       const orders = await service.findAll({ skip: 2, take: 4 }, lead);
 
-      expect(orders).toEqual([{ id: 'open' }, { id: 'done' }]);
+      expect(orders).toEqual([{ id: "open" }, { id: "done" }]);
       expect(db.order.findMany).toHaveBeenNthCalledWith(
         1,
         expect.objectContaining({
           include: ORDER_INCLUDE,
-          orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
+          orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
           skip: 2,
           take: 1,
         }),
@@ -124,7 +124,7 @@ describe('OrdersService', () => {
       expect(db.order.findMany).toHaveBeenNthCalledWith(
         2,
         expect.objectContaining({
-          orderBy: [{ dueDate: 'desc' }, { createdAt: 'desc' }],
+          orderBy: [{ dueDate: "desc" }, { createdAt: "desc" }],
           skip: 0,
           take: 3,
         }),
@@ -145,47 +145,47 @@ describe('OrdersService', () => {
     });
   });
 
-  describe('findOne', () => {
-    it('finds the order only on a visible vessel', async () => {
+  describe("findOne", () => {
+    it("finds the order only on a visible vessel", async () => {
       db.order.findFirst.mockResolvedValue(null);
-      expect(await service.findOne('order-1', teamLead)).toBeNull();
+      expect(await service.findOne("order-1", teamLead)).toBeNull();
       expect(db.order.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { id: 'order-1', vessel: { teamLeadId: teamLead.id } },
+          where: { id: "order-1", vessel: { teamLeadId: teamLead.id } },
         }),
       );
     });
   });
 
-  describe('create', () => {
+  describe("create", () => {
     beforeEach(() => {
-      db.vessel.findUnique.mockResolvedValue({ id: 'vessel-1' });
+      db.vessel.findUnique.mockResolvedValue({ id: "vessel-1" });
       db.user.findMany.mockResolvedValue([]);
-      db.order.create.mockResolvedValue({ id: 'order-1' });
+      db.order.create.mockResolvedValue({ id: "order-1" });
     });
 
-    it('creates a planned order with its details, team and first history entry', async () => {
+    it("creates a planned order with its details, team and first history entry", async () => {
       db.user.findMany.mockResolvedValue([cleaner]);
 
       await service.create(cleaningInput({ teamIds: [cleaner.id] }), lead);
 
       const { data } = db.order.create.mock.calls[0][0];
       expect(data).toMatchObject({
-        status: 'PLANNED',
-        vessel: { connect: { id: 'vessel-1' } },
+        status: "PLANNED",
+        vessel: { connect: { id: "vessel-1" } },
         createdBy: { connect: { id: lead.id } },
         cleaningDetails: {
-          create: { method: 'High-pressure water', surface: 'Hull' },
+          create: { method: "High-pressure water", surface: "Hull" },
         },
         assignments: { create: [{ user: { connect: { id: cleaner.id } } }] },
         statusUpdates: {
-          create: { status: 'PLANNED', author: { connect: { id: lead.id } } },
+          create: { status: "PLANNED", author: { connect: { id: lead.id } } },
         },
       });
       expect(data.protectionDetails).toBeUndefined();
     });
 
-    it('rejects input that breaks an order rule before touching the database', async () => {
+    it("rejects input that breaks an order rule before touching the database", async () => {
       const input = cleaningInput({ cleaning: undefined });
 
       await expect(service.create(input, lead)).rejects.toBeInstanceOf(
@@ -194,27 +194,27 @@ describe('OrdersService', () => {
       expect(db.$transaction).not.toHaveBeenCalled();
     });
 
-    it('rejects an unknown vessel', async () => {
+    it("rejects an unknown vessel", async () => {
       db.vessel.findUnique.mockResolvedValue(null);
       await expect(
         service.create(cleaningInput(), lead),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('only lets project leads create orders', async () => {
+    it("only lets project leads create orders", async () => {
       await expect(
         service.create(cleaningInput(), cleaner),
       ).rejects.toBeInstanceOf(ForbiddenException);
       expect(db.order.create).not.toHaveBeenCalled();
     });
 
-    it('rejects an unknown team member', async () => {
+    it("rejects an unknown team member", async () => {
       await expect(
-        service.create(cleaningInput({ teamIds: ['nobody'] }), lead),
-      ).rejects.toThrow('User(s) not found: nobody');
+        service.create(cleaningInput({ teamIds: ["nobody"] }), lead),
+      ).rejects.toThrow("User(s) not found: nobody");
     });
 
-    it('rejects a team member from another service area', async () => {
+    it("rejects a team member from another service area", async () => {
       db.user.findMany.mockResolvedValue([protector]);
       const error = await service
         .create(cleaningInput({ teamIds: [protector.id] }), lead)
@@ -222,138 +222,138 @@ describe('OrdersService', () => {
 
       expect(error).toBeInstanceOf(BadRequestException);
       expect((error as BadRequestException).getResponse()).toMatchObject({
-        message: ['Anna Schulz does not work in cleaning'],
+        message: ["Anna Schulz does not work in cleaning"],
       });
     });
   });
 
-  describe('addStatusUpdate', () => {
+  describe("addStatusUpdate", () => {
     const order = (status: string, teamIds: string[] = [cleaner.id]) => ({
-      id: 'order-1',
+      id: "order-1",
       status,
       assignments: teamIds.map((userId) => ({ userId })),
       vessel: { teamLeadId: null },
     });
 
-    it('moves the order one step forward and records it in the history', async () => {
-      db.order.findFirst.mockResolvedValue(order('PLANNED'));
+    it("moves the order one step forward and records it in the history", async () => {
+      db.order.findFirst.mockResolvedValue(order("PLANNED"));
 
       await service.addStatusUpdate(
         {
-          orderId: 'order-1',
-          status: 'IN_PROGRESS',
-          note: 'Started on the port side',
+          orderId: "order-1",
+          status: "IN_PROGRESS",
+          note: "Started on the port side",
         },
         cleaner,
       );
 
       expect(db.statusUpdate.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
-          status: 'IN_PROGRESS',
-          note: 'Started on the port side',
+          status: "IN_PROGRESS",
+          note: "Started on the port side",
         }),
       });
       expect(db.order.update).toHaveBeenCalledWith(
-        expect.objectContaining({ data: { status: 'IN_PROGRESS' } }),
+        expect.objectContaining({ data: { status: "IN_PROGRESS" } }),
       );
     });
 
-    it('rejects a step that skips or goes back', async () => {
-      db.order.findFirst.mockResolvedValue(order('PLANNED'));
+    it("rejects a step that skips or goes back", async () => {
+      db.order.findFirst.mockResolvedValue(order("PLANNED"));
 
       await expect(
         service.addStatusUpdate(
           {
-            orderId: 'order-1',
-            status: 'DONE',
+            orderId: "order-1",
+            status: "DONE",
           },
           cleaner,
         ),
       ).rejects.toMatchObject({
-        response: { message: ['Cannot change status from PLANNED to DONE'] },
+        response: { message: ["Cannot change status from PLANNED to DONE"] },
       });
       expect(db.statusUpdate.create).not.toHaveBeenCalled();
     });
 
-    it('accepts a note without a status change', async () => {
-      db.order.findFirst.mockResolvedValue(order('IN_PROGRESS'));
+    it("accepts a note without a status change", async () => {
+      db.order.findFirst.mockResolvedValue(order("IN_PROGRESS"));
 
       await service.addStatusUpdate(
         {
-          orderId: 'order-1',
-          status: 'IN_PROGRESS',
-          note: 'Half the hull done',
+          orderId: "order-1",
+          status: "IN_PROGRESS",
+          note: "Half the hull done",
         },
         cleaner,
       );
       expect(db.statusUpdate.create).toHaveBeenCalled();
     });
 
-    it('rejects an update that changes nothing and has no note', async () => {
-      db.order.findFirst.mockResolvedValue(order('IN_PROGRESS'));
+    it("rejects an update that changes nothing and has no note", async () => {
+      db.order.findFirst.mockResolvedValue(order("IN_PROGRESS"));
 
       await expect(
         service.addStatusUpdate(
           {
-            orderId: 'order-1',
-            status: 'IN_PROGRESS',
-            note: '   ',
+            orderId: "order-1",
+            status: "IN_PROGRESS",
+            note: "   ",
           },
           cleaner,
         ),
       ).rejects.toMatchObject({
         response: {
-          message: ['An update that keeps the status needs a note or photos'],
+          message: ["An update that keeps the status needs a note or photos"],
         },
       });
     });
 
-    it('refuses workers who are not on the team', async () => {
-      db.order.findFirst.mockResolvedValue(order('PLANNED', []));
+    it("refuses workers who are not on the team", async () => {
+      db.order.findFirst.mockResolvedValue(order("PLANNED", []));
 
       await expect(
         service.addStatusUpdate(
           {
-            orderId: 'order-1',
-            status: 'IN_PROGRESS',
+            orderId: "order-1",
+            status: "IN_PROGRESS",
           },
           cleaner,
         ),
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
 
-    it('allows project leads who are not on the team', async () => {
-      db.order.findFirst.mockResolvedValue(order('PLANNED', []));
+    it("allows project leads who are not on the team", async () => {
+      db.order.findFirst.mockResolvedValue(order("PLANNED", []));
 
       await service.addStatusUpdate(
         {
-          orderId: 'order-1',
-          status: 'IN_PROGRESS',
+          orderId: "order-1",
+          status: "IN_PROGRESS",
         },
         lead,
       );
       expect(db.order.update).toHaveBeenCalled();
     });
 
-    it('rejects an unknown order', async () => {
+    it("rejects an unknown order", async () => {
       db.order.findFirst.mockResolvedValue(null);
       await expect(
         service.addStatusUpdate(
           {
-            orderId: 'nope',
-            status: 'IN_PROGRESS',
+            orderId: "nope",
+            status: "IN_PROGRESS",
           },
           lead,
         ),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('only finds orders on vessels the author may see', async () => {
+    it("only finds orders on vessels the author may see", async () => {
       db.order.findFirst.mockResolvedValue(null);
 
       await expect(
         service.addStatusUpdate(
-          { orderId: 'order-1', status: 'IN_PROGRESS', photoKeys: [] },
+          { orderId: "order-1", status: "IN_PROGRESS", photoKeys: [] },
           cleaner,
         ),
       ).rejects.toBeInstanceOf(NotFoundException);
@@ -364,18 +364,18 @@ describe('OrdersService', () => {
       );
     });
 
-    it('attaches requested photos and uses each upload only once', async () => {
-      db.order.findFirst.mockResolvedValue(order('IN_PROGRESS'));
+    it("attaches requested photos and uses each upload only once", async () => {
+      db.order.findFirst.mockResolvedValue(order("IN_PROGRESS"));
       db.photoUpload.findMany.mockResolvedValue([
-        { storageKey: 'orders/order-1/a.jpg', mimeType: 'image/jpeg' },
+        { storageKey: "orders/order-1/a.jpg", mimeType: "image/jpeg" },
       ]);
 
       // Photos alone are enough: no note needed.
       await service.addStatusUpdate(
         {
-          orderId: 'order-1',
-          status: 'IN_PROGRESS',
-          photoKeys: ['orders/order-1/a.jpg'],
+          orderId: "order-1",
+          status: "IN_PROGRESS",
+          photoKeys: ["orders/order-1/a.jpg"],
         },
         cleaner,
       );
@@ -383,35 +383,35 @@ describe('OrdersService', () => {
       // Only this author's uploads for this order count.
       expect(db.photoUpload.findMany).toHaveBeenCalledWith({
         where: {
-          storageKey: { in: ['orders/order-1/a.jpg'] },
+          storageKey: { in: ["orders/order-1/a.jpg"] },
           userId: cleaner.id,
-          orderId: 'order-1',
+          orderId: "order-1",
         },
       });
       expect(db.statusUpdate.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
           photos: {
             create: [
-              { storageKey: 'orders/order-1/a.jpg', mimeType: 'image/jpeg' },
+              { storageKey: "orders/order-1/a.jpg", mimeType: "image/jpeg" },
             ],
           },
         }),
       });
       expect(db.photoUpload.deleteMany).toHaveBeenCalledWith({
-        where: { storageKey: { in: ['orders/order-1/a.jpg'] } },
+        where: { storageKey: { in: ["orders/order-1/a.jpg"] } },
       });
     });
 
-    it('rejects a key this author did not request, together with other violations', async () => {
-      db.order.findFirst.mockResolvedValue(order('PLANNED'));
+    it("rejects a key this author did not request, together with other violations", async () => {
+      db.order.findFirst.mockResolvedValue(order("PLANNED"));
       // Someone else's key: the lookup for this author finds nothing.
       db.photoUpload.findMany.mockResolvedValue([]);
 
       const result = service.addStatusUpdate(
         {
-          orderId: 'order-1',
-          status: 'DONE',
-          photoKeys: ['orders/order-1/someone-else.jpg'],
+          orderId: "order-1",
+          status: "DONE",
+          photoKeys: ["orders/order-1/someone-else.jpg"],
         },
         cleaner,
       );
@@ -420,8 +420,8 @@ describe('OrdersService', () => {
       await expect(result).rejects.toMatchObject({
         response: {
           message: [
-            'Cannot change status from PLANNED to DONE',
-            expect.stringContaining('orders/order-1/someone-else.jpg'),
+            "Cannot change status from PLANNED to DONE",
+            expect.stringContaining("orders/order-1/someone-else.jpg"),
           ],
         },
       });
@@ -430,34 +430,34 @@ describe('OrdersService', () => {
     });
   });
 
-  describe('addComment', () => {
-    it('stores a trimmed comment with its source and author', async () => {
-      db.order.findUnique.mockResolvedValue({ id: 'order-1' });
+  describe("addComment", () => {
+    it("stores a trimmed comment with its source and author", async () => {
+      db.order.findUnique.mockResolvedValue({ id: "order-1" });
 
       await service.addComment(
         {
-          orderId: 'order-1',
-          text: '  Crane is booked until 10:00 ',
-          source: ' Hafenwerft Nord, by mail ',
+          orderId: "order-1",
+          text: "  Crane is booked until 10:00 ",
+          source: " Hafenwerft Nord, by mail ",
         },
         lead,
       );
 
       expect(db.orderComment.create).toHaveBeenCalledWith({
         data: {
-          text: 'Crane is booked until 10:00',
-          source: 'Hafenwerft Nord, by mail',
-          order: { connect: { id: 'order-1' } },
+          text: "Crane is booked until 10:00",
+          source: "Hafenwerft Nord, by mail",
+          order: { connect: { id: "order-1" } },
           author: { connect: { id: lead.id } },
         },
       });
     });
 
-    it('stores a blank source as none', async () => {
-      db.order.findUnique.mockResolvedValue({ id: 'order-1' });
+    it("stores a blank source as none", async () => {
+      db.order.findUnique.mockResolvedValue({ id: "order-1" });
 
       await service.addComment(
-        { orderId: 'order-1', text: 'Hello', source: '   ' },
+        { orderId: "order-1", text: "Hello", source: "   " },
         lead,
       );
 
@@ -466,74 +466,74 @@ describe('OrdersService', () => {
       });
     });
 
-    it('only lets project leads add comments', async () => {
+    it("only lets project leads add comments", async () => {
       await expect(
-        service.addComment({ orderId: 'order-1', text: 'Hello' }, cleaner),
+        service.addComment({ orderId: "order-1", text: "Hello" }, cleaner),
       ).rejects.toBeInstanceOf(ForbiddenException);
       expect(db.orderComment.create).not.toHaveBeenCalled();
     });
 
-    it('rejects a blank comment', async () => {
+    it("rejects a blank comment", async () => {
       await expect(
-        service.addComment({ orderId: 'order-1', text: '   ' }, lead),
+        service.addComment({ orderId: "order-1", text: "   " }, lead),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(db.orderComment.create).not.toHaveBeenCalled();
     });
 
-    it('rejects an unknown order', async () => {
+    it("rejects an unknown order", async () => {
       db.order.findUnique.mockResolvedValue(null);
       await expect(
-        service.addComment({ orderId: 'nope', text: 'Hello' }, lead),
+        service.addComment({ orderId: "nope", text: "Hello" }, lead),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 
-  describe('team', () => {
+  describe("team", () => {
     // A Wednesday: "this week" is the Monday two days earlier.
-    const NOW = new Date('2026-11-18T10:00:00Z');
+    const NOW = new Date("2026-11-18T10:00:00Z");
 
     beforeEach(() => {
       db.order.findUnique.mockResolvedValue({
-        id: 'order-1',
-        serviceType: 'PROTECTION',
-        vesselId: 'vessel-1',
-        vessel: { id: 'vessel-1', teamLeadId: teamLead.id },
+        id: "order-1",
+        serviceType: "PROTECTION",
+        vesselId: "vessel-1",
+        vessel: { id: "vessel-1", teamLeadId: teamLead.id },
       });
     });
 
-    it('adds a qualified member, without duplicating an existing one', async () => {
+    it("adds a qualified member, without duplicating an existing one", async () => {
       db.user.findMany.mockResolvedValue([protector]);
-      await service.assignTeamMember('order-1', protector.id, lead);
+      await service.assignTeamMember("order-1", protector.id, lead);
       // upsert with an empty update: adding an existing member is a no-op.
       expect(db.orderAssignment.upsert).toHaveBeenCalledWith({
-        where: { orderId_userId: { orderId: 'order-1', userId: protector.id } },
-        create: { orderId: 'order-1', userId: protector.id },
+        where: { orderId_userId: { orderId: "order-1", userId: protector.id } },
+        create: { orderId: "order-1", userId: protector.id },
         update: {},
       });
     });
 
-    it('refuses someone from another service area', async () => {
+    it("refuses someone from another service area", async () => {
       db.user.findMany.mockResolvedValue([cleaner]);
       await expect(
-        service.assignTeamMember('order-1', cleaner.id, lead),
+        service.assignTeamMember("order-1", cleaner.id, lead),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(db.orderAssignment.upsert).not.toHaveBeenCalled();
     });
 
-    it('lets a team lead add a worker planned on his vessel', async () => {
+    it("lets a team lead add a worker planned on his vessel", async () => {
       db.user.findMany.mockResolvedValue([protector]);
       db.crewAssignment.findFirst.mockResolvedValue({ userId: protector.id });
 
-      await service.assignTeamMember('order-1', protector.id, teamLead, NOW);
+      await service.assignTeamMember("order-1", protector.id, teamLead, NOW);
 
       expect(db.crewAssignment.findFirst).toHaveBeenCalledWith({
         where: {
           userId: protector.id,
-          vesselId: 'vessel-1',
+          vesselId: "vessel-1",
           weekStart: {
             in: [
-              new Date('2026-11-16T00:00:00Z'),
-              new Date('2026-11-23T00:00:00Z'),
+              new Date("2026-11-16T00:00:00Z"),
+              new Date("2026-11-23T00:00:00Z"),
             ],
           },
         },
@@ -541,67 +541,67 @@ describe('OrdersService', () => {
       expect(db.orderAssignment.upsert).toHaveBeenCalled();
     });
 
-    it('refuses a team lead a worker who is not planned on his vessel', async () => {
+    it("refuses a team lead a worker who is not planned on his vessel", async () => {
       db.user.findMany.mockResolvedValue([protector]);
       db.crewAssignment.findFirst.mockResolvedValue(null);
       await expect(
-        service.assignTeamMember('order-1', protector.id, teamLead, NOW),
+        service.assignTeamMember("order-1", protector.id, teamLead, NOW),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(db.orderAssignment.upsert).not.toHaveBeenCalled();
     });
 
     it("refuses a team lead an order on another lead's vessel", async () => {
       db.order.findUnique.mockResolvedValue({
-        id: 'order-1',
-        serviceType: 'PROTECTION',
-        vesselId: 'vessel-2',
-        vessel: { id: 'vessel-2', teamLeadId: 'someone-else' },
+        id: "order-1",
+        serviceType: "PROTECTION",
+        vesselId: "vessel-2",
+        vessel: { id: "vessel-2", teamLeadId: "someone-else" },
       });
       await expect(
-        service.assignTeamMember('order-1', protector.id, teamLead, NOW),
+        service.assignTeamMember("order-1", protector.id, teamLead, NOW),
       ).rejects.toBeInstanceOf(ForbiddenException);
       await expect(
-        service.removeTeamMember('order-1', protector.id, teamLead),
+        service.removeTeamMember("order-1", protector.id, teamLead),
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
 
-    it('refuses workers', async () => {
+    it("refuses workers", async () => {
       await expect(
-        service.removeTeamMember('order-1', protector.id, cleaner),
+        service.removeTeamMember("order-1", protector.id, cleaner),
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
 
-    it('removes a member', async () => {
-      await service.removeTeamMember('order-1', protector.id, lead);
+    it("removes a member", async () => {
+      await service.removeTeamMember("order-1", protector.id, lead);
       expect(db.orderAssignment.deleteMany).toHaveBeenCalledWith({
-        where: { orderId: 'order-1', userId: protector.id },
+        where: { orderId: "order-1", userId: protector.id },
       });
     });
   });
 });
 
-describe('buildOrdersWhere', () => {
-  const now = new Date('2026-10-04T12:00:00Z');
+describe("buildOrdersWhere", () => {
+  const now = new Date("2026-10-04T12:00:00Z");
 
-  it('has no conditions without filters', () => {
+  it("has no conditions without filters", () => {
     expect(buildOrdersWhere({}, now)).toEqual({ AND: [] });
   });
 
-  it('combines filters', () => {
+  it("combines filters", () => {
     expect(
-      buildOrdersWhere({ status: 'PLANNED', serviceType: 'CLEANING' }, now),
-    ).toEqual({ AND: [{ status: 'PLANNED' }, { serviceType: 'CLEANING' }] });
+      buildOrdersWhere({ status: "PLANNED", serviceType: "CLEANING" }, now),
+    ).toEqual({ AND: [{ status: "PLANNED" }, { serviceType: "CLEANING" }] });
   });
 
-  it('finds overdue orders: due date passed and not done', () => {
+  it("finds overdue orders: due date passed and not done", () => {
     expect(buildOrdersWhere({ overdue: true }, now)).toEqual({
-      AND: [{ dueDate: { lt: now }, status: { not: 'DONE' } }],
+      AND: [{ dueDate: { lt: now }, status: { not: "DONE" } }],
     });
   });
 
-  it('finds orders on time: not yet due, or done', () => {
+  it("finds orders on time: not yet due, or done", () => {
     expect(buildOrdersWhere({ overdue: false }, now)).toEqual({
-      AND: [{ OR: [{ dueDate: { gte: now } }, { status: 'DONE' }] }],
+      AND: [{ OR: [{ dueDate: { gte: now } }, { status: "DONE" }] }],
     });
   });
 });

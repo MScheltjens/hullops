@@ -1,4 +1,4 @@
-import type { Prisma } from '../src/generated/prisma/client';
+import type { Prisma } from "../src/generated/prisma/client";
 
 /**
  * Removes everything visitors added to the public demo, so the seed that runs
@@ -19,12 +19,12 @@ import type { Prisma } from '../src/generated/prisma/client';
 export async function removeNonSeedRecords(
   tx: Pick<
     Prisma.TransactionClient,
-    | 'order'
-    | 'staffingRequest'
-    | 'crewAssignment'
-    | 'personalAccessToken'
-    | 'vessel'
-    | 'user'
+    | "order"
+    | "staffingRequest"
+    | "crewAssignment"
+    | "personalAccessToken"
+    | "vessel"
+    | "user"
   >,
   seedEmails: string[],
 ): Promise<void> {
@@ -33,7 +33,7 @@ export async function removeNonSeedRecords(
   await tx.crewAssignment.deleteMany({});
   await tx.personalAccessToken.deleteMany({});
   await tx.vessel.deleteMany({
-    where: { NOT: { id: { startsWith: 'seed-' } } },
+    where: { NOT: { id: { startsWith: "seed-" } } },
   });
   await tx.user.deleteMany({ where: { email: { notIn: seedEmails } } });
 }

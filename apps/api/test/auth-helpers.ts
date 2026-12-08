@@ -1,11 +1,11 @@
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { App } from 'supertest/types';
-import { hashPassword } from './../src/auth/password';
-import type { Role, ServiceType } from './../src/generated/prisma/client';
-import { PrismaService } from './../src/prisma/prisma.service';
+import { INestApplication } from "@nestjs/common";
+import request from "supertest";
+import { App } from "supertest/types";
+import { hashPassword } from "./../src/auth/password";
+import type { Role, ServiceType } from "./../src/generated/prisma/client";
+import { PrismaService } from "./../src/prisma/prisma.service";
 
-export const TEST_PASSWORD = 'e2e-test-password';
+export const TEST_PASSWORD = "e2e-test-password";
 
 /**
  * A short id that is unique to one test file's run, for naming the records it
@@ -30,8 +30,8 @@ const getTestPasswordHash = () =>
  */
 export function graphql(app: INestApplication<App>, token?: string) {
   return (query: string, variables?: Record<string, unknown>) => {
-    const req = request(app.getHttpServer()).post('/graphql');
-    if (token) req.set('Authorization', `Bearer ${token}`);
+    const req = request(app.getHttpServer()).post("/graphql");
+    if (token) req.set("Authorization", `Bearer ${token}`);
     return req.send({ query, variables });
   };
 }
@@ -54,7 +54,7 @@ export async function createUserAndLogin(
     },
   });
   const response = await graphql(app)(
-    'mutation ($input: LoginInput!) { login(input: $input) { accessToken } }',
+    "mutation ($input: LoginInput!) { login(input: $input) { accessToken } }",
     { input: { email, password: TEST_PASSWORD } },
   );
   return response.body.data.login.accessToken;

@@ -1,21 +1,21 @@
-import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
 import {
   Client,
   StreamableHTTPClientTransport,
-} from '@modelcontextprotocol/client';
-import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
-import { configureApp } from './../src/app.setup';
-import { PrismaService } from './../src/prisma/prisma.service';
-import { createUserAndLogin, graphql, runId } from './auth-helpers';
+} from "@modelcontextprotocol/client";
+import request from "supertest";
+import { App } from "supertest/types";
+import { AppModule } from "./../src/app.module";
+import { configureApp } from "./../src/app.setup";
+import { PrismaService } from "./../src/prisma/prisma.service";
+import { createUserAndLogin, graphql, runId } from "./auth-helpers";
 
 /**
  * The MCP endpoint, through the official MCP client: the same code Claude
  * Code and other clients use, over real HTTP against a listening app.
  */
-describe('MCP server (e2e)', () => {
+describe("MCP server (e2e)", () => {
   let app: INestApplication<App>;
   let url: URL;
   let token: string;
@@ -29,11 +29,11 @@ describe('MCP server (e2e)', () => {
     configureApp(app);
     // A real port, because the MCP client speaks HTTP, not supertest.
     await app.listen(0);
-    url = new URL('/mcp', await app.getUrl());
+    url = new URL("/mcp", await app.getUrl());
     token = await createUserAndLogin(app, {
       id,
-      role: 'PROJECT_LEAD',
-      serviceTypes: ['CLEANING'],
+      role: "PROJECT_LEAD",
+      serviceTypes: ["CLEANING"],
     });
   });
 
@@ -47,7 +47,7 @@ describe('MCP server (e2e)', () => {
 
   /** A client logged in with the given bearer token. */
   async function connect(bearer: string): Promise<Client> {
-    const client = new Client({ name: 'hullops-e2e', version: '1.0.0' });
+    const client = new Client({ name: "hullops-e2e", version: "1.0.0" });
     await client.connect(
       new StreamableHTTPClientTransport(url, {
         authProvider: { token: async () => bearer },
@@ -56,51 +56,51 @@ describe('MCP server (e2e)', () => {
     return client;
   }
 
-  it('refuses a request without a token with 401', () => {
+  it("refuses a request without a token with 401", () => {
     return request(app.getHttpServer())
-      .post('/mcp')
-      .send({ jsonrpc: '2.0', id: 1, method: 'tools/list' })
+      .post("/mcp")
+      .send({ jsonrpc: "2.0", id: 1, method: "tools/list" })
       .expect(401);
   });
 
-  it('refuses an invalid token with 401', () => {
+  it("refuses an invalid token with 401", () => {
     return request(app.getHttpServer())
-      .post('/mcp')
-      .set('Authorization', 'Bearer not-a-real-token')
-      .send({ jsonrpc: '2.0', id: 1, method: 'tools/list' })
+      .post("/mcp")
+      .set("Authorization", "Bearer not-a-real-token")
+      .send({ jsonrpc: "2.0", id: 1, method: "tools/list" })
       .expect(401);
   });
 
-  it('lists the ping tool as read-only', async () => {
+  it("lists the ping tool as read-only", async () => {
     const client = await connect(token);
     const { tools } = await client.listTools();
     expect(tools).toContainEqual(
       expect.objectContaining({
-        name: 'ping',
+        name: "ping",
         annotations: expect.objectContaining({ readOnlyHint: true }),
       }),
     );
     await client.close();
   });
 
-  it('ping answers with the logged-in user', async () => {
+  it("ping answers with the logged-in user", async () => {
     const client = await connect(token);
-    const result = await client.callTool({ name: 'ping', arguments: {} });
+    const result = await client.callTool({ name: "ping", arguments: {} });
     expect(result.isError).toBeFalsy();
     expect(result.content).toEqual([
-      { type: 'text', text: `pong: ${id} (PROJECT_LEAD)` },
+      { type: "text", text: `pong: ${id} (PROJECT_LEAD)` },
     ]);
     await client.close();
   });
 
-  describe('with a personal access token (#41)', () => {
+  describe("with a personal access token (#41)", () => {
     /** Creates a token through the real mutation, as the settings page does. */
     async function createAccessToken(jwt: string) {
       const response = await graphql(app, jwt)(
         `mutation ($input: CreatePersonalAccessTokenInput!) {
           createAccessToken(input: $input) { token accessToken { id } }
         }`,
-        { input: { name: 'e2e' } },
+        { input: { name: "e2e" } },
       );
       const { token: pat, accessToken } = response.body.data.createAccessToken;
       return { pat: pat as string, tokenId: accessToken.id as string };
@@ -108,19 +108,19 @@ describe('MCP server (e2e)', () => {
 
     const toolsList = (bearer: string) =>
       request(app.getHttpServer())
-        .post('/mcp')
-        .set('Authorization', `Bearer ${bearer}`)
-        .send({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+        .post("/mcp")
+        .set("Authorization", `Bearer ${bearer}`)
+        .send({ jsonrpc: "2.0", id: 1, method: "tools/list" });
 
-    it('works with the rights of its owner, and records its use', async () => {
+    it("works with the rights of its owner, and records its use", async () => {
       const { pat, tokenId } = await createAccessToken(token);
 
       const client = await connect(pat);
-      const result = await client.callTool({ name: 'ping', arguments: {} });
+      const result = await client.callTool({ name: "ping", arguments: {} });
       await client.close();
 
       expect(result.content).toEqual([
-        { type: 'text', text: `pong: ${id} (PROJECT_LEAD)` },
+        { type: "text", text: `pong: ${id} (PROJECT_LEAD)` },
       ]);
       const stored = await app
         .get(PrismaService)
@@ -128,22 +128,22 @@ describe('MCP server (e2e)', () => {
       expect(stored.lastUsedAt).not.toBeNull();
     });
 
-    it('stops working once revoked', async () => {
+    it("stops working once revoked", async () => {
       const { pat, tokenId } = await createAccessToken(token);
       await graphql(app, token)(
-        'mutation ($id: ID!) { revokeAccessToken(id: $id) }',
+        "mutation ($id: ID!) { revokeAccessToken(id: $id) }",
         { id: tokenId },
       );
       await toolsList(pat).expect(401);
     });
 
-    it('stops working at once when its owner is deactivated', async () => {
+    it("stops working at once when its owner is deactivated", async () => {
       // A user of its own, so the other tests keep an active one.
       const leaverId = `${id}-leaver`;
       const leaverJwt = await createUserAndLogin(app, {
         id: leaverId,
-        role: 'WORKER',
-        serviceTypes: ['CLEANING'],
+        role: "WORKER",
+        serviceTypes: ["CLEANING"],
       });
       const { pat } = await createAccessToken(leaverJwt);
 

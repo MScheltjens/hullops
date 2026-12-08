@@ -5,21 +5,21 @@ import {
   OnModuleDestroy,
   Req,
   Res,
-} from '@nestjs/common';
-import { toNodeHandler } from '@modelcontextprotocol/node';
+} from "@nestjs/common";
+import { toNodeHandler } from "@modelcontextprotocol/node";
 import {
   type AuthInfo,
   createMcpHandler,
   type McpRequestContext,
-} from '@modelcontextprotocol/server';
-import type { Response } from 'express';
+} from "@modelcontextprotocol/server";
+import type { Response } from "express";
 import {
   AcceptPersonalAccessToken,
   type AuthRequest,
   type AuthUser,
   CurrentUser,
-} from '../auth/auth-context';
-import { createHullOpsMcpServer } from './mcp-server';
+} from "../auth/auth-context";
+import { createHullOpsMcpServer } from "./mcp-server";
 
 /**
  * `/mcp`: the MCP endpoint over Streamable HTTP (see docs/adr/0002).
@@ -34,7 +34,7 @@ import { createHullOpsMcpServer } from './mcp-server';
  * Express's req/res. `@Res()` hands the response to the SDK, so Nest doesn't
  * write one of its own.
  */
-@Controller('mcp')
+@Controller("mcp")
 @AcceptPersonalAccessToken()
 export class McpController implements OnModuleDestroy {
   private readonly logger = new Logger(McpController.name);
@@ -60,7 +60,7 @@ export class McpController implements OnModuleDestroy {
     // The SDK passes `authInfo` through to the factory untouched; it does no
     // token checks of its own. The user rides along in `extra`.
     const auth: AuthInfo = {
-      token: '',
+      token: "",
       clientId: user.id,
       scopes: [],
       extra: { user },
@@ -80,6 +80,6 @@ function userFrom(ctx: McpRequestContext): AuthUser {
   const user = ctx.authInfo?.extra?.user as AuthUser | undefined;
   // Can't happen behind the AuthGuard; failing loudly beats serving a
   // request without knowing whose rights apply.
-  if (!user) throw new Error('MCP request without an authenticated user');
+  if (!user) throw new Error("MCP request without an authenticated user");
   return user;
 }

@@ -1,4 +1,4 @@
-import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { Field, ID, ObjectType } from "@nestjs/graphql";
 
 /**
  * A personal access token as its owner sees it in the list: never the token
@@ -20,7 +20,7 @@ export class PersonalAccessToken {
 
   @Field(() => Date, {
     nullable: true,
-    description: 'When an AI client last used it; null if never',
+    description: "When an AI client last used it; null if never",
   })
   lastUsedAt: Date | null;
 }

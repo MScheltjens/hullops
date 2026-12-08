@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * The environment variables the API reads, checked once at startup.
@@ -9,28 +9,28 @@ import { z } from 'zod';
 const envSchema = z
   .object({
     NODE_ENV: z
-      .enum(['development', 'test', 'production'])
-      .default('development'),
+      .enum(["development", "test", "production"])
+      .default("development"),
     DATABASE_URL: z
       .string()
       .regex(
         /^postgres(ql)?:\/\//,
-        'must be a postgresql:// connection string',
+        "must be a postgresql:// connection string",
       ),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     // Signs login tokens. Anyone who knows it can forge a token for any user,
     // so it must be long, random and secret. Generate one with:
     //   node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
-    JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
+    JWT_SECRET: z.string().min(32, "must be at least 32 characters"),
     // How long a login lasts; default: one working day.
     JWT_EXPIRES_IN_HOURS: z.coerce.number().positive().default(8),
     // Comma-separated list of origins allowed to call the API from a browser.
     CORS_ORIGINS: z
       .string()
-      .default('http://localhost:3000')
+      .default("http://localhost:3000")
       .transform((value) =>
         value
-          .split(',')
+          .split(",")
           .map((origin) => origin.trim())
           .filter(Boolean),
       ),
@@ -39,10 +39,10 @@ const envSchema = z
     // R2 in production. The bucket must be private.
     S3_ENDPOINT: z.url({
       protocol: /^https?$/,
-      error: 'must be an http(s) URL, e.g. http://localhost:9000',
+      error: "must be an http(s) URL, e.g. http://localhost:9000",
     }),
     // R2 ignores the region but the S3 client needs one; "auto" is R2's value.
-    S3_REGION: z.string().min(1).default('auto'),
+    S3_REGION: z.string().min(1).default("auto"),
     S3_BUCKET: z.string().min(1),
     S3_ACCESS_KEY_ID: z.string().min(1),
     S3_SECRET_ACCESS_KEY: z.string().min(1),
@@ -52,12 +52,12 @@ const envSchema = z
     ADMIN_EMAIL: z.string().email().optional(),
     ADMIN_PASSWORD: z
       .string()
-      .min(8, 'must be at least 8 characters')
+      .min(8, "must be at least 8 characters")
       .optional(),
   })
   .refine((env) => Boolean(env.ADMIN_EMAIL) === Boolean(env.ADMIN_PASSWORD), {
-    message: 'ADMIN_EMAIL and ADMIN_PASSWORD must be set together',
-    path: ['ADMIN_EMAIL'],
+    message: "ADMIN_EMAIL and ADMIN_PASSWORD must be set together",
+    path: ["ADMIN_EMAIL"],
   });
 
 export type Env = z.infer<typeof envSchema>;

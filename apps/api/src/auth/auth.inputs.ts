@@ -1,6 +1,6 @@
-import { Field, InputType } from '@nestjs/graphql';
-import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import { USER_LIMITS } from '../users/user-limits';
+import { Field, InputType } from "@nestjs/graphql";
+import { IsEmail, IsNotEmpty, IsString, MaxLength } from "class-validator";
+import { USER_LIMITS } from "../users/user-limits";
 
 @InputType()
 export class LoginInput {

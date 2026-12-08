@@ -1,5 +1,5 @@
-import { Module } from '@nestjs/common';
-import { McpController } from './mcp.controller';
+import { Module } from "@nestjs/common";
+import { McpController } from "./mcp.controller";
 
 /**
  * The MCP server (epic #39). Tools import the existing services, never

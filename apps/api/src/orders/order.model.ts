@@ -1,19 +1,19 @@
-import { Field, Float, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Field, Float, ID, Int, ObjectType } from "@nestjs/graphql";
 import {
   OrderStatus,
   ProtectionKind,
   ProtectionMaterial,
   ServiceType,
-} from '../graphql/enums';
-import { User } from '../users/user.model';
-import { Vessel } from '../vessels/vessel.model';
+} from "../graphql/enums";
+import { User } from "../users/user.model";
+import { Vessel } from "../vessels/vessel.model";
 
 @ObjectType()
 export class CleaningDetails {
-  @Field({ description: 'e.g. high-pressure water, abrasive blasting, manual' })
+  @Field({ description: "e.g. high-pressure water, abrasive blasting, manual" })
   method: string;
 
-  @Field({ description: 'e.g. hull, deck, interior' })
+  @Field({ description: "e.g. hull, deck, interior" })
   surface: string;
 }
 
@@ -24,33 +24,33 @@ export class ProtectionDetails {
 
   @Field(() => String, {
     nullable: true,
-    description: 'What is protected, e.g. main engine',
+    description: "What is protected, e.g. main engine",
   })
   protectedItem: string | null;
 
   @Field(() => [ProtectionMaterial])
   materials: ProtectionMaterial[];
 
-  @Field(() => String, { nullable: true, description: 'Coatings only' })
+  @Field(() => String, { nullable: true, description: "Coatings only" })
   coatingProduct: string | null;
 
-  @Field(() => Int, { nullable: true, description: 'Coatings only' })
+  @Field(() => Int, { nullable: true, description: "Coatings only" })
   layers: number | null;
 
   @Field(() => Int, {
     nullable: true,
-    description: 'Coatings only: target thickness in µm',
+    description: "Coatings only: target thickness in µm",
   })
   targetThicknessUm: number | null;
 }
 
-@ObjectType({ description: 'An entry in an order’s history' })
+@ObjectType({ description: "An entry in an order’s history" })
 export class StatusUpdate {
   @Field(() => ID)
   id: string;
 
   @Field(() => OrderStatus, {
-    description: 'The order’s status after this update',
+    description: "The order’s status after this update",
   })
   status: OrderStatus;
 
@@ -66,7 +66,7 @@ export class StatusUpdate {
 
 @ObjectType({
   description:
-    'Free-text information on an order, passed on by the project lead',
+    "Free-text information on an order, passed on by the project lead",
 })
 export class OrderComment {
   @Field(() => ID)
@@ -77,7 +77,8 @@ export class OrderComment {
 
   @Field(() => String, {
     nullable: true,
-    description: 'Where it came from, e.g. "Hafenwerft Nord, J. Meyer, by mail"',
+    description:
+      'Where it came from, e.g. "Hafenwerft Nord, J. Meyer, by mail"',
   })
   source: string | null;
 
@@ -110,13 +111,13 @@ export class Order {
   @Field(() => ServiceType)
   serviceType: ServiceType;
 
-  @Field({ description: 'e.g. Elbe Werft' })
+  @Field({ description: "e.g. Elbe Werft" })
   shipyard: string;
 
-  @Field(() => String, { nullable: true, description: 'Berth or dock' })
+  @Field(() => String, { nullable: true, description: "Berth or dock" })
   berth: string | null;
 
-  @Field(() => Float, { nullable: true, description: 'Area in m²' })
+  @Field(() => Float, { nullable: true, description: "Area in m²" })
   areaSqm: number | null;
 
   @Field()
@@ -133,13 +134,13 @@ export class Order {
 
   @Field(() => CleaningDetails, {
     nullable: true,
-    description: 'Set on cleaning orders',
+    description: "Set on cleaning orders",
   })
   cleaningDetails: CleaningDetails | null;
 
   @Field(() => ProtectionDetails, {
     nullable: true,
-    description: 'Set on protection orders',
+    description: "Set on protection orders",
   })
   protectionDetails: ProtectionDetails | null;
 

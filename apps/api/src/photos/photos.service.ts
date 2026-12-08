@@ -1,25 +1,25 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID } from "node:crypto";
 import {
   BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import type { AuthUser } from '../auth/auth-context';
-import { canUpdateOrder, validatePhotoUploads } from '../orders/order-rules';
-import { PrismaService } from '../prisma/prisma.service';
-import { StorageService } from '../storage/storage.service';
-import { visibleVesselsWhere } from '../vessels/vessel-scope';
-import type { RequestPhotoUploadsInput } from './photo.inputs';
-import type { PhotoUploadTarget } from './photo.model';
+} from "@nestjs/common";
+import type { AuthUser } from "../auth/auth-context";
+import { canUpdateOrder, validatePhotoUploads } from "../orders/order-rules";
+import { PrismaService } from "../prisma/prisma.service";
+import { StorageService } from "../storage/storage.service";
+import { visibleVesselsWhere } from "../vessels/vessel-scope";
+import type { RequestPhotoUploadsInput } from "./photo.inputs";
+import type { PhotoUploadTarget } from "./photo.model";
 
 /** File extension per allowed type, so a downloaded photo opens correctly. */
 const EXTENSIONS: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'image/heic': 'heic',
-  'image/heif': 'heif',
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/heic": "heic",
+  "image/heif": "heif",
 };
 
 /**
@@ -60,7 +60,7 @@ export class PhotosService {
     }
     if (!canUpdateOrder(actor, order)) {
       throw new ForbiddenException(
-        'Only the order’s team, project leads and the vessel’s team lead can add photos',
+        "Only the order’s team, project leads and the vessel’s team lead can add photos",
       );
     }
     const errors = validatePhotoUploads(input.files);

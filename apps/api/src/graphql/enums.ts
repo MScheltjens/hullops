@@ -1,4 +1,4 @@
-import { registerEnumType } from '@nestjs/graphql';
+import { registerEnumType } from "@nestjs/graphql";
 import {
   Locale,
   OrderStatus,
@@ -6,7 +6,7 @@ import {
   ProtectionMaterial,
   Role,
   ServiceType,
-} from '../generated/prisma/client';
+} from "../generated/prisma/client";
 
 /**
  * Exposes the Prisma enums as GraphQL enums. Reusing Prisma's definitions
@@ -15,26 +15,26 @@ import {
  * Registration is a side effect, so this file is imported by every model
  * that uses one of these enums.
  */
-registerEnumType(Role, { name: 'Role' });
+registerEnumType(Role, { name: "Role" });
 registerEnumType(Locale, {
-  name: 'Locale',
-  description: 'Language for text the server sends a user',
+  name: "Locale",
+  description: "Language for text the server sends a user",
 });
 registerEnumType(ServiceType, {
-  name: 'ServiceType',
-  description: 'Cleaning or protection. Both can run on a vessel at once.',
+  name: "ServiceType",
+  description: "Cleaning or protection. Both can run on a vessel at once.",
 });
 registerEnumType(OrderStatus, {
-  name: 'OrderStatus',
-  description: 'Moves PLANNED → IN_PROGRESS → DONE, one step at a time.',
+  name: "OrderStatus",
+  description: "Moves PLANNED → IN_PROGRESS → DONE, one step at a time.",
 });
-registerEnumType(ProtectionKind, { name: 'ProtectionKind' });
+registerEnumType(ProtectionKind, { name: "ProtectionKind" });
 registerEnumType(ProtectionMaterial, {
-  name: 'ProtectionMaterial',
+  name: "ProtectionMaterial",
   valuesMap: {
     GLASS_FIBER_FABRIC: {
       description:
-        'Glass fiber fabric, protects against fire and welding sparks',
+        "Glass fiber fabric, protects against fire and welding sparks",
     },
   },
 });

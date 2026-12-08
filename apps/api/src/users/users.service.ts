@@ -4,22 +4,22 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import type { AuthUser } from '../auth/auth-context';
-import { hashPassword } from '../auth/password';
+} from "@nestjs/common";
+import type { AuthUser } from "../auth/auth-context";
+import { hashPassword } from "../auth/password";
 import {
   Prisma,
   type Locale,
   type Role,
   type ServiceType,
-} from '../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
+} from "../generated/prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
 import type {
   CreateUserInput,
   ResetPasswordInput,
   UpdateUserInput,
-} from './user.inputs';
-import { canManageRole, validateUserChange } from './user-rules';
+} from "./user.inputs";
+import { canManageRole, validateUserChange } from "./user-rules";
 
 /**
  * Managing users is for administrators and HR. The resolver already
@@ -28,8 +28,8 @@ import { canManageRole, validateUserChange } from './user-rules';
  * elsewhere.
  */
 function requireUserManager(actor: AuthUser): void {
-  if (actor.role !== 'ADMIN' && actor.role !== 'HR') {
-    throw new ForbiddenException('Only administrators and HR can manage users');
+  if (actor.role !== "ADMIN" && actor.role !== "HR") {
+    throw new ForbiddenException("Only administrators and HR can manage users");
   }
 }
 
@@ -59,7 +59,7 @@ export class UsersService {
     actor?: AuthUser,
   ) {
     if (filter.includeInactive) {
-      if (!actor) throw new ForbiddenException('Log in to use this');
+      if (!actor) throw new ForbiddenException("Log in to use this");
       requireUserManager(actor);
     }
     return this.prisma.user.findMany({
@@ -70,7 +70,7 @@ export class UsersService {
           : undefined,
         active: filter.includeInactive ? undefined : true,
       },
-      orderBy: { name: 'asc' },
+      orderBy: { name: "asc" },
     });
   }
 
@@ -83,7 +83,7 @@ export class UsersService {
     requireMayManage(actor, input.role);
     // @IsNotEmpty accepts "   ", so check for a blank name here.
     const name = input.name.trim();
-    if (!name) throw new BadRequestException('A name cannot be empty');
+    if (!name) throw new BadRequestException("A name cannot be empty");
 
     const passwordHash = await hashPassword(input.password);
     try {
@@ -102,9 +102,9 @@ export class UsersService {
       // P2002: the unique email constraint.
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
+        error.code === "P2002"
       ) {
-        throw new ConflictException('A user with this email already exists');
+        throw new ConflictException("A user with this email already exists");
       }
       throw error;
     }
@@ -118,7 +118,7 @@ export class UsersService {
 
     const name = input.name?.trim();
     if (input.name !== undefined && !name) {
-      throw new BadRequestException('A name cannot be empty');
+      throw new BadRequestException("A name cannot be empty");
     }
     return this.prisma.user.update({
       where: { id: target.id },

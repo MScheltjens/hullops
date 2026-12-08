@@ -30,5 +30,5 @@ export const PHOTO_LIMITS = {
    * it as either image/heic or image/heif depending on the device, so both
    * count.
    */
-  types: ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'],
+  types: ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"],
 } as const;

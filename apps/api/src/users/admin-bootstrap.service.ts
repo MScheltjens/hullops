@@ -1,8 +1,8 @@
-import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { hashPassword } from '../auth/password';
-import type { Env } from '../config/env';
-import { PrismaService } from '../prisma/prisma.service';
+import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { hashPassword } from "../auth/password";
+import type { Env } from "../config/env";
+import { PrismaService } from "../prisma/prisma.service";
 
 /**
  * Creates the first administrator. A new database has no users, and only an
@@ -23,12 +23,12 @@ export class AdminBootstrapService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    const email = this.config.get('ADMIN_EMAIL', { infer: true });
-    const password = this.config.get('ADMIN_PASSWORD', { infer: true });
+    const email = this.config.get("ADMIN_EMAIL", { infer: true });
+    const password = this.config.get("ADMIN_PASSWORD", { infer: true });
     if (!email || !password) return;
 
     const admins = await this.prisma.user.count({
-      where: { role: 'ADMIN', active: true },
+      where: { role: "ADMIN", active: true },
     });
     if (admins > 0) return;
 
@@ -39,18 +39,18 @@ export class AdminBootstrapService implements OnApplicationBootstrap {
     if (taken) {
       // Never change an existing account from an environment variable.
       this.logger.warn(
-        'ADMIN_EMAIL belongs to an existing user who is not an active ' +
-          'administrator; leaving that account unchanged.',
+        "ADMIN_EMAIL belongs to an existing user who is not an active " +
+          "administrator; leaving that account unchanged.",
       );
       return;
     }
 
     await this.prisma.user.create({
       data: {
-        name: 'Administrator',
+        name: "Administrator",
         email: normalized,
         passwordHash: await hashPassword(password),
-        role: 'ADMIN',
+        role: "ADMIN",
       },
     });
     this.logger.log(`Created the first administrator (${normalized})`);

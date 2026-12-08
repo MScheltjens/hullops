@@ -1,20 +1,20 @@
-import { join } from 'node:path';
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { GraphQLModule } from '@nestjs/graphql';
-import { AccessTokensModule } from './access-tokens/access-tokens.module';
-import { AuthModule } from './auth/auth.module';
-import { Env, validateEnv } from './config/env';
-import { formatGraphqlError } from './graphql/format-graphql-error';
-import { HealthModule } from './health/health.module';
-import { McpModule } from './mcp/mcp.module';
-import { OrdersModule } from './orders/orders.module';
-import { PhotosModule } from './photos/photos.module';
-import { PrismaModule } from './prisma/prisma.module';
-import { StaffingModule } from './staffing/staffing.module';
-import { UsersModule } from './users/users.module';
-import { VesselsModule } from './vessels/vessels.module';
+import { join } from "node:path";
+import { ApolloDriver, ApolloDriverConfig } from "@nestjs/apollo";
+import { Module } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+import { GraphQLModule } from "@nestjs/graphql";
+import { AccessTokensModule } from "./access-tokens/access-tokens.module";
+import { AuthModule } from "./auth/auth.module";
+import { Env, validateEnv } from "./config/env";
+import { formatGraphqlError } from "./graphql/format-graphql-error";
+import { HealthModule } from "./health/health.module";
+import { McpModule } from "./mcp/mcp.module";
+import { OrdersModule } from "./orders/orders.module";
+import { PhotosModule } from "./photos/photos.module";
+import { PrismaModule } from "./prisma/prisma.module";
+import { StaffingModule } from "./staffing/staffing.module";
+import { UsersModule } from "./users/users.module";
+import { VesselsModule } from "./vessels/vessels.module";
 
 @Module({
   imports: [
@@ -27,7 +27,7 @@ import { VesselsModule } from './vessels/vessels.module';
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => {
         const isProduction =
-          config.get('NODE_ENV', { infer: true }) === 'production';
+          config.get("NODE_ENV", { infer: true }) === "production";
         return {
           // Code-first: the schema is generated from the decorated TypeScript
           // classes. In development it's also written to src/schema.gql, so
@@ -35,7 +35,7 @@ import { VesselsModule } from './vessels/vessels.module';
           // image has no src/ folder) it stays in memory.
           autoSchemaFile: isProduction
             ? true
-            : join(process.cwd(), 'src/schema.gql'),
+            : join(process.cwd(), "src/schema.gql"),
           sortSchema: true,
           // Makes the HTTP request available to guards and @CurrentUser(),
           // and the response to the session mutations, which set a cookie.

@@ -1,6 +1,6 @@
-import type { AuthUser } from '../auth/auth-context';
-import type { Prisma } from '../generated/prisma/client';
-import { addWeeks, weekStartOf } from '../common/week';
+import type { AuthUser } from "../auth/auth-context";
+import type { Prisma } from "../generated/prisma/client";
+import { addWeeks, weekStartOf } from "../common/week";
 
 /** A filter that matches no vessel at all. */
 const NO_VESSELS: Prisma.VesselWhereInput = { id: { in: [] } };
@@ -23,16 +23,16 @@ const NO_VESSELS: Prisma.VesselWhereInput = { id: { in: [] } };
  * database applies it as part of the orders or vessels query itself.
  */
 export function visibleVesselsWhere(
-  actor: Pick<AuthUser, 'id' | 'role'>,
+  actor: Pick<AuthUser, "id" | "role">,
   now: Date,
 ): Prisma.VesselWhereInput {
   switch (actor.role) {
-    case 'ADMIN':
-    case 'PROJECT_LEAD':
+    case "ADMIN":
+    case "PROJECT_LEAD":
       return {};
-    case 'TEAM_LEAD':
+    case "TEAM_LEAD":
       return { teamLeadId: actor.id };
-    case 'WORKER': {
+    case "WORKER": {
       const thisWeek = weekStartOf(now);
       return {
         crewAssignments: {

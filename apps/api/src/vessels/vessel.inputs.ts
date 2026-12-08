@@ -1,13 +1,13 @@
-import { Field, Float, InputType } from '@nestjs/graphql';
+import { Field, Float, InputType } from "@nestjs/graphql";
 import {
   IsNotEmpty,
   IsOptional,
   IsPositive,
   IsString,
   MaxLength,
-} from 'class-validator';
-import { IsImoNumber } from './imo-number';
-import { VESSEL_LIMITS } from './vessel-limits';
+} from "class-validator";
+import { IsImoNumber } from "./imo-number";
+import { VESSEL_LIMITS } from "./vessel-limits";
 
 @InputType()
 export class CreateVesselInput {

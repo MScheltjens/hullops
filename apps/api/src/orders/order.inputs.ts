@@ -1,5 +1,5 @@
-import { ArgsType, Field, Float, ID, InputType, Int } from '@nestjs/graphql';
-import { Type } from 'class-transformer';
+import { ArgsType, Field, Float, ID, InputType, Int } from "@nestjs/graphql";
+import { Type } from "class-transformer";
 import {
   ArrayUnique,
   IsArray,
@@ -15,14 +15,14 @@ import {
   MaxLength,
   Min,
   ValidateNested,
-} from 'class-validator';
+} from "class-validator";
 import {
   OrderStatus,
   ProtectionKind,
   ProtectionMaterial,
   ServiceType,
-} from '../graphql/enums';
-import { ORDER_LIMITS } from './order-limits';
+} from "../graphql/enums";
+import { ORDER_LIMITS } from "./order-limits";
 
 @InputType()
 export class CleaningDetailsInput {
@@ -57,13 +57,13 @@ export class ProtectionDetailsInput {
   @IsEnum(ProtectionMaterial, { each: true })
   materials: ProtectionMaterial[];
 
-  @Field(() => String, { nullable: true, description: 'Coatings only' })
+  @Field(() => String, { nullable: true, description: "Coatings only" })
   @IsOptional()
   @IsString()
   @MaxLength(ORDER_LIMITS.coatingProduct)
   coatingProduct?: string;
 
-  @Field(() => Int, { nullable: true, description: 'Coatings only' })
+  @Field(() => Int, { nullable: true, description: "Coatings only" })
   @IsOptional()
   @IsInt()
   @IsPositive()
@@ -71,7 +71,7 @@ export class ProtectionDetailsInput {
 
   @Field(() => Int, {
     nullable: true,
-    description: 'Coatings only: target thickness in µm',
+    description: "Coatings only: target thickness in µm",
   })
   @IsOptional()
   @IsInt()
@@ -135,7 +135,7 @@ export class CreateOrderInput {
   // skipped: @Type tells the validator which class to check them against.
   @Field(() => CleaningDetailsInput, {
     nullable: true,
-    description: 'Required for cleaning orders',
+    description: "Required for cleaning orders",
   })
   @IsOptional()
   @ValidateNested()
@@ -144,14 +144,14 @@ export class CreateOrderInput {
 
   @Field(() => ProtectionDetailsInput, {
     nullable: true,
-    description: 'Required for protection orders',
+    description: "Required for protection orders",
   })
   @IsOptional()
   @ValidateNested()
   @Type(() => ProtectionDetailsInput)
   protection?: ProtectionDetailsInput;
 
-  @Field(() => [ID], { defaultValue: [], description: 'Initial team' })
+  @Field(() => [ID], { defaultValue: [], description: "Initial team" })
   @IsArray()
   @ArrayUnique()
   @IsString({ each: true })
@@ -167,7 +167,7 @@ export class AddStatusUpdateInput {
 
   @Field(() => OrderStatus, {
     description:
-      'The new status: the current one (to add a note) or the next step',
+      "The new status: the current one (to add a note) or the next step",
   })
   @IsEnum(OrderStatus)
   status: OrderStatus;
@@ -182,7 +182,7 @@ export class AddStatusUpdateInput {
   // too many keys together with the other violations.
   @Field(() => [String], {
     defaultValue: [],
-    description: 'Storage keys from requestPhotoUploads, once uploaded',
+    description: "Storage keys from requestPhotoUploads, once uploaded",
   })
   @IsArray()
   @IsString({ each: true })
@@ -233,7 +233,7 @@ export class OrdersArgs {
 
   @Field(() => Boolean, {
     nullable: true,
-    description: 'true: only overdue orders; false: only orders on time',
+    description: "true: only overdue orders; false: only orders on time",
   })
   @IsOptional()
   @IsBoolean()
@@ -244,7 +244,7 @@ export class OrdersArgs {
   @Min(0)
   skip: number;
 
-  @Field(() => Int, { defaultValue: 50, description: 'At most 100' })
+  @Field(() => Int, { defaultValue: 50, description: "At most 100" })
   @IsInt()
   @Min(1)
   @Max(ORDER_LIMITS.pageSize)

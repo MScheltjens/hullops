@@ -1,4 +1,4 @@
-import { registerDecorator, ValidationOptions } from 'class-validator';
+import { registerDecorator, ValidationOptions } from "class-validator";
 
 /**
  * An IMO number identifies a ship for its whole life. It has seven digits, and
@@ -13,7 +13,7 @@ export function isValidImoNumber(value: string): boolean {
   if (!/^\d{7}$/.test(value)) {
     return false;
   }
-  const digits = value.split('').map(Number);
+  const digits = value.split("").map(Number);
   const sum = digits
     .slice(0, 6)
     .reduce((acc, digit, i) => acc + digit * (7 - i), 0);
@@ -23,16 +23,16 @@ export function isValidImoNumber(value: string): boolean {
 export function IsImoNumber(options?: ValidationOptions): PropertyDecorator {
   return (target, propertyName) => {
     registerDecorator({
-      name: 'isImoNumber',
+      name: "isImoNumber",
       target: target.constructor,
       propertyName: propertyName as string,
       options: {
-        message: '$property must be a valid 7-digit IMO number',
+        message: "$property must be a valid 7-digit IMO number",
         ...options,
       },
       validator: {
         validate: (value: unknown) =>
-          typeof value === 'string' && isValidImoNumber(value),
+          typeof value === "string" && isValidImoNumber(value),
       },
     });
   };

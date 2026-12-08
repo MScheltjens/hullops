@@ -68,6 +68,18 @@ jobs:
   # the result of the fast checks above.
   e2e:
     runs-on: ubuntu-latest
+    # A hanging download or server start fails the job instead of blocking it.
+    timeout-minutes: 20
+    # Playwright's own image: Chromium and the system libraries it needs are
+    # already in it, so no browser download and no apt install per run (that
+    # step depended on the runner's apt mirror and could take 10 minutes).
+    # The tag must match @playwright/test in apps/web/package.json, which is
+    # pinned exactly for that reason: update both together.
+    # --user 1001 is the runner's own user, so checkout and pnpm can write to
+    # the workspace (the image's default user is root).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001
 
     services:
       postgres:
@@ -86,7 +98,9 @@ jobs:
 
     env:
       # Playwright derives hullops_e2e from this, then creates and seeds it.
-      DATABASE_URL: postgresql://hullops:hullops@localhost:5432/hullops
+      # Inside a container job, a service is reached by its name, not as
+      # localhost.
+      DATABASE_URL: postgresql://hullops:hullops@postgres:5432/hullops
       # Throwaway values for this run only, not real secrets (see above).
       JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else
       S3_ENDPOINT: http://localhost:9000
@@ -104,8 +118,6 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter api exec prisma generate
-      # The browser plus the system libraries it needs on the runner
-      - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: pnpm --filter web test:e2e
 
       # The HTML report holds the trace of every failed test: download the

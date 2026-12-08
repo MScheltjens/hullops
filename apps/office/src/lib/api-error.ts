@@ -7,16 +7,26 @@
  * meant for developers.
  */
 
-/** The codes the app reacts to. Anything else becomes UNKNOWN. */
-export type ApiErrorCode =
-  /** No valid session: back to the login page (#92). */
-  | "UNAUTHENTICATED"
-  /** Logged in, but this role may not do this. */
-  | "FORBIDDEN"
-  /** The input broke a rule; the rules are in `validationErrors`. */
-  | "BAD_REQUEST"
-  /** Network down, the API unreachable, or a code the app doesn't know. */
-  | "UNKNOWN";
+/**
+ * The codes the app reacts to. Anything else becomes UNKNOWN.
+ *
+ * - UNAUTHENTICATED: no valid session; back to the login page (#92).
+ * - FORBIDDEN: logged in, but this role may not do this.
+ * - BAD_REQUEST: the input broke a rule; the rules are in `validationErrors`.
+ * - UNKNOWN: network down, the API unreachable, or a code the app doesn't know.
+ *
+ * One list for both uses: at runtime, to check a code the API sent; as a
+ * type (ApiErrorCode, derived below), so a misspelled code doesn't compile.
+ * Same pattern as the enum value lists in @hullops/graphql.
+ */
+export const API_ERROR_CODES = [
+  "UNAUTHENTICATED",
+  "FORBIDDEN",
+  "BAD_REQUEST",
+  "UNKNOWN",
+] as const;
+
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
 /** An error from the API (or from trying to reach it), with its code. */
 export class ApiError extends Error {

@@ -5,9 +5,6 @@ import type { Role } from '../generated/prisma/client';
  * so they're easy to test.
  */
 
-/** Admin-set passwords must be at least this long. */
-export const MIN_PASSWORD_LENGTH = 8;
-
 /** The roles HR may create, change, deactivate and reset passwords for. */
 const HR_MANAGED_ROLES: readonly Role[] = [
   'WORKER',

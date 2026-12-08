@@ -22,19 +22,20 @@ import {
   ProtectionMaterial,
   ServiceType,
 } from '../graphql/enums';
+import { ORDER_LIMITS } from './order-limits';
 
 @InputType()
 export class CleaningDetailsInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(ORDER_LIMITS.method)
   method: string;
 
   @Field()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(ORDER_LIMITS.surface)
   surface: string;
 }
 
@@ -47,7 +48,7 @@ export class ProtectionDetailsInput {
   @Field(() => String, { nullable: true })
   @IsOptional()
   @IsString()
-  @MaxLength(200)
+  @MaxLength(ORDER_LIMITS.protectedItem)
   protectedItem?: string;
 
   @Field(() => [ProtectionMaterial], { defaultValue: [] })
@@ -59,7 +60,7 @@ export class ProtectionDetailsInput {
   @Field(() => String, { nullable: true, description: 'Coatings only' })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(ORDER_LIMITS.coatingProduct)
   coatingProduct?: string;
 
   @Field(() => Int, { nullable: true, description: 'Coatings only' })
@@ -87,13 +88,13 @@ export class CreateOrderInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(200)
+  @MaxLength(ORDER_LIMITS.title)
   title: string;
 
   @Field(() => String, { nullable: true })
   @IsOptional()
   @IsString()
-  @MaxLength(2000)
+  @MaxLength(ORDER_LIMITS.description)
   description?: string;
 
   @Field(() => ServiceType)
@@ -103,13 +104,13 @@ export class CreateOrderInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(ORDER_LIMITS.shipyard)
   shipyard: string;
 
   @Field(() => String, { nullable: true })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(ORDER_LIMITS.berth)
   berth?: string;
 
   @Field(() => Float, { nullable: true })
@@ -174,7 +175,7 @@ export class AddStatusUpdateInput {
   @Field(() => String, { nullable: true })
   @IsOptional()
   @IsString()
-  @MaxLength(2000)
+  @MaxLength(ORDER_LIMITS.statusNote)
   note?: string;
 
   // No @ArrayUnique/@ArrayMaxSize: validatePhotoKeys reports duplicates and
@@ -198,7 +199,7 @@ export class AddOrderCommentInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(4000)
+  @MaxLength(ORDER_LIMITS.comment)
   text: string;
 
   @Field(() => String, {
@@ -208,7 +209,7 @@ export class AddOrderCommentInput {
   })
   @IsOptional()
   @IsString()
-  @MaxLength(200)
+  @MaxLength(ORDER_LIMITS.commentSource)
   source?: string;
 }
 
@@ -246,6 +247,6 @@ export class OrdersArgs {
   @Field(() => Int, { defaultValue: 50, description: 'At most 100' })
   @IsInt()
   @Min(1)
-  @Max(100)
+  @Max(ORDER_LIMITS.pageSize)
   take: number;
 }

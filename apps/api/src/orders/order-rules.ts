@@ -4,6 +4,7 @@ import type {
   Role,
   ServiceType,
 } from '../generated/prisma/client';
+import { PHOTO_LIMITS } from './order-limits';
 
 /**
  * Business rules for orders, as plain functions: no database and no Nest,
@@ -147,21 +148,6 @@ export function splitOrderPage(
   };
 }
 
-export const MAX_PHOTOS_PER_UPDATE = 5;
-export const MAX_PHOTO_BYTES = 10 * 1024 * 1024; // 10 MB
-
-/**
- * What phones and cameras produce. iPhones save HEIC, but browsers report it
- * as either image/heic or image/heif depending on the device, so both count.
- */
-export const ALLOWED_PHOTO_TYPES: readonly string[] = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/heic',
-  'image/heif',
-];
-
 export interface PhotoToValidate {
   mimeType: string;
   sizeBytes: number;
@@ -177,17 +163,17 @@ export function validatePhotoUploads(
 ): string[] {
   const errors: string[] = [];
 
-  if (files.length < 1 || files.length > MAX_PHOTOS_PER_UPDATE) {
+  if (files.length < 1 || files.length > PHOTO_LIMITS.perUpdate) {
     errors.push(
-      `Upload between 1 and ${MAX_PHOTOS_PER_UPDATE} photos, got ${files.length}`,
+      `Upload between 1 and ${PHOTO_LIMITS.perUpdate} photos, got ${files.length}`,
     );
   }
 
-  const maxMegabytes = MAX_PHOTO_BYTES / (1024 * 1024);
+  const maxMegabytes = PHOTO_LIMITS.bytes / (1024 * 1024);
   for (const [index, file] of files.entries()) {
     const label = `Photo ${index + 1}`;
 
-    if (!ALLOWED_PHOTO_TYPES.includes(file.mimeType)) {
+    if (!(PHOTO_LIMITS.types as readonly string[]).includes(file.mimeType)) {
       errors.push(
         `${label}: type ${file.mimeType} is not allowed (JPEG, PNG, WebP or HEIC only)`,
       );
@@ -196,7 +182,7 @@ export function validatePhotoUploads(
     // instead of the StorageService's programming error (a 500).
     if (!Number.isInteger(file.sizeBytes) || file.sizeBytes <= 0) {
       errors.push(`${label}: size must be a positive whole number of bytes`);
-    } else if (file.sizeBytes > MAX_PHOTO_BYTES) {
+    } else if (file.sizeBytes > PHOTO_LIMITS.bytes) {
       errors.push(`${label}: larger than ${maxMegabytes} MB`);
     }
   }
@@ -217,9 +203,9 @@ export function validatePhotoKeys(
 ): string[] {
   const errors: string[] = [];
 
-  if (keys.length > MAX_PHOTOS_PER_UPDATE) {
+  if (keys.length > PHOTO_LIMITS.perUpdate) {
     errors.push(
-      `Attach at most ${MAX_PHOTOS_PER_UPDATE} photos, got ${keys.length}`,
+      `Attach at most ${PHOTO_LIMITS.perUpdate} photos, got ${keys.length}`,
     );
   }
 

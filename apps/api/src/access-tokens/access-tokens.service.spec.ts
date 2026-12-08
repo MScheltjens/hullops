@@ -1,10 +1,8 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { hashPersonalAccessToken } from '../auth/personal-access-token';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  AccessTokensService,
-  MAX_TOKENS_PER_USER,
-} from './access-tokens.service';
+import { ACCESS_TOKEN_LIMITS } from './access-token-limits';
+import { AccessTokensService } from './access-tokens.service';
 
 describe('AccessTokensService', () => {
   const prisma = {
@@ -70,8 +68,10 @@ describe('AccessTokensService', () => {
       expect(prisma.personalAccessToken.create).not.toHaveBeenCalled();
     });
 
-    it(`refuses an eleventh token (max ${MAX_TOKENS_PER_USER})`, async () => {
-      prisma.personalAccessToken.count.mockResolvedValue(MAX_TOKENS_PER_USER);
+    it(`refuses an eleventh token (max ${ACCESS_TOKEN_LIMITS.perUser})`, async () => {
+      prisma.personalAccessToken.count.mockResolvedValue(
+        ACCESS_TOKEN_LIMITS.perUser,
+      );
       await expect(service.create('user-1', 'One more')).rejects.toBeInstanceOf(
         BadRequestException,
       );

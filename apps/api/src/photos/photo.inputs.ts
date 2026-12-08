@@ -8,12 +8,13 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
+import { PHOTO_LIMITS } from '../orders/order-limits';
 
 @InputType({ description: 'A photo the browser is about to upload' })
 export class PhotoFileInput {
   @Field({ description: 'As the browser reports it, e.g. "image/jpeg"' })
   @IsString()
-  @MaxLength(100)
+  @MaxLength(PHOTO_LIMITS.mimeType)
   mimeType: string;
 
   @Field(() => Int)

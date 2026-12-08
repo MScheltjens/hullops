@@ -11,27 +11,27 @@ import {
   MinLength,
 } from 'class-validator';
 import { Locale, Role, ServiceType } from '../graphql/enums';
-import { MIN_PASSWORD_LENGTH } from './user-rules';
+import { USER_LIMITS } from './user-limits';
 
 @InputType()
 export class CreateUserInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(USER_LIMITS.name)
   name: string;
 
   @Field()
   @IsEmail()
-  @MaxLength(254)
+  @MaxLength(USER_LIMITS.email)
   email: string;
 
   @Field({
-    description: `At least ${MIN_PASSWORD_LENGTH} characters. The user can't change it themselves yet, so an admin hands it over.`,
+    description: `At least ${USER_LIMITS.passwordMin} characters. The user can't change it themselves yet, so an admin hands it over.`,
   })
   @IsString()
-  @MinLength(MIN_PASSWORD_LENGTH)
-  @MaxLength(200)
+  @MinLength(USER_LIMITS.passwordMin)
+  @MaxLength(USER_LIMITS.passwordMax)
   password: string;
 
   @Field(() => Role)
@@ -63,7 +63,7 @@ export class UpdateUserInput {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(USER_LIMITS.name)
   name?: string;
 
   @Field(() => Role, { nullable: true })
@@ -88,7 +88,7 @@ export class ResetPasswordInput {
 
   @Field()
   @IsString()
-  @MinLength(MIN_PASSWORD_LENGTH)
-  @MaxLength(200)
+  @MinLength(USER_LIMITS.passwordMin)
+  @MaxLength(USER_LIMITS.passwordMax)
   password: string;
 }

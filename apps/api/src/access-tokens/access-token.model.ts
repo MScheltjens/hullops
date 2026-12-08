@@ -1,5 +1,6 @@
 import { Field, ID, InputType, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { ACCESS_TOKEN_LIMITS } from './access-token-limits';
 
 /**
  * A personal access token as its owner sees it in the list: never the token
@@ -43,6 +44,6 @@ export class CreatePersonalAccessTokenInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(ACCESS_TOKEN_LIMITS.name)
   name: string;
 }

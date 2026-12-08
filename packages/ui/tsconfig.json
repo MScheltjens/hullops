@@ -1,0 +1,9 @@
+{
+  "extends": "@hullops/tsconfig/bundler.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "jsx": "react-jsx"
+  },
+  "include": ["src", "scripts", "vitest.config.ts"]
+}

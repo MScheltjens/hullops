@@ -2,7 +2,7 @@
 
 The desktop app for project leads in [HullOps](../../README.md): orders and the weekly crew plan on a big screen. A single-page app built with React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query and use-intl. The plan is in [`docs/office-app-plan.md`](../../docs/office-app-plan.md).
 
-> **Status:** scaffold (#90): an app shell with a placeholder page, a not-found and an error page (#101), in English and German, and a typed GraphQL client (#91). Login follows in #92.
+> **Status:** login and logout with a cookie session (#92), an app shell with a placeholder start page, a not-found and an error page (#101), in English and German, and a typed GraphQL client (#91). The order table follows in #94.
 
 ## Development
 
@@ -25,7 +25,19 @@ pnpm test            # component and unit tests (Vitest + Testing Library)
 
 ### One origin, no CORS
 
-The browser only ever talks to the app's own origin. In development, Vite's `server.proxy` ([`vite.config.ts`](vite.config.ts)) forwards `/graphql` to the API; in production a rewrite on the host does the same. So the API needs no CORS rule for this app, and the session cookie the API will set (#92) is first-party. Why: [ADR 0003](../../docs/adr/0003-auth-for-browser-clients.md).
+The browser only ever talks to the app's own origin. In development, Vite's `server.proxy` ([`vite.config.ts`](vite.config.ts)) forwards `/graphql` to the API; in production a rewrite on the host does the same. So the API needs no CORS rule for this app, and the session cookie the API sets is first-party. Why: [ADR 0003](../../docs/adr/0003-auth-for-browser-clients.md).
+
+### Session and login
+
+The session is an httpOnly cookie that only the API reads and writes ([ADR 0003](../../docs/adr/0003-auth-for-browser-clients.md)). The app can't see it, so it knows who is logged in only from the answer to `me`. Everything about it is in [`src/features/session/`](src/features/session); the flow as a diagram is in [`docs/flows.md`](../../docs/flows.md#the-office-app).
+
+- **Every page needs a session.** The loader of the `/` route (`requireSession`) loads `me`, from the cache when it is there, before anything renders. Without a session it redirects to `/login?next=<the page>`. `/login` is the only page without one.
+- **Login** (`startSession`) puts the cookie in place; the user it returns goes into the cache as `me`, so the loader needs no second request. Then the app goes to `next`, but only if it is a path inside the app (`safeNextPath`), so a link can't use the login page to send someone to another site.
+- **An expired session** shows up as the next query failing with `UNAUTHENTICATED`. `redirectToLoginOnExpiry` (wired up in `main.tsx`) then empties the cache and goes to the login page, remembering the page. Mutations don't trigger it: a wrong password is `UNAUTHENTICATED` too, and the form shows it.
+- **Logout** (`endSession`) asks the API to delete the cookie, then empties the cache. If the API can't be reached, the user stays logged in and is told so: the cookie would still be there.
+- **The cache is emptied at every change of user**, so nothing of one user is shown to the next on the same computer.
+- **Roles:** the app is for project leads and admins (`usesOfficeApp`). Other roles see a pointer to the mobile web app, with a logout button. UX only; the API checks every request by itself.
+- **Reading the user:** components under the session route use `useSessionUser()`, which reads the route's loader data. The language provider above the router uses `useCachedSessionUser()`, which follows the cache directly. Not `useQuery`: its observer stays on the query object that `queryClient.clear()` removes, and would keep the old user.
 
 ### Environment variables reach the browser
 
@@ -49,7 +61,7 @@ src/
 
 ### Providers and routes
 
-[`src/main.tsx`](src/main.tsx) wraps the router in [`Providers`](src/app/providers.tsx): `IntlProvider` (translations) and `QueryClientProvider` (TanStack Query, for data from the API). Tests render with the same `Providers` and their own empty query client. The routes are one table in [`src/app/routes.tsx`](src/app/routes.tsx), in React Router's data mode; [`Layout`](src/app/layout.tsx) draws the header around every page.
+[`src/main.tsx`](src/main.tsx) creates the query client and the router and wraps the router in [`Providers`](src/app/providers.tsx): `QueryClientProvider` (TanStack Query, for data from the API) and `IntlProvider` (translations, in the user's language). Tests render with the same `Providers` and their own empty query client. The routes are one table, `createRoutes(queryClient)` in [`src/app/routes.tsx`](src/app/routes.tsx), in React Router's data mode: a function of the query client, because the session loaders read and fill its cache. [`Layout`](src/app/layout.tsx) draws the header around every page.
 
 ### Queries are checked against the schema
 
@@ -67,18 +79,22 @@ When the API's schema changes, regenerate the package (`pnpm --filter @hullops/g
 [`src/shared/api/api.ts`](src/shared/api/api.ts) has one function, `request`, which sends a `graphql()` document through [graphql-request](https://github.com/graffle-js/graffle) and returns its typed result. Pages call it inside TanStack Query:
 
 ```tsx
-const ME = graphql(`
-  query {
-    me {
+const VESSELS = graphql(`
+  query Vessels {
+    vessels {
+      id
       name
     }
   }
 `);
 
-const { data } = useQuery({ queryKey: ["me"], queryFn: () => request(ME) });
+const { data } = useQuery({
+  queryKey: ["vessels"],
+  queryFn: () => request(VESSELS),
+});
 ```
 
-Variables are required only when the query has a required one, as with `apiAsUser` in `apps/web`. There is no token in this code: the session will be an httpOnly cookie that the browser sends by itself (#92).
+Variables are required only when the query has a required one, as with `apiAsUser` in `apps/web`. There is no token in this code: the session is an httpOnly cookie that the browser sends by itself (see [Session and login](#session-and-login)).
 
 Why graphql-request and not Apollo or urql: TanStack Query already caches, so the client only has to send a request. Its one catch is that it needs an absolute URL, so `api.ts` builds `/graphql` on `window.location.origin`.
 
@@ -88,7 +104,7 @@ Every failed request throws an [`ApiError`](src/shared/api/api-error.ts) with a 
 
 | `code`            | When                                                                                             | The app                               |
 | ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| `UNAUTHENTICATED` | No valid session                                                                                 | goes to the login page (#92)          |
+| `UNAUTHENTICATED` | No valid session                                                                                 | goes to the login page                |
 | `FORBIDDEN`       | This role may not do this                                                                        | shows that it's not allowed           |
 | `BAD_REQUEST`     | The input broke a rule; each rule is in `validationErrors`                                       | shows the rules next to the form      |
 | `UNKNOWN`         | Network down, a non-GraphQL response (e.g. a 502 from the proxy), or a code the app doesn't know | shows the error page with "Try again" |
@@ -114,9 +130,27 @@ A crash should never leave a blank white page. There are three layers:
 English (default) and German, via [use-intl](https://next-intl.dev/docs/environments/core-library), the core of the next-intl used in `apps/web`:
 
 - **Translations** are in [`messages/en.json`](messages/en.json) and [`messages/de.json`](messages/de.json).
-- **The language** comes from the browser for now ([`src/shared/i18n/locales.ts`](src/shared/i18n/locales.ts)); after login the user's `locale` setting will win (#92).
+- **The language** is the user's own setting (`User.locale`) while logged in, and the browser's before that ([`src/shared/i18n/locales.ts`](src/shared/i18n/locales.ts), [`src/app/providers.tsx`](src/app/providers.tsx)). It switches right after login and back after logout.
 - **Keys are type-checked** ([`src/global.d.ts`](src/global.d.ts)): a misspelled key is a compile error, and [`src/shared/i18n/messages.ts`](src/shared/i18n/messages.ts) fails `pnpm typecheck` when German misses a key.
 
 ## Testing
 
 Tests are `src/**/*.test.{ts,tsx}` and run in jsdom with Testing Library ([`src/test/setup.ts`](src/test/setup.ts)). Vitest runs without globals, so import `describe`, `it` and `expect` from `vitest`.
+
+The API is mocked with [Mock Service Worker](https://mswjs.io) ([`src/test/msw.ts`](src/test/msw.ts)). It intercepts the app's own fetch calls, so `request()`, graphql-request and the error mapping run as in the app; only the API's answer is made up. A request no test mocked fails the test.
+
+```tsx
+server.use(
+  loggedInAs({ ...projectLead, role: "WORKER" }), // answers `me`
+  api.mutation(START_SESSION, () => apiErrorResponse("UNAUTHENTICATED")),
+);
+const { router, queryClient } = renderApp("/orders");
+expect(
+  await screen.findByRole("heading", { name: "Use the mobile app" }),
+).toBeInTheDocument();
+```
+
+- `api.query(DOCUMENT, …)` / `api.mutation(DOCUMENT, …)` take the `graphql()` document itself, which types the mocked answer. MSW finds the operation by its name, so documents need one (`query Me { … }`).
+- `apiErrorResponse(code)` answers like the API's error format.
+- `loggedInAs(user)` and `loggedOut()` ([`src/test/session.ts`](src/test/session.ts)) answer `me`.
+- `renderApp(path)` ([`src/test/render-app.tsx`](src/test/render-app.tsx)) renders the whole app as `main.tsx` does: the real routes and loaders, the providers, the expiry redirect, a fresh query cache, with English as the browser's language. It returns the router, to check where the app went.

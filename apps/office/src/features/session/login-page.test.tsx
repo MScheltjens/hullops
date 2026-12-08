@@ -1,4 +1,3 @@
-import { graphql } from "@hullops/graphql";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse } from "msw";
@@ -6,20 +5,7 @@ import { describe, expect, it } from "vitest";
 import { api, apiErrorResponse, server } from "@/test/msw";
 import { renderApp } from "@/test/render-app";
 import { projectLead } from "@/test/session";
-
-// The same operation the page sends; MSW matches it by name.
-const START_SESSION = graphql(`
-  mutation StartSession($input: LoginInput!) {
-    startSession(input: $input) {
-      user {
-        id
-        name
-        role
-        locale
-      }
-    }
-  }
-`);
+import { START_SESSION } from "./session";
 
 async function logIn(email = "lena@example.com", password = "secret") {
   const user = userEvent.setup();

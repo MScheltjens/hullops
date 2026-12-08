@@ -28,6 +28,23 @@ export const ME = graphql(`
 
 export type SessionUser = ResultOf<typeof ME>["me"];
 
+/**
+ * Asks for the same fields as `ME`, so the answer can go straight into the
+ * cache as `me` and the session loader needs no second request.
+ */
+export const START_SESSION = graphql(`
+  mutation StartSession($input: LoginInput!) {
+    startSession(input: $input) {
+      user {
+        id
+        name
+        role
+        locale
+      }
+    }
+  }
+`);
+
 export const meQuery = queryOptions({
   queryKey: ["session", "me"],
   queryFn: () => request(ME),

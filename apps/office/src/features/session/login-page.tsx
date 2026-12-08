@@ -1,28 +1,10 @@
-import { graphql } from "@hullops/graphql";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useTranslations } from "use-intl";
 import { request } from "@/shared/api/api";
 import { ApiError } from "@/shared/api/api-error";
-import { meQuery, safeNextPath } from "./session";
-
-/**
- * Asks for the same fields as `ME`, so the answer can go straight into the
- * cache as `me` and the session loader needs no second request.
- */
-const START_SESSION = graphql(`
-  mutation StartSession($input: LoginInput!) {
-    startSession(input: $input) {
-      user {
-        id
-        name
-        role
-        locale
-      }
-    }
-  }
-`);
+import { meQuery, safeNextPath, START_SESSION } from "./session";
 
 /**
  * Which message a failed login shows. By code, never by the API's message:

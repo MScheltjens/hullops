@@ -119,12 +119,14 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 
 ## Office (`apps/office/`)
 
-- Pages live in `src/pages/` (one file each), shared UI in `src/components/`. Routes are one table in `src/routes.tsx` (React Router data mode); add pages as children of the pathless route, which has the page error boundary (`ErrorPage`, header stays). `AppErrorBoundary` in `main.tsx` is the last resort, without translations.
+- Feature folders (`docs/adr/0005-office-feature-folders.md`): `src/app/` (providers, routes, layout, error pages), `src/features/<name>/` (a feature's pages, queries, helpers and tests), `src/shared/` (`api/`, `i18n/`, `ui/`). Dependencies run `app` → `features` → `shared` only: a feature never imports another feature or `app/`, `shared/` never imports either. `pnpm lint` enforces it (`.oxlintrc.json` overrides), plus `import/no-cycle`.
+- Files in kebab-case (`login-page.tsx`), named exports only (both linted), `@/` imports between folders and `./` within one, no extensions, no barrel `index.ts` files.
+- Routes are one table in `src/app/routes.tsx` (React Router data mode); add pages as children of the pathless route, which has the page error boundary (`ErrorPage`, header stays). `AppErrorBoundary` in `main.tsx` is the last resort, without translations. Tests render with `Providers` (`src/app/providers.tsx`) and a fresh `createQueryClient()`.
 - A SPA without a server of its own: everything in the bundle is public. Only `VITE_`-prefixed variables reach the browser, so never put a secret in `import.meta.env`. Dev-server settings (`API_PROXY_TARGET`) have no prefix.
 - The browser talks only to its own origin: `/graphql` goes through Vite's `server.proxy` in dev and a host rewrite in production. No CORS for this app, and the session will be an httpOnly cookie the API sets (`docs/adr/0003-auth-for-browser-clients.md`, #92). Never keep a token in JavaScript or `localStorage`.
-- Data goes through `request(DOCUMENT, variables)` in `src/lib/api.ts` (graphql-request), inside TanStack Query. Documents are `graphql()` from `@hullops/graphql`, never a query string; types come from `ResultOf`, never a hand-written interface.
-- Every failed request throws an `ApiError` (`src/lib/api-error.ts`). React to its `code` (`API_ERROR_CODES`: `UNAUTHENTICATED`, `FORBIDDEN`, `BAD_REQUEST` with `validationErrors`, `UNKNOWN`), never to the message. Queries retry only `UNKNOWN` (`src/lib/query-client.ts`); mutations never retry.
-- i18n with use-intl: add every string to both `messages/en.json` and `messages/de.json`; `pnpm typecheck` fails if German misses a key (`src/i18n/messages.ts`).
+- Data goes through `request(DOCUMENT, variables)` in `src/shared/api/api.ts` (graphql-request), inside TanStack Query. Documents are `graphql()` from `@hullops/graphql`, never a query string; types come from `ResultOf`, never a hand-written interface.
+- Every failed request throws an `ApiError` (`src/shared/api/api-error.ts`). React to its `code` (`API_ERROR_CODES`: `UNAUTHENTICATED`, `FORBIDDEN`, `BAD_REQUEST` with `validationErrors`, `UNKNOWN`), never to the message. Queries retry only `UNKNOWN` (`src/shared/api/query-client.ts`); mutations never retry.
+- i18n with use-intl: add every string to both `messages/en.json` and `messages/de.json`; `pnpm typecheck` fails if German misses a key (`src/shared/i18n/messages.ts`).
 - Tests are `src/**/*.test.{ts,tsx}` (Vitest, jsdom, no globals: import from `vitest`).
 
 ## Browser tests (`apps/web/e2e/`)

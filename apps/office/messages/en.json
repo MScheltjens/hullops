@@ -19,6 +19,12 @@
     "home": "Back to start"
   },
   "login": {
-    "title": "Log in"
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "invalid": "Invalid email or password.",
+    "unavailable": "The server can't be reached right now. Please try again later."
   }
 }

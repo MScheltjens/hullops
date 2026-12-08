@@ -19,6 +19,12 @@
     "home": "Zur Startseite"
   },
   "login": {
-    "title": "Anmelden"
+    "title": "Anmelden",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "submitting": "Anmeldung läuft…",
+    "invalid": "E-Mail oder Passwort ist falsch.",
+    "unavailable": "Der Server ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut."
   }
 }

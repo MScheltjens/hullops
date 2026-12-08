@@ -10,3 +10,25 @@ allowBuilds:
   esbuild: false
   prisma: false
   unrs-resolver: false
+
+# One version per tool or library used by more than one workspace. A
+# workspace writes "catalog:" instead of a version, so the versions can't
+# drift apart (vitest, oxlint, React and @types/node had). Change a version
+# here, then run pnpm install.
+catalog:
+  "typescript": "6.0.3"
+  "prettier": "^3.10.2"
+  "oxlint": "^1.96.0"
+  "oxlint-tsgolint": "^7.0.2009"
+  "vitest": "^5.1.2"
+  "jsdom": "^31.0.1"
+  "@testing-library/react": "^16.3.3"
+  "@testing-library/jest-dom": "^8.0.0"
+  "@types/node": "^24.19.1"
+  "@types/react": "^19.3.0"
+  "@types/react-dom": "^19.3.0"
+  "react": "^19.3.1"
+  "react-dom": "^19.3.1"
+  "tailwindcss": "^4.3.5"
+  "gql.tada": "1.11.6"
+  "graphql": "^16.14.2"

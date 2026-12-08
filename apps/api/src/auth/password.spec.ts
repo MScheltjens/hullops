@@ -14,6 +14,9 @@ describe("password hashing", () => {
     );
   });
 
+  // The one test that pays the full production cost on purpose (~128 MB,
+  // most of a second; more when every workspace's tests run at once), so it
+  // gets more than Jest's 5 s. Everything else hashes at the test cost.
   it("accepts a hash made with the production cost", async () => {
     // Made once with N=2^17, r=8, p=1, as production stores them.
     const productionHash =
@@ -21,7 +24,7 @@ describe("password hashing", () => {
     await expect(
       verifyPassword("correct horse battery staple", productionHash),
     ).resolves.toBe(true);
-  });
+  }, 30_000);
 
   it("never stores the password itself", () => {
     expect(hash).not.toContain("correct horse");

@@ -1,9 +1,10 @@
-import { defineConfig } from "vitest/config";
+import { reactTestConfig } from "@hullops/vitest-config/react";
+import { defineConfig, mergeConfig } from "vitest/config";
 
-export default defineConfig({
-  test: {
-    environment: "jsdom",
-    setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
-  },
-});
+export default mergeConfig(
+  reactTestConfig,
+  defineConfig({
+    // The token check's own tests, next to the components' ones.
+    test: { include: ["scripts/**/*.test.ts"] },
+  }),
+);

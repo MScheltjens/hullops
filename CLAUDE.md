@@ -21,6 +21,7 @@ pnpm 12 monorepo (`apps/*`, `packages/*`), Node 24, TypeScript 6.0.3 pinned in e
 - `packages/graphql` (`@hullops/graphql`): the API contract for the clients: gql.tada documents, enums and input limits from `apps/api/src/schema.gql`. Decision: `docs/adr/0004-shared-graphql-contract.md`.
 - `packages/tsconfig` (`@hullops/tsconfig`): `base.json` (strictness, for every workspace) and `bundler.json` (web, office, packages; the API extends `base.json` only). Put a new compiler option here if it holds everywhere, in the workspace if it depends on the runtime.
 - `packages/ui` (`@hullops/ui`): the shared look: semantic colour tokens in a Tailwind v4 theme (`theme.css`, light and dark) and framework-neutral components (`Button`/`buttonClass`, `TextField`, `Alert`, `StatusScreen`). Decision: `docs/adr/0006-shared-design-tokens.md`.
+- `packages/vitest-config` (`@hullops/vitest-config`): the React test preset (jsdom, jest-dom matchers, cleanup) for office and ui, merged with `mergeConfig`; matcher types via `"types": ["@hullops/vitest-config/jest-dom"]`.
 - `packages/oxlint-config` (`@hullops/oxlint-config`): `base.json` with the shared lint rules, extended by every oxlint workspace (`"extends": ["./node_modules/@hullops/oxlint-config/base.json"]`). Web uses ESLint for the Next.js rules and enables the same convention rules there.
 - `apps/web`: Next.js 16 App Router, TypeScript, Tailwind CSS v4. This Next.js version has breaking changes compared with older ones, so read `apps/web/AGENTS.md` and the docs in `apps/web/node_modules/next/dist/docs/` before writing Next.js code.
 
@@ -40,6 +41,7 @@ Don't close issues, change milestones or edit acceptance criteria yourself; ask 
 ## Rules
 
 - Always use pnpm, never npm or yarn.
+- A dependency used by more than one workspace has its version in the `catalog:` of `pnpm-workspace.yaml`; workspaces write `"catalog:"`. CI runs `pnpm peers check`, so unmet peer dependencies fail the build.
 - Code, comments and enum values are in English.
 - File names in kebab-case, named exports (except files a framework reads by name, e.g. Next.js's `page.tsx`), no import cycles; `pnpm lint` checks these in every app. In the API, a dot marks the Nest role (`order.model.ts`, `orders.service.ts`, `*.inputs.ts` for input types) and a hyphen joins words of a plain module (`order-rules.ts`).
 - Never commit `.env` files or secrets.

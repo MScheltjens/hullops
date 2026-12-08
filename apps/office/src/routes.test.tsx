@@ -4,19 +4,19 @@ import {
   RouterProvider,
   type RouteObject,
 } from "react-router";
-import { IntlProvider } from "use-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MESSAGES } from "./i18n/messages";
+import Providers from "./components/Providers";
+import { createQueryClient } from "./lib/query-client";
 import { routes } from "./routes";
 
-// Renders the real route table at a given URL, with the providers main.tsx
-// adds (minus TanStack Query, which no page uses yet).
+// Renders the real route table at a given URL, with the same providers as
+// main.tsx and an empty query cache.
 function renderAt(path: string, routeTable = routes) {
   const router = createMemoryRouter(routeTable, { initialEntries: [path] });
   render(
-    <IntlProvider locale="en" messages={MESSAGES.en}>
+    <Providers queryClient={createQueryClient()} locale="en">
       <RouterProvider router={router} />
-    </IntlProvider>,
+    </Providers>,
   );
 }
 

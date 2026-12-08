@@ -1,5 +1,5 @@
 import { useTranslations } from "use-intl";
-import { primaryAction, StatusScreen } from "@/shared/ui/status-screen";
+import { StatusScreen } from "@hullops/ui/status-screen";
 import { LogoutButton } from "./logout-button";
 
 /**
@@ -10,7 +10,7 @@ export function UseMobileAppNotice() {
   const t = useTranslations("useMobileApp");
   return (
     <StatusScreen title={t("title")} message={t("message")}>
-      <LogoutButton className={primaryAction} />
+      <LogoutButton variant="primary" />
     </StatusScreen>
   );
 }

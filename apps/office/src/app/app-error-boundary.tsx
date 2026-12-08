@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import { Button } from "@hullops/ui/button";
 
 /**
  * The last resort, around everything in main.tsx: for errors outside the
@@ -23,16 +24,16 @@ export class AppErrorBoundary extends Component<
     return (
       <div className="mx-auto max-w-sm px-4 py-16 text-center">
         <h1 className="text-2xl font-semibold">Something went wrong</h1>
-        <p lang="de" className="mt-1 text-slate-600">
+        <p lang="de" className="mt-1 text-ink-muted">
           Etwas ist schiefgelaufen
         </p>
-        <button
-          type="button"
+        <Button
+          fullWidth
+          className="mt-8"
           onClick={() => window.location.reload()}
-          className="mt-8 w-full rounded-md bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800"
         >
           Try again · <span lang="de">Erneut versuchen</span>
-        </button>
+        </Button>
       </div>
     );
   }

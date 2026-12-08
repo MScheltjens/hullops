@@ -1,1 +1,9 @@
 @import "tailwindcss";
+@import "@hullops/ui/theme.css";
+@import "@fontsource-variable/geist";
+
+/* A desk app with tables: denser than the 44px phone default for buttons
+   and inputs (docs/adr/0006-shared-design-tokens.md). */
+@theme {
+  --spacing-control: 2.25rem;
+}

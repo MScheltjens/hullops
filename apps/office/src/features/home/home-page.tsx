@@ -6,7 +6,7 @@ export function HomePage() {
   return (
     <>
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p className="mt-2 text-slate-600">{t("intro")}</p>
+      <p className="mt-2 text-ink-muted">{t("intro")}</p>
     </>
   );
 }

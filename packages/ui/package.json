@@ -1,0 +1,41 @@
+{
+  "name": "@hullops/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The HullOps look for every client: design tokens (Tailwind v4 theme) and a few framework-neutral components.",
+  "type": "module",
+  "exports": {
+    "./theme.css": "./src/theme.css",
+    "./alert": "./src/alert.tsx",
+    "./button": "./src/button.tsx",
+    "./status-screen": "./src/status-screen.tsx",
+    "./text-field": "./src/text-field.tsx"
+  },
+  "scripts": {
+    "lint": "oxlint --type-aware src/ scripts/ && node scripts/check-design-tokens.ts src",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@hullops/oxlint-config": "workspace:*",
+    "@hullops/tsconfig": "workspace:*",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.1",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "prettier": "^3.10.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

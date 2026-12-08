@@ -1,0 +1,86 @@
+/*
+ * The HullOps look, shared by apps/web and apps/office
+ * (docs/adr/0006-shared-design-tokens.md). An app imports it after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "@hullops/ui/theme.css";
+ *
+ * Code uses the semantic names (bg-surface, text-ink-muted, border-line,
+ * bg-accent), never the palette (bg-white, text-slate-600, bg-sky-700):
+ * scripts/check-design-tokens.ts fails `pnpm lint` on a palette class. Only
+ * this file names palette colours.
+ */
+
+/* Lets Tailwind see the classes in this package's components. */
+@source "./";
+
+@theme {
+  /* Geist: next/font provides it as --font-geist-sans in apps/web, the
+     @fontsource-variable/geist package as "Geist Variable" in apps/office. */
+  --font-sans:
+    var(--font-geist-sans, "Geist Variable"), ui-sans-serif, system-ui,
+    sans-serif;
+
+  /* Backgrounds */
+  --color-canvas: var(--color-slate-50); /* the page */
+  --color-surface: var(--color-white); /* cards, header, inputs */
+  --color-surface-muted: var(--color-slate-100); /* hover, quiet blocks */
+
+  /* Text and lines */
+  --color-ink: var(--color-slate-900);
+  --color-ink-muted: var(--color-slate-600);
+  --color-line: var(--color-slate-300);
+
+  /* The primary action, links, focus */
+  --color-accent: var(--color-sky-700);
+  --color-accent-hover: var(--color-sky-800);
+  --color-on-accent: var(--color-white); /* text on accent or danger */
+
+  /* Status */
+  --color-danger: var(--color-red-700);
+  --color-danger-soft: var(--color-red-50);
+  --color-warning: var(--color-amber-700);
+  --color-warning-soft: var(--color-amber-50);
+  --color-success: var(--color-emerald-700);
+  --color-success-soft: var(--color-emerald-50);
+
+  /* The height of buttons and inputs (min-h-control). 44px by default, the
+     smallest comfortable tap target for workers on a phone; an app for a
+     desk can lower it (apps/office: 36px). Density is a token, not a prop,
+     so the same component fits each app without a size at every use. */
+  --spacing-control: 2.75rem;
+}
+
+/* Dark mode follows the system. The tokens change, the classes don't, so no
+   component or page needs dark: variants. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: var(--color-slate-950);
+    --color-surface: var(--color-slate-900);
+    --color-surface-muted: var(--color-slate-800);
+    --color-ink: var(--color-slate-100);
+    --color-ink-muted: var(--color-slate-400);
+    --color-line: var(--color-slate-700);
+    --color-accent: var(--color-sky-400);
+    --color-accent-hover: var(--color-sky-300);
+    --color-on-accent: var(--color-slate-950);
+    --color-danger: var(--color-red-400);
+    --color-danger-soft: var(--color-red-950);
+    --color-warning: var(--color-amber-400);
+    --color-warning-soft: var(--color-amber-950);
+    --color-success: var(--color-emerald-400);
+    --color-success-soft: var(--color-emerald-950);
+  }
+}
+
+@layer base {
+  :root {
+    /* Native controls and scrollbars follow the mode too. */
+    color-scheme: light dark;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+}

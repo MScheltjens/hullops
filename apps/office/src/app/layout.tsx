@@ -11,7 +11,8 @@ import { Header } from "./header";
 export function Layout() {
   const user = useSessionUser();
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    // Background and text colour come from the theme (body).
+    <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-6xl p-6">
         {usesOfficeApp(user.role) ? <Outlet /> : <UseMobileAppNotice />}

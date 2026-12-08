@@ -44,7 +44,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
       id: SESSION_ROUTE_ID,
       path: "/",
       loader: requireSession(queryClient),
-      hydrateFallbackElement: <div className="min-h-screen bg-slate-50" />,
+      hydrateFallbackElement: <div className="min-h-screen" />,
       element: <Layout />,
       errorElement: <ErrorPage />,
       children: [

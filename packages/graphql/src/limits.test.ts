@@ -9,7 +9,7 @@ import {
 import { STAFFING_LIMITS as apiStaffing } from "../../../apps/api/src/staffing/staffing-limits.ts";
 import { USER_LIMITS as apiUser } from "../../../apps/api/src/users/user-limits.ts";
 import { VESSEL_LIMITS as apiVessel } from "../../../apps/api/src/vessels/vessel-limits.ts";
-import * as limits from "./limits.ts";
+import * as limits from "./limits";
 
 // When this fails, the API changed a limit: copy the new value into
 // src/limits.ts, so the clients enforce what the API does.

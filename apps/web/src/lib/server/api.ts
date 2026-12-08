@@ -1,4 +1,5 @@
 import "server-only";
+import { print, type TadaDocumentNode } from "@hullops/graphql";
 import { parseApiUrl } from "../api-url";
 
 /**
@@ -32,11 +33,29 @@ interface GraphqlResponse<T> {
   }[];
 }
 
+/**
+ * Sends one GraphQL document to the API. Write documents with `graphql()`
+ * from @hullops/graphql: the result and the variables are then typed from
+ * the API's schema, and `pnpm typecheck` fails when the query no longer
+ * matches it.
+ */
+export async function graphqlRequest<Result, Variables>(
+  document: TadaDocumentNode<Result, Variables>,
+  variables: Variables,
+  token?: string,
+): Promise<Result>;
+/** @deprecated A plain query string is untyped; use graphql() (#82). */
 export async function graphqlRequest<T>(
   query: string,
-  variables: Record<string, unknown> = {},
+  variables?: Record<string, unknown>,
   token?: string,
-): Promise<T> {
+): Promise<T>;
+export async function graphqlRequest(
+  document: TadaDocumentNode<unknown, unknown> | string,
+  variables: unknown = {},
+  token?: string,
+): Promise<unknown> {
+  const query = typeof document === "string" ? document : print(document);
   const response = await fetch(API_URL, {
     method: "POST",
     headers: {
@@ -48,7 +67,7 @@ export async function graphqlRequest<T>(
     cache: "no-store",
   });
 
-  const body = (await response.json()) as GraphqlResponse<T>;
+  const body = (await response.json()) as GraphqlResponse<unknown>;
   const [error] = body.errors ?? [];
   if (error) {
     throw new ApiError(

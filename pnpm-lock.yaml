@@ -381,6 +381,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@hullops/graphql':
+        specifier: workspace:*
+        version: link:../../packages/graphql
       next:
         specifier: 16.3.8
         version: 16.3.8(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.1)(@types/node@20.19.43)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -418,6 +421,9 @@ importers:
       eslint-config-next:
         specifier: 16.3.8
         version: 16.3.8(@typescript-eslint/parser@8.71.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
+      gql.tada:
+        specifier: 1.11.6
+        version: 1.11.6(graphql@16.14.2)(typescript@5.9.3)
       prettier:
         specifier: ^3.10.1
         version: 3.10.1

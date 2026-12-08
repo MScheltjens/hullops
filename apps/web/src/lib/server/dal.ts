@@ -2,6 +2,7 @@ import type { Role } from "../user-roles";
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import type { TadaDocumentNode } from "@hullops/graphql";
 import { ApiError, graphqlRequest } from "./api";
 import { getSessionToken } from "./session";
 import { homePath, seesWork } from "../user-roles";
@@ -69,14 +70,33 @@ export async function requireWorkUser(): Promise<CurrentUser> {
  * Runs an API request as the logged-in user. If the session has expired in
  * the meantime, the user is sent to the login page.
  */
+export async function apiAsUser<Result, Variables>(
+  document: TadaDocumentNode<Result, Variables>,
+  // Variables are required only when the query has a required one: if an
+  // empty object would do, they may be left out.
+  ...[variables]: Record<string, never> extends Variables
+    ? [variables?: Variables]
+    : [variables: Variables]
+): Promise<Result>;
+/** @deprecated A plain query string is untyped; use graphql() (#82). */
 export async function apiAsUser<T>(
   query: string,
   variables?: Record<string, unknown>,
-): Promise<T> {
+): Promise<T>;
+export async function apiAsUser(
+  document: TadaDocumentNode<unknown, unknown> | string,
+  variables: unknown = {},
+): Promise<unknown> {
   const token = await getSessionToken();
   if (!token) redirect("/login");
   try {
-    return await graphqlRequest<T>(query, variables, token);
+    return typeof document === "string"
+      ? await graphqlRequest(
+          document,
+          variables as Record<string, unknown>,
+          token,
+        )
+      : await graphqlRequest(document, variables, token);
   } catch (error) {
     if (error instanceof ApiError && error.code === "UNAUTHENTICATED") {
       redirect("/login");

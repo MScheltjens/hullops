@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inDisplayOrder } from "./display-order.ts";
+import { inDisplayOrder } from "./display-order";
 
 type Status = "DONE" | "IN_PROGRESS" | "PLANNED";
 

@@ -1,5 +1,5 @@
 import { initGraphQLTada } from "gql.tada";
-import type { introspection } from "./graphql-env.d.ts";
+import type { introspection } from "./graphql-env";
 
 /**
  * Writes a typed GraphQL document. The query is checked against the API's
@@ -29,6 +29,6 @@ export { readFragment } from "gql.tada";
 // Turns a document back into the query string sent over HTTP.
 export { print } from "@0no-co/graphql.web";
 
-export * from "./enums.ts";
-export { inDisplayOrder } from "./display-order.ts";
-export * from "./limits.ts";
+export * from "./enums";
+export { inDisplayOrder } from "./display-order";
+export * from "./limits";

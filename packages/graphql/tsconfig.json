@@ -2,8 +2,11 @@
   "compilerOptions": {
     "target": "es2023",
     "lib": ["ES2023"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    "module": "esnext",
+    // Used through bundlers (Next.js, Vite) and Vitest, never by Node
+    // directly: src/ imports without extensions, so the apps' tsc accepts it.
+    // scripts/ run in Node, which needs the .ts extension.
+    "moduleResolution": "bundler",
     "types": ["node"],
     "strict": true,
     "noEmit": true,

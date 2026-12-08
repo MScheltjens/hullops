@@ -1,7 +1,8 @@
-import { graphql, type ResultOf } from "@hullops/graphql";
+import { graphql, type ResultOf, type Role } from "@hullops/graphql";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import {
   redirect,
+  useRouteLoaderData,
   type DataRouter,
   type LoaderFunctionArgs,
 } from "react-router";
@@ -45,12 +46,57 @@ export const START_SESSION = graphql(`
   }
 `);
 
+export const END_SESSION = graphql(`
+  mutation EndSession {
+    endSession
+  }
+`);
+
 export const meQuery = queryOptions({
   queryKey: ["session", "me"],
   queryFn: () => request(ME),
 });
 
+/**
+ * Which roles the office app is for. The others have the mobile web app;
+ * they get a message pointing there instead of this app. UX only: the API
+ * checks every request by itself.
+ *
+ * A Record rather than a list, so a role the API adds fails typecheck here
+ * until someone decides whether it belongs in the office app.
+ * HR can't read orders or the crew plan (not in the API's WORK_ROLES), so it
+ * joins once the office app has pages for HR.
+ */
+const USES_OFFICE_APP = {
+  ADMIN: true,
+  PROJECT_LEAD: true,
+  TEAM_LEAD: false,
+  WORKER: false,
+  HR: false,
+} as const satisfies Record<Role, boolean>;
+
+export function usesOfficeApp(role: Role): boolean {
+  return USES_OFFICE_APP[role];
+}
+
 export const LOGIN_PATH = "/login";
+
+/** The id of the route whose loader is requireSession (app/routes.tsx). */
+export const SESSION_ROUTE_ID = "session";
+
+/**
+ * The logged-in user, for any component under the session route. Read from
+ * the route's loader data rather than the query cache: the cache is cleared
+ * when the session ends, and the header must not lose its user (or fetch a
+ * new one) in the moment before the app is on the login page.
+ */
+export function useSessionUser(): SessionUser {
+  const data =
+    useRouteLoaderData<ReturnType<typeof requireSession>>(SESSION_ROUTE_ID);
+  if (!data)
+    throw new Error("useSessionUser is used outside the session route");
+  return data.me;
+}
 
 /**
  * The login page, remembering where the user was (`/login?next=…`), so they

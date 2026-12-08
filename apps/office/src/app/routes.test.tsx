@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { meQuery } from "@/features/session/session";
 import { server } from "@/test/msw";
 import { renderApp } from "@/test/render-app";
-import { loggedInAs, loggedOut } from "@/test/session";
+import { loggedInAs, loggedOut, projectLead } from "@/test/session";
 import { createRoutes } from "./routes";
 
 // The real table with one extra page under the page error boundary, which
@@ -66,6 +66,40 @@ describe("routes", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("HullOps Office")).toBeInTheDocument();
   });
+});
+
+describe("roles", () => {
+  it.each(["PROJECT_LEAD", "ADMIN"] as const)(
+    "shows the app to a %s, with their name in the header",
+    async (role) => {
+      server.use(loggedInAs({ ...projectLead, role }));
+      renderApp("/");
+
+      expect(
+        await screen.findByRole("heading", { name: "Planning" }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Lena Hoffmann")).toBeInTheDocument();
+    },
+  );
+
+  it.each(["WORKER", "TEAM_LEAD", "HR"] as const)(
+    "points a %s to the mobile app instead of any page",
+    async (role) => {
+      server.use(loggedInAs({ ...projectLead, role }));
+      renderApp("/does-not-exist");
+
+      expect(
+        await screen.findByRole("heading", { name: "Use the mobile app" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: "Page not found" }),
+      ).not.toBeInTheDocument();
+      // They can still log out, from the header and from the notice.
+      expect(screen.getAllByRole("button", { name: "Log out" })).toHaveLength(
+        2,
+      );
+    },
+  );
 });
 
 describe("session", () => {

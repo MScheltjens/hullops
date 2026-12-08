@@ -6,6 +6,7 @@ import {
   LOGIN_PATH,
   redirectIfLoggedIn,
   requireSession,
+  SESSION_ROUTE_ID,
 } from "@/features/session/session";
 import { ErrorPage } from "./error-page";
 import { Layout } from "./layout";
@@ -40,6 +41,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
       errorElement: <ErrorPage />,
     },
     {
+      id: SESSION_ROUTE_ID,
       path: "/",
       loader: requireSession(queryClient),
       hydrateFallbackElement: <div className="min-h-screen bg-slate-50" />,

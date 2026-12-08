@@ -15,9 +15,9 @@ import { toApiError } from "./api-error";
  * which is fetch's default (`credentials: "same-origin"`). JavaScript never
  * sees it.
  */
-const client = new GraphQLClient(
-  new URL("/graphql", window.location.origin).href,
-);
+export const GRAPHQL_URL = new URL("/graphql", window.location.origin).href;
+
+const client = new GraphQLClient(GRAPHQL_URL);
 
 /**
  * Sends one GraphQL document to the API. Write documents with `graphql()`

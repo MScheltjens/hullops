@@ -1,0 +1,128 @@
+import { graphql, type ResultOf } from "@hullops/graphql";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import {
+  redirect,
+  type DataRouter,
+  type LoaderFunctionArgs,
+} from "react-router";
+import { request } from "@/shared/api/api";
+import { ApiError } from "@/shared/api/api-error";
+
+/**
+ * The cookie session (docs/adr/0003-auth-for-browser-clients.md). The app
+ * never sees the cookie; it knows who is logged in only by asking the API.
+ * That one answer, `me`, is the single source of truth: it is in the query
+ * cache while there is a session, and the cache is cleared when there isn't.
+ */
+
+export const ME = graphql(`
+  query Me {
+    me {
+      id
+      name
+      role
+      locale
+    }
+  }
+`);
+
+export type SessionUser = ResultOf<typeof ME>["me"];
+
+export const meQuery = queryOptions({
+  queryKey: ["session", "me"],
+  queryFn: () => request(ME),
+});
+
+export const LOGIN_PATH = "/login";
+
+/**
+ * The login page, remembering where the user was (`/login?next=…`), so they
+ * land there again after logging in. From the start page, just `/login`.
+ */
+export function loginPath(from: string): string {
+  if (from === "/" || from.startsWith(LOGIN_PATH)) return LOGIN_PATH;
+  return `${LOGIN_PATH}?${new URLSearchParams({ next: from })}`;
+}
+
+/**
+ * Where to go after login. `next` comes from the URL, so anyone can put
+ * anything in it: only a path inside this app is followed, anything else
+ * goes to the start page. Otherwise a link like
+ * `/login?next=https://evil.example` would send a user who just logged in to
+ * another site (an open redirect). `//evil.example` and `/\evil.example` are
+ * caught too: browsers read both as another host.
+ */
+export function safeNextPath(next: string | null): string {
+  if (!next?.startsWith("/")) return "/";
+  if (next.startsWith("//") || next.startsWith("/\\")) return "/";
+  if (next.startsWith(LOGIN_PATH)) return "/";
+  return next;
+}
+
+function isUnauthenticated(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "UNAUTHENTICATED";
+}
+
+/**
+ * Loader for the routes that need a session: loads `me` (from the cache when
+ * it is there) or redirects to the login page. A loader rather than a check
+ * in a component, so the app never renders, not even for a moment, without
+ * a session. Returns the user, but pages read it with `useQuery(meQuery)`.
+ */
+export function requireSession(queryClient: QueryClient) {
+  return async ({ request }: LoaderFunctionArgs) => {
+    try {
+      return await queryClient.ensureQueryData(meQuery);
+    } catch (error) {
+      if (!isUnauthenticated(error)) throw error;
+      const url = new URL(request.url);
+      throw redirect(loginPath(url.pathname + url.search));
+    }
+  };
+}
+
+/**
+ * Loader for the login page: someone with a session goes on to `next`.
+ * Only the cache is checked, never the API: asking the API here would fail
+ * without a session and fire the expiry redirect below while already on the
+ * way to the login page.
+ */
+export function redirectIfLoggedIn(queryClient: QueryClient) {
+  return ({ request }: LoaderFunctionArgs) => {
+    if (queryClient.getQueryData(meQuery.queryKey)) {
+      const next = new URL(request.url).searchParams.get("next");
+      throw redirect(safeNextPath(next));
+    }
+    return null;
+  };
+}
+
+/**
+ * When the session expires while the app is open, the next query that fails
+ * with UNAUTHENTICATED sends the user to the login page, with `next` set to
+ * where they were. Returns the function that stops listening.
+ *
+ * Only queries, not mutations: a wrong password in the login form is an
+ * UNAUTHENTICATED mutation too, and the form shows it itself.
+ *
+ * The cache is cleared first, so nothing of this session is shown after the
+ * next login, which may be someone else's. Nothing happens on the login page
+ * itself, so this can't redirect in a loop.
+ */
+export function redirectToLoginOnExpiry(
+  queryClient: QueryClient,
+  router: DataRouter,
+): () => void {
+  return queryClient.getQueryCache().subscribe((event) => {
+    if (event.type !== "updated" || event.action.type !== "error") return;
+    if (!isUnauthenticated(event.action.error)) return;
+
+    // During a navigation, where the user is going counts, not where they were.
+    const { location, navigation } = router.state;
+    const current = navigation.location ?? location;
+    if (current.pathname === LOGIN_PATH) return;
+
+    queryClient.clear();
+    void router.navigate(loginPath(current.pathname + current.search));
+  });
+}

@@ -5,12 +5,14 @@ import { AppErrorBoundary } from "@/app/app-error-boundary";
 import { Providers } from "@/app/providers";
 import { localeFromBrowser } from "@/shared/i18n/locales";
 import { createQueryClient } from "@/shared/api/query-client";
-import { routes } from "@/app/routes";
+import { createRoutes } from "@/app/routes";
+import { redirectToLoginOnExpiry } from "@/features/session/session";
 
 import "./index.css";
 
 const queryClient = createQueryClient();
-const router = createBrowserRouter(routes);
+const router = createBrowserRouter(createRoutes(queryClient));
+redirectToLoginOnExpiry(queryClient, router);
 const locale = localeFromBrowser();
 // index.html says "en"; screen readers and spell check go by this attribute.
 document.documentElement.lang = locale;

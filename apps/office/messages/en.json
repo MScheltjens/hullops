@@ -17,5 +17,8 @@
   },
   "nav": {
     "home": "Back to start"
+  },
+  "login": {
+    "title": "Log in"
   }
 }

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { IntlProvider } from "use-intl";
-import type { AppLocale } from "@/i18n/locales";
-import { MESSAGES } from "@/i18n/messages";
+import type { AppLocale } from "@/shared/i18n/locales";
+import { MESSAGES } from "@/shared/i18n/messages";
 
 type ProvidersProps = {
   /** Passed in, not created here, so each test can start with an empty cache. */
@@ -22,11 +22,7 @@ type ProvidersProps = {
  * - The router: RouterProvider is what gets rendered inside, not a wrapper,
  *   and tests swap it for a memory router.
  */
-export default function Providers({
-  queryClient,
-  locale,
-  children,
-}: ProvidersProps) {
+export function Providers({ queryClient, locale, children }: ProvidersProps) {
   return (
     <IntlProvider locale={locale} messages={MESSAGES[locale]}>
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

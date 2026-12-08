@@ -5,8 +5,8 @@ import {
   type RouteObject,
 } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import Providers from "./components/Providers";
-import { createQueryClient } from "./lib/query-client";
+import { Providers } from "./providers";
+import { createQueryClient } from "@/shared/api/query-client";
 import { routes } from "./routes";
 
 // Renders the real route table at a given URL, with the same providers as

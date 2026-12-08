@@ -1,6 +1,6 @@
 import { GraphQLClient } from "graphql-request";
 import type { TadaDocumentNode } from "@hullops/graphql";
-import { toApiError } from "./api-error.ts";
+import { toApiError } from "./api-error";
 
 /**
  * Talks to the HullOps GraphQL API.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, type ApiErrorCode } from "./api-error.ts";
-import { shouldRetry } from "./query-client.ts";
+import { ApiError, type ApiErrorCode } from "./api-error";
+import { shouldRetry } from "./query-client";
 
 describe("shouldRetry", () => {
   it.each<ApiErrorCode>(["UNAUTHENTICATED", "FORBIDDEN", "BAD_REQUEST"])(

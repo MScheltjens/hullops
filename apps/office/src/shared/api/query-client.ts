@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { ApiError } from "./api-error.ts";
+import { ApiError } from "./api-error";
 
 /** How often a failed query is tried again (TanStack's default is 3). */
 const MAX_RETRIES = 2;

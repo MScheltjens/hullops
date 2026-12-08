@@ -1,11 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
-import AppErrorBoundary from "./components/AppErrorBoundary.tsx";
-import Providers from "./components/Providers.tsx";
-import { localeFromBrowser } from "./i18n/locales.ts";
-import { createQueryClient } from "./lib/query-client.ts";
-import { routes } from "./routes.tsx";
+import { AppErrorBoundary } from "@/app/app-error-boundary";
+import { Providers } from "@/app/providers";
+import { localeFromBrowser } from "@/shared/i18n/locales";
+import { createQueryClient } from "@/shared/api/query-client";
+import { routes } from "@/app/routes";
 
 import "./index.css";
 

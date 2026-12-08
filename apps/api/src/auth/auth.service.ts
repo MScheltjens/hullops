@@ -1,11 +1,11 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
-import type { Env } from '../config/env';
-import { PrismaService } from '../prisma/prisma.service';
-import type { AuthUser } from './auth-context';
-import { hashPassword, verifyPassword } from './password';
-import { hashPersonalAccessToken } from './personal-access-token';
+import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { JwtService } from "@nestjs/jwt";
+import type { Env } from "../config/env";
+import { PrismaService } from "../prisma/prisma.service";
+import type { AuthUser } from "./auth-context";
+import { hashPassword, verifyPassword } from "./password";
+import { hashPersonalAccessToken } from "./personal-access-token";
 
 interface TokenPayload {
   /** The user's id ("subject" in JWT terms). */
@@ -19,7 +19,7 @@ export class AuthService {
    * as long for an unknown email as for a wrong password. Otherwise the
    * response time would reveal which email addresses have an account.
    */
-  private readonly dummyHash = hashPassword('no-user-has-this-password');
+  private readonly dummyHash = hashPassword("no-user-has-this-password");
 
   constructor(
     private readonly prisma: PrismaService,
@@ -41,11 +41,11 @@ export class AuthService {
     // response doesn't reveal that the account exists.
     if (!user || !user.active || !passwordMatches) {
       // One message for all cases, for the same reason as dummyHash.
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException("Invalid email or password");
     }
 
     const payload: TokenPayload = { sub: user.id };
-    const hours = this.config.get('JWT_EXPIRES_IN_HOURS', { infer: true });
+    const hours = this.config.get("JWT_EXPIRES_IN_HOURS", { infer: true });
     const { passwordHash: _hash, ...safeUser } = user;
     return {
       accessToken: await this.jwt.signAsync(payload),

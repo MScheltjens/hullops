@@ -1,0 +1,19 @@
+{
+  // For code that a bundler or a TypeScript-aware runtime compiles: the
+  // apps built by Next.js and Vite, and the packages they import as source.
+  // Not for apps/api, which Nest compiles to CommonJS with decorators.
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    // Imports keep their exact form (`import type` stays type-only), and no
+    // TypeScript syntax that generates code (enums, parameter properties):
+    // what bundlers and Node's type stripping expect.
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true
+  }
+}

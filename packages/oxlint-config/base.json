@@ -1,0 +1,9 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "rules": {
+    "typescript/no-floating-promises": "error",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    "import/no-default-export": "error",
+    "import/no-cycle": "error"
+  }
+}

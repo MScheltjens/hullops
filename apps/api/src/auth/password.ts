@@ -1,5 +1,5 @@
-import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-import { promisify } from 'node:util';
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 
 /**
  * Password hashing with scrypt, which is built into Node, so there's no
@@ -39,13 +39,13 @@ export async function hashPassword(password: string): Promise<string> {
     maxmem: maxmemFor(N, R),
   });
   return [
-    'scrypt',
+    "scrypt",
     N,
     R,
     P,
-    salt.toString('base64'),
-    hash.toString('base64'),
-  ].join('$');
+    salt.toString("base64"),
+    hash.toString("base64"),
+  ].join("$");
 }
 
 /** Returns false for a wrong password and for a malformed stored hash. */
@@ -53,13 +53,13 @@ export async function verifyPassword(
   password: string,
   stored: string,
 ): Promise<boolean> {
-  const parts = stored.split('$');
-  if (parts.length !== 6 || parts[0] !== 'scrypt') {
+  const parts = stored.split("$");
+  if (parts.length !== 6 || parts[0] !== "scrypt") {
     return false;
   }
   const [n, r, p] = parts.slice(1, 4).map(Number);
-  const salt = Buffer.from(parts[4], 'base64');
-  const expected = Buffer.from(parts[5], 'base64');
+  const salt = Buffer.from(parts[4], "base64");
+  const expected = Buffer.from(parts[5], "base64");
   if (![n, r, p].every(Number.isInteger) || expected.length === 0) {
     return false;
   }

@@ -1,13 +1,13 @@
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Resolver } from "@nestjs/graphql";
 import {
   CurrentUser,
   Roles,
   WORK_ROLES,
   type AuthUser,
-} from '../auth/auth-context';
-import { RequestPhotoUploadsInput } from './photo.inputs';
-import { PhotoUploadTarget } from './photo.model';
-import { PhotosService } from './photos.service';
+} from "../auth/auth-context";
+import { RequestPhotoUploadsInput } from "./photo.inputs";
+import { PhotoUploadTarget } from "./photo.model";
+import { PhotosService } from "./photos.service";
 
 @Resolver()
 export class PhotosResolver {
@@ -18,10 +18,10 @@ export class PhotosResolver {
   @Roles(...WORK_ROLES)
   @Mutation(() => [PhotoUploadTarget], {
     description:
-      'Step 1 of adding photos: get upload URLs for 1–5 photos, then pass the storage keys to addStatusUpdate',
+      "Step 1 of adding photos: get upload URLs for 1–5 photos, then pass the storage keys to addStatusUpdate",
   })
   requestPhotoUploads(
-    @Args('input') input: RequestPhotoUploadsInput,
+    @Args("input") input: RequestPhotoUploadsInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.photosService.requestUploads(input, user);

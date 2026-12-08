@@ -1,6 +1,6 @@
-import { Field, InputType } from '@nestjs/graphql';
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import { ACCESS_TOKEN_LIMITS } from './access-token-limits';
+import { Field, InputType } from "@nestjs/graphql";
+import { IsNotEmpty, IsString, MaxLength } from "class-validator";
+import { ACCESS_TOKEN_LIMITS } from "./access-token-limits";
 
 @InputType()
 export class CreatePersonalAccessTokenInput {

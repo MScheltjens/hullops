@@ -1,5 +1,5 @@
-import { Field, ID, InputType, Int } from '@nestjs/graphql';
-import { Type } from 'class-transformer';
+import { Field, ID, InputType, Int } from "@nestjs/graphql";
+import { Type } from "class-transformer";
 import {
   IsArray,
   IsInt,
@@ -7,10 +7,10 @@ import {
   IsString,
   MaxLength,
   ValidateNested,
-} from 'class-validator';
-import { PHOTO_LIMITS } from '../orders/order-limits';
+} from "class-validator";
+import { PHOTO_LIMITS } from "../orders/order-limits";
 
-@InputType({ description: 'A photo the browser is about to upload' })
+@InputType({ description: "A photo the browser is about to upload" })
 export class PhotoFileInput {
   @Field({ description: 'As the browser reports it, e.g. "image/jpeg"' })
   @IsString()

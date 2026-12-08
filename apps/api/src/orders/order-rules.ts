@@ -3,8 +3,8 @@ import type {
   ProtectionKind,
   Role,
   ServiceType,
-} from '../generated/prisma/client';
-import { PHOTO_LIMITS } from './order-limits';
+} from "../generated/prisma/client";
+import { PHOTO_LIMITS } from "./order-limits";
 
 /**
  * Business rules for orders, as plain functions: no database and no Nest,
@@ -22,14 +22,14 @@ export function isOverdue(
   order: { dueDate: Date; status: OrderStatus },
   now: Date = new Date(),
 ): boolean {
-  return order.dueDate < now && order.status !== 'DONE';
+  return order.dueDate < now && order.status !== "DONE";
 }
 
 /** The order in which an order's status moves. */
 export const STATUS_FLOW: readonly OrderStatus[] = [
-  'PLANNED',
-  'IN_PROGRESS',
-  'DONE',
+  "PLANNED",
+  "IN_PROGRESS",
+  "DONE",
 ];
 
 /**
@@ -66,9 +66,9 @@ export function canUpdateOrder(
     vessel: { teamLeadId: string | null };
   },
 ): boolean {
-  if (user.role === 'PROJECT_LEAD') return true;
+  if (user.role === "PROJECT_LEAD") return true;
   if (order.assignments.some((a) => a.userId === user.id)) return true;
-  return user.role === 'TEAM_LEAD' && order.vessel.teamLeadId === user.id;
+  return user.role === "TEAM_LEAD" && order.vessel.teamLeadId === user.id;
 }
 
 export interface OrderInputToValidate {
@@ -96,17 +96,17 @@ export function validateOrderInput(input: OrderInputToValidate): string[] {
   const errors: string[] = [];
   const { serviceType, cleaning, protection } = input;
 
-  if (serviceType === 'CLEANING') {
-    if (!cleaning) errors.push('A cleaning order needs cleaning details');
+  if (serviceType === "CLEANING") {
+    if (!cleaning) errors.push("A cleaning order needs cleaning details");
     if (protection)
-      errors.push('A cleaning order cannot have protection details');
+      errors.push("A cleaning order cannot have protection details");
   } else {
-    if (!protection) errors.push('A protection order needs protection details');
+    if (!protection) errors.push("A protection order needs protection details");
     if (cleaning)
-      errors.push('A protection order cannot have cleaning details');
+      errors.push("A protection order cannot have cleaning details");
   }
 
-  if (protection && protection.kind !== 'COATING') {
+  if (protection && protection.kind !== "COATING") {
     const coatingFields = [
       protection.coatingProduct,
       protection.layers,
@@ -114,13 +114,13 @@ export function validateOrderInput(input: OrderInputToValidate): string[] {
     ];
     if (coatingFields.some((value) => value !== undefined && value !== null)) {
       errors.push(
-        'coatingProduct, layers and targetThicknessUm only apply to coatings',
+        "coatingProduct, layers and targetThicknessUm only apply to coatings",
       );
     }
   }
 
   if (input.startDate > input.dueDate) {
-    errors.push('startDate must not be after dueDate');
+    errors.push("startDate must not be after dueDate");
   }
 
   return errors;

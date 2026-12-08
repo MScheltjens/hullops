@@ -3,12 +3,12 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import type { AuthUser } from '../auth/auth-context';
-import { Prisma } from '../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreateVesselInput } from './vessel.inputs';
-import { visibleVesselsWhere } from './vessel-scope';
+} from "@nestjs/common";
+import type { AuthUser } from "../auth/auth-context";
+import { Prisma } from "../generated/prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
+import { CreateVesselInput } from "./vessel.inputs";
+import { visibleVesselsWhere } from "./vessel-scope";
 
 @Injectable()
 export class VesselsService {
@@ -19,7 +19,7 @@ export class VesselsService {
     return this.prisma.vessel.findMany({
       where: visibleVesselsWhere(actor, now),
       include: { teamLead: true },
-      orderBy: { name: 'asc' },
+      orderBy: { name: "asc" },
     });
   }
 
@@ -41,7 +41,7 @@ export class VesselsService {
       // P2002 = unique constraint violation; imoNumber is the only unique field.
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
+        error.code === "P2002"
       ) {
         throw new ConflictException(
           `A vessel with IMO number ${input.imoNumber} already exists`,
@@ -69,7 +69,7 @@ export class VesselsService {
     if (userId) {
       const user = await this.prisma.user.findUnique({ where: { id: userId } });
       if (!user) throw new NotFoundException(`User ${userId} not found`);
-      if (user.role !== 'TEAM_LEAD' || !user.active) {
+      if (user.role !== "TEAM_LEAD" || !user.active) {
         throw new BadRequestException(
           `${user.name} is not an active team lead`,
         );

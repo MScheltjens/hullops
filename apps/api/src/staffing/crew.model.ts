@@ -1,6 +1,6 @@
-import { Field, ObjectType } from '@nestjs/graphql';
-import { User } from '../users/user.model';
-import { Vessel } from '../vessels/vessel.model';
+import { Field, ObjectType } from "@nestjs/graphql";
+import { User } from "../users/user.model";
+import { Vessel } from "../vessels/vessel.model";
 
 /**
  * The project lead's plan: one worker on one vessel for one week. It decides
@@ -9,7 +9,7 @@ import { Vessel } from '../vessels/vessel.model';
  */
 @ObjectType()
 export class CrewAssignment {
-  @Field({ description: 'The Monday of the week, as 2026-10-26' })
+  @Field({ description: "The Monday of the week, as 2026-10-26" })
   weekStart: string;
 
   @Field(() => User)

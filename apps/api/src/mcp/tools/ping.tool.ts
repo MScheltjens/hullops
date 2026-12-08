@@ -1,5 +1,5 @@
-import type { McpServer } from '@modelcontextprotocol/server';
-import type { AuthUser } from '../../auth/auth-context';
+import type { McpServer } from "@modelcontextprotocol/server";
+import type { AuthUser } from "../../auth/auth-context";
 
 /**
  * `ping`: checks the connection and shows who the server thinks you are.
@@ -8,15 +8,15 @@ import type { AuthUser } from '../../auth/auth-context';
  */
 export function registerPingTool(server: McpServer, user: AuthUser): void {
   server.registerTool(
-    'ping',
+    "ping",
     {
       description:
-        'Checks the connection to HullOps and returns the name and role of the logged-in user.',
+        "Checks the connection to HullOps and returns the name and role of the logged-in user.",
       annotations: { readOnlyHint: true },
     },
     async () => {
       return {
-        content: [{ type: 'text', text: `pong: ${user.name} (${user.role})` }],
+        content: [{ type: "text", text: `pong: ${user.name} (${user.role})` }],
       };
     },
   );

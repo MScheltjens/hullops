@@ -1,5 +1,5 @@
-import { Field, ID, ObjectType } from '@nestjs/graphql';
-import { Locale, Role, ServiceType } from '../graphql/enums';
+import { Field, ID, ObjectType } from "@nestjs/graphql";
+import { Locale, Role, ServiceType } from "../graphql/enums";
 
 /**
  * A user as the API shows it. Only decorated fields reach GraphQL, so the
@@ -20,7 +20,7 @@ export class User {
   role: Role;
 
   @Field(() => [ServiceType], {
-    description: 'Service areas this person can work in',
+    description: "Service areas this person can work in",
   })
   serviceTypes: ServiceType[];
 

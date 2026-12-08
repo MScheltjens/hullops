@@ -1,11 +1,11 @@
-import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
-import { configureApp } from './../src/app.setup';
-import { PrismaService } from './../src/prisma/prisma.service';
-import { createUserAndLogin, graphql, runId } from './auth-helpers';
-import { countQueries } from './query-counter';
+import { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import { App } from "supertest/types";
+import { AppModule } from "./../src/app.module";
+import { configureApp } from "./../src/app.setup";
+import { PrismaService } from "./../src/prisma/prisma.service";
+import { createUserAndLogin, graphql, runId } from "./auth-helpers";
+import { countQueries } from "./query-counter";
 
 /**
  * The yard works on phones with poor reception, so the app must stay fast.
@@ -18,7 +18,7 @@ import { countQueries } from './query-counter';
  *
  * If a change adds a query per order or per user, a test here fails.
  */
-describe('Performance: database queries per request (e2e)', () => {
+describe("Performance: database queries per request (e2e)", () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let asLead: ReturnType<typeof graphql>;
@@ -29,7 +29,7 @@ describe('Performance: database queries per request (e2e)', () => {
   // end up with the same user ids (or delete each other's users).
   const run = `perf${runId()}`;
   const id = (name: string) => `e2e-${run}-${name}`;
-  const WORKERS = ['w1', 'w2', 'w3', 'w4'].map(id);
+  const WORKERS = ["w1", "w2", "w3", "w4"].map(id);
 
   // These are the queries the web pages send (apps/web/src/app/(app)/...).
   // Keep them in sync when a page asks for more.
@@ -37,13 +37,13 @@ describe('Performance: database queries per request (e2e)', () => {
     id title status serviceType overdue dueDate shipyard berth commentCount
     vessel { name } team { id name }`;
   const OPERATIONS: Record<string, { query: string; budget: number }> = {
-    'orders list (web: /orders)': {
+    "orders list (web: /orders)": {
       query: `{ orders(take: 100) { ${ORDER_FIELDS} } }`,
       // A count, then open and done orders each with their own relations.
       budget: 10,
     },
-    'order detail (web: /orders/[id])': {
-      query: `{ order(id: "${id('order-0')}") { ${ORDER_FIELDS} description areaSqm
+    "order detail (web: /orders/[id])": {
+      query: `{ order(id: "${id("order-0")}") { ${ORDER_FIELDS} description areaSqm
         startDate vessel { name imoNumber } createdBy { name }
         cleaningDetails { method surface }
         protectionDetails { kind materials }
@@ -51,16 +51,16 @@ describe('Performance: database queries per request (e2e)', () => {
         comments { id text source createdAt author { name } } } }`,
       budget: 14,
     },
-    'vessels (web: new order, vessels)': {
-      query: '{ vessels { id name imoNumber } }',
+    "vessels (web: new order, vessels)": {
+      query: "{ vessels { id name imoNumber } }",
       budget: 3,
     },
-    'workers (web: new order, planning)': {
-      query: '{ users(role: WORKER) { id name serviceTypes } }',
+    "workers (web: new order, planning)": {
+      query: "{ users(role: WORKER) { id name serviceTypes } }",
       budget: 3,
     },
-    'logged-in user (web: every page)': {
-      query: '{ me { id name role locale } }',
+    "logged-in user (web: every page)": {
+      query: "{ me { id name role locale } }",
       budget: 2,
     },
   };
@@ -72,13 +72,13 @@ describe('Performance: database queries per request (e2e)', () => {
         data: {
           id: id(`order-${i}`),
           title: `E2E order ${i}`,
-          serviceType: 'CLEANING',
-          shipyard: 'Yard',
+          serviceType: "CLEANING",
+          shipyard: "Yard",
           startDate: new Date(Date.now() - 86_400_000),
           dueDate: new Date(Date.now() + 86_400_000),
           vessel: { connect: { id: id(`vessel-${i % 3}`) } },
-          createdBy: { connect: { id: id('lead') } },
-          cleaningDetails: { create: { method: 'MANUAL', surface: 'HULL' } },
+          createdBy: { connect: { id: id("lead") } },
+          cleaningDetails: { create: { method: "MANUAL", surface: "HULL" } },
           assignments: {
             create: WORKERS.slice(0, 3).map((userId) => ({
               user: { connect: { id: userId } },
@@ -86,11 +86,11 @@ describe('Performance: database queries per request (e2e)', () => {
           },
           statusUpdates: {
             create: [
-              { status: 'PLANNED', author: { connect: { id: id('lead') } } },
+              { status: "PLANNED", author: { connect: { id: id("lead") } } },
             ],
           },
           comments: {
-            create: [{ text: 'Note', author: { connect: { id: id('lead') } } }],
+            create: [{ text: "Note", author: { connect: { id: id("lead") } } }],
           },
         },
       });
@@ -119,16 +119,16 @@ describe('Performance: database queries per request (e2e)', () => {
     asLead = graphql(
       app,
       await createUserAndLogin(app, {
-        id: id('lead'),
-        role: 'PROJECT_LEAD',
-        serviceTypes: ['CLEANING', 'PROTECTION'],
+        id: id("lead"),
+        role: "PROJECT_LEAD",
+        serviceTypes: ["CLEANING", "PROTECTION"],
       }),
     );
     for (const worker of WORKERS) {
       await createUserAndLogin(app, {
         id: worker,
-        role: 'WORKER',
-        serviceTypes: ['CLEANING'],
+        role: "WORKER",
+        serviceTypes: ["CLEANING"],
       });
     }
     for (let i = 0; i < 3; i++) {
@@ -151,7 +151,7 @@ describe('Performance: database queries per request (e2e)', () => {
     await app.close();
   });
 
-  it('does not run more queries when there is more data, and stays in budget', async () => {
+  it("does not run more queries when there is more data, and stays in budget", async () => {
     await addOrders(0, 2);
     const small = await measure();
 
@@ -162,8 +162,8 @@ describe('Performance: database queries per request (e2e)', () => {
     console.table(
       Object.keys(OPERATIONS).map((name) => ({
         operation: name,
-        '2 orders': small[name],
-        '22 orders': large[name],
+        "2 orders": small[name],
+        "22 orders": large[name],
         budget: OPERATIONS[name].budget,
       })),
     );
@@ -177,19 +177,19 @@ describe('Performance: database queries per request (e2e)', () => {
     }
   });
 
-  it('keeps history and comments out of the order overview', async () => {
+  it("keeps history and comments out of the order overview", async () => {
     // The overview shows a comment count, not the comments. If it starts
     // reading the history or the comment rows, every note anyone writes makes
     // the overview heavier.
     await addOrders(100, 3);
     const { queries } = await countQueries(() =>
-      asLead(OPERATIONS['orders list (web: /orders)'].query),
+      asLead(OPERATIONS["orders list (web: /orders)"].query),
     );
 
     expect(queries.filter((q) => q.includes('"StatusUpdate"'))).toEqual([]);
     const commentQueries = queries.filter((q) => q.includes('"OrderComment"'));
     for (const query of commentQueries) {
-      expect(query.toUpperCase()).toContain('COUNT');
+      expect(query.toUpperCase()).toContain("COUNT");
     }
   });
 });

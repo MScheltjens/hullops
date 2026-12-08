@@ -1,7 +1,7 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from "node:crypto";
 
 /** Every personal access token starts with this, so the guard can tell it from a JWT. */
-export const PERSONAL_ACCESS_TOKEN_PREFIX = 'hop_';
+export const PERSONAL_ACCESS_TOKEN_PREFIX = "hop_";
 
 export function isPersonalAccessToken(token: string): boolean {
   return token.startsWith(PERSONAL_ACCESS_TOKEN_PREFIX);
@@ -17,7 +17,7 @@ export function isPersonalAccessToken(token: string): boolean {
  * one lookup on the unique `tokenHash` column.
  */
 export function hashPersonalAccessToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
+  return createHash("sha256").update(token).digest("hex");
 }
 
 /** 256 bits: far beyond what anyone can guess. */
@@ -33,7 +33,7 @@ const TOKEN_BYTES = 32;
 export function generatePersonalAccessToken() {
   const token =
     PERSONAL_ACCESS_TOKEN_PREFIX +
-    randomBytes(TOKEN_BYTES).toString('base64url');
+    randomBytes(TOKEN_BYTES).toString("base64url");
   return {
     token,
     tokenHash: hashPersonalAccessToken(token),

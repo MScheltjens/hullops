@@ -2,10 +2,10 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import { generatePersonalAccessToken } from '../auth/personal-access-token';
-import { PrismaService } from '../prisma/prisma.service';
-import { ACCESS_TOKEN_LIMITS } from './access-token-limits';
+} from "@nestjs/common";
+import { generatePersonalAccessToken } from "../auth/personal-access-token";
+import { PrismaService } from "../prisma/prisma.service";
+import { ACCESS_TOKEN_LIMITS } from "./access-token-limits";
 
 /**
  * Creates, lists and revokes a user's own personal access tokens. Every
@@ -19,7 +19,7 @@ export class AccessTokensService {
   listMine(userId: string) {
     return this.prisma.personalAccessToken.findMany({
       where: { userId },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       // tokenHash stays in the database; the list has no use for it.
       omit: { tokenHash: true },
     });
@@ -29,7 +29,7 @@ export class AccessTokensService {
   async create(userId: string, name: string) {
     const trimmed = name.trim();
     if (!trimmed) {
-      throw new BadRequestException('Give the token a name');
+      throw new BadRequestException("Give the token a name");
     }
     const count = await this.prisma.personalAccessToken.count({
       where: { userId },

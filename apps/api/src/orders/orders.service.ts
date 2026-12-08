@@ -3,19 +3,19 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import { Prisma, type ServiceType } from '../generated/prisma/client';
-import type { AuthUser } from '../auth/auth-context';
-import { PrismaService } from '../prisma/prisma.service';
-import { PHOTO_ORDER } from './order-selection';
-import { addWeeks, weekStartOf } from '../common/week';
-import { visibleVesselsWhere } from '../vessels/vessel-scope';
+} from "@nestjs/common";
+import { Prisma, type ServiceType } from "../generated/prisma/client";
+import type { AuthUser } from "../auth/auth-context";
+import { PrismaService } from "../prisma/prisma.service";
+import { PHOTO_ORDER } from "./order-selection";
+import { addWeeks, weekStartOf } from "../common/week";
+import { visibleVesselsWhere } from "../vessels/vessel-scope";
 import {
   AddOrderCommentInput,
   AddStatusUpdateInput,
   CreateOrderInput,
   OrdersArgs,
-} from './order.inputs';
+} from "./order.inputs";
 import {
   canUpdateOrder,
   canWorkOn,
@@ -23,7 +23,7 @@ import {
   splitOrderPage,
   validateOrderInput,
   validatePhotoKeys,
-} from './order-rules';
+} from "./order-rules";
 
 /**
  * Everything an Order response can contain, loaded in one query. Loading
@@ -38,15 +38,15 @@ export const ORDER_INCLUDE = {
   cleaningDetails: true,
   protectionDetails: true,
   // Team sorted by name: members added together share the same assignedAt.
-  assignments: { include: { user: true }, orderBy: { user: { name: 'asc' } } },
+  assignments: { include: { user: true }, orderBy: { user: { name: "asc" } } },
   // Photos always come with the history: one more query for all updates
   // together, not one per update, and the history is only loaded for the
   // detail page anyway.
   statusUpdates: {
     include: { author: true, photos: { orderBy: PHOTO_ORDER } },
-    orderBy: { createdAt: 'asc' },
+    orderBy: { createdAt: "asc" },
   },
-  comments: { include: { author: true }, orderBy: { createdAt: 'asc' } },
+  comments: { include: { author: true }, orderBy: { createdAt: "asc" } },
 } satisfies Prisma.OrderInclude;
 
 export type OrderWithRelations = Prisma.OrderGetPayload<{
@@ -65,7 +65,7 @@ export type LoadedOrder = Prisma.OrderGetPayload<object> &
 
 /** Translates the `orders` query filters into a Prisma `where`. */
 export function buildOrdersWhere(
-  args: Omit<OrdersArgs, 'skip' | 'take'>,
+  args: Omit<OrdersArgs, "skip" | "take">,
   now: Date,
 ): Prisma.OrderWhereInput {
   const conditions: Prisma.OrderWhereInput[] = [];
@@ -75,9 +75,9 @@ export function buildOrdersWhere(
   // Same rule as isOverdue() in order-rules.ts, expressed as a query so the
   // database does the filtering.
   if (args.overdue === true) {
-    conditions.push({ dueDate: { lt: now }, status: { not: 'DONE' } });
+    conditions.push({ dueDate: { lt: now }, status: { not: "DONE" } });
   } else if (args.overdue === false) {
-    conditions.push({ OR: [{ dueDate: { gte: now } }, { status: 'DONE' }] });
+    conditions.push({ OR: [{ dueDate: { gte: now } }, { status: "DONE" }] });
   }
   return { AND: conditions };
 }
@@ -105,8 +105,8 @@ export class OrdersService {
         { vessel: visibleVesselsWhere(actor, now) },
       ],
     };
-    const openWhere = { AND: [where, { status: { not: 'DONE' as const } }] };
-    const doneWhere = { AND: [where, { status: 'DONE' as const }] };
+    const openWhere = { AND: [where, { status: { not: "DONE" as const } }] };
+    const doneWhere = { AND: [where, { status: "DONE" as const }] };
 
     const openCount = await this.prisma.order.count({ where: openWhere });
     const page = splitOrderPage(skip, take, openCount);
@@ -115,13 +115,13 @@ export class OrdersService {
       this.prisma.order.findMany({
         where: openWhere,
         include,
-        orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
+        orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
         ...page.open,
       }),
       this.prisma.order.findMany({
         where: doneWhere,
         include,
-        orderBy: [{ dueDate: 'desc' }, { createdAt: 'desc' }],
+        orderBy: [{ dueDate: "desc" }, { createdAt: "desc" }],
         ...page.done,
       }),
     ]);
@@ -172,8 +172,8 @@ export class OrdersService {
 
       // The resolver already restricts this to project leads; checking here
       // too keeps the rule intact if the service is called from elsewhere.
-      if (creator.role !== 'PROJECT_LEAD') {
-        throw new ForbiddenException('Only project leads can create orders');
+      if (creator.role !== "PROJECT_LEAD") {
+        throw new ForbiddenException("Only project leads can create orders");
       }
 
       await this.checkTeamMembers(tx, input.teamIds, input.serviceType);
@@ -183,7 +183,7 @@ export class OrdersService {
           title: input.title,
           description: input.description,
           serviceType: input.serviceType,
-          status: 'PLANNED',
+          status: "PLANNED",
           shipyard: input.shipyard,
           berth: input.berth,
           areaSqm: input.areaSqm,
@@ -219,7 +219,7 @@ export class OrdersService {
           // The history starts with the order being planned.
           statusUpdates: {
             create: {
-              status: 'PLANNED',
+              status: "PLANNED",
               author: { connect: { id: creator.id } },
             },
           },
@@ -254,7 +254,7 @@ export class OrdersService {
 
       if (!canUpdateOrder(author, order)) {
         throw new ForbiddenException(
-          'Only the order’s team, project leads and the vessel’s team lead can update it',
+          "Only the order’s team, project leads and the vessel’s team lead can update it",
         );
       }
 
@@ -269,7 +269,7 @@ export class OrdersService {
       const statusChanges = input.status !== order.status;
       // A photo says what was done as well as a note does, and saves typing.
       if (!statusChanges && !input.note?.trim() && photoKeys.length === 0) {
-        errors.push('An update that keeps the status needs a note or photos');
+        errors.push("An update that keeps the status needs a note or photos");
       }
 
       const uploads =
@@ -327,13 +327,13 @@ export class OrdersService {
     input: AddOrderCommentInput,
     author: AuthUser,
   ): Promise<OrderWithRelations> {
-    if (author.role !== 'PROJECT_LEAD') {
-      throw new ForbiddenException('Only project leads can add comments');
+    if (author.role !== "PROJECT_LEAD") {
+      throw new ForbiddenException("Only project leads can add comments");
     }
     // @IsNotEmpty accepts "   ", so check for a blank text here.
     const text = input.text.trim();
     if (!text) {
-      throw new BadRequestException('A comment cannot be empty');
+      throw new BadRequestException("A comment cannot be empty");
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -373,7 +373,7 @@ export class OrdersService {
     return this.prisma.$transaction(async (tx) => {
       const order = await this.findOrderForTeamChange(tx, orderId, actor);
       await this.checkTeamMembers(tx, [userId], order.serviceType);
-      if (actor.role === 'TEAM_LEAD') {
+      if (actor.role === "TEAM_LEAD") {
         const thisWeek = weekStartOf(now);
         const planned = await tx.crewAssignment.findFirst({
           where: {
@@ -384,7 +384,7 @@ export class OrdersService {
         });
         if (!planned) {
           throw new BadRequestException(
-            'This worker is not planned on this vessel this week or next week',
+            "This worker is not planned on this vessel this week or next week",
           );
         }
       }
@@ -435,11 +435,11 @@ export class OrdersService {
       throw new NotFoundException(`Order ${orderId} not found`);
     }
     const mayChange =
-      actor.role === 'PROJECT_LEAD' ||
-      (actor.role === 'TEAM_LEAD' && order.vessel.teamLeadId === actor.id);
+      actor.role === "PROJECT_LEAD" ||
+      (actor.role === "TEAM_LEAD" && order.vessel.teamLeadId === actor.id);
     if (!mayChange) {
       throw new ForbiddenException(
-        'Only project leads, and team leads on their own vessels, can change the team',
+        "Only project leads, and team leads on their own vessels, can change the team",
       );
     }
     return order;
@@ -456,7 +456,7 @@ export class OrdersService {
 
     const missing = userIds.filter((id) => !users.some((u) => u.id === id));
     if (missing.length > 0) {
-      throw new NotFoundException(`User(s) not found: ${missing.join(', ')}`);
+      throw new NotFoundException(`User(s) not found: ${missing.join(", ")}`);
     }
     const unqualified = users.filter((user) => !canWorkOn(user, serviceType));
     if (unqualified.length > 0) {

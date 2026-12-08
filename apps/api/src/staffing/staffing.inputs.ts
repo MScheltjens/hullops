@@ -1,4 +1,4 @@
-import { Field, ID, InputType, Int } from '@nestjs/graphql';
+import { Field, ID, InputType, Int } from "@nestjs/graphql";
 import {
   ArrayUnique,
   IsArray,
@@ -9,8 +9,8 @@ import {
   Max,
   MaxLength,
   Min,
-} from 'class-validator';
-import { STAFFING_LIMITS } from './staffing-limits';
+} from "class-validator";
+import { STAFFING_LIMITS } from "./staffing-limits";
 
 /**
  * Rules that involve several fields (a Monday, named workers within the
@@ -23,12 +23,12 @@ export class SaveStaffingRequestInput {
   @IsNotEmpty()
   vesselId: string;
 
-  @Field({ description: 'The Monday of the week, as 2026-10-26' })
+  @Field({ description: "The Monday of the week, as 2026-10-26" })
   @IsString()
   weekStart: string;
 
   @Field(() => Int, {
-    description: 'Workers needed in total, including those asked for by name',
+    description: "Workers needed in total, including those asked for by name",
   })
   @IsInt()
   @Min(0)
@@ -37,7 +37,7 @@ export class SaveStaffingRequestInput {
 
   @Field(() => Int, {
     nullable: true,
-    description: 'How many actually worked, filled in afterwards',
+    description: "How many actually worked, filled in afterwards",
   })
   @IsOptional()
   @IsInt()
@@ -47,7 +47,7 @@ export class SaveStaffingRequestInput {
 
   @Field(() => [ID], {
     defaultValue: [],
-    description: 'Workers the foreman asked for by name',
+    description: "Workers the foreman asked for by name",
   })
   @IsArray()
   @ArrayUnique()

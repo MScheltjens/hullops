@@ -21,6 +21,8 @@
     "graphql": "^16.14.2"
   },
   "devDependencies": {
+    "@hullops/oxlint-config": "workspace:*",
+    "@hullops/tsconfig": "workspace:*",
     "@types/node": "^24.19.1",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",

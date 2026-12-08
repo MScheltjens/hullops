@@ -1,4 +1,4 @@
-import type { Role } from '../generated/prisma/client';
+import type { Role } from "../generated/prisma/client";
 
 /**
  * Rules about changing users, as plain functions: no database and no Nest,
@@ -7,9 +7,9 @@ import type { Role } from '../generated/prisma/client';
 
 /** The roles HR may create, change, deactivate and reset passwords for. */
 const HR_MANAGED_ROLES: readonly Role[] = [
-  'WORKER',
-  'TEAM_LEAD',
-  'PROJECT_LEAD',
+  "WORKER",
+  "TEAM_LEAD",
+  "PROJECT_LEAD",
 ];
 
 /**
@@ -19,8 +19,8 @@ const HR_MANAGED_ROLES: readonly Role[] = [
  * HR, or take over an admin's account by resetting its password.
  */
 export function canManageRole(actorRole: Role, role: Role): boolean {
-  if (actorRole === 'ADMIN') return true;
-  if (actorRole === 'HR') return HR_MANAGED_ROLES.includes(role);
+  if (actorRole === "ADMIN") return true;
+  if (actorRole === "HR") return HR_MANAGED_ROLES.includes(role);
   return false;
 }
 
@@ -41,10 +41,10 @@ export function validateUserChange(
 
   const errors: string[] = [];
   if (change.role !== undefined && change.role !== target.role) {
-    errors.push('You cannot change your own role');
+    errors.push("You cannot change your own role");
   }
   if (change.active === false) {
-    errors.push('You cannot deactivate yourself');
+    errors.push("You cannot deactivate yourself");
   }
   return errors;
 }
@@ -61,6 +61,6 @@ export function canSeeEmail(
 ): boolean {
   if (!viewer) return false;
   return (
-    viewer.id === user.id || viewer.role === 'ADMIN' || viewer.role === 'HR'
+    viewer.id === user.id || viewer.role === "ADMIN" || viewer.role === "HR"
   );
 }

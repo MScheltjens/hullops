@@ -1,4 +1,4 @@
-import { isMonday, parseDateOnly } from '../common/week';
+import { isMonday, parseDateOnly } from "../common/week";
 
 /**
  * Rules for a weekly staffing request, as a plain function: no database and
@@ -14,9 +14,9 @@ export function validateStaffingRequest(input: {
 
   const week = parseDateOnly(input.weekStart);
   if (!week) {
-    errors.push('weekStart must be a date like 2026-10-26');
+    errors.push("weekStart must be a date like 2026-10-26");
   } else if (!isMonday(week)) {
-    errors.push('weekStart must be a Monday');
+    errors.push("weekStart must be a Monday");
   }
 
   // Workers asked for by name are part of the total, so there can't be more

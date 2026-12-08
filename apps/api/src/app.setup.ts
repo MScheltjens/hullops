@@ -1,6 +1,6 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { Env } from './config/env';
+import { INestApplication, ValidationPipe } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { Env } from "./config/env";
 
 /**
  * App-wide setup that is not part of a module. It lives here, not in main.ts,
@@ -12,7 +12,7 @@ export function configureApp(app: INestApplication): void {
 
   // Browsers block requests from the web app (another origin) unless the API
   // allows that origin explicitly.
-  app.enableCors({ origin: config.get('CORS_ORIGINS', { infer: true }) });
+  app.enableCors({ origin: config.get("CORS_ORIGINS", { infer: true }) });
 
   // Validates GraphQL input types against their class-validator decorators.
   // `whitelist` drops any property that has no decorator.

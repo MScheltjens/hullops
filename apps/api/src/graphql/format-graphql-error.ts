@@ -1,4 +1,4 @@
-import type { GraphQLFormattedError } from 'graphql';
+import type { GraphQLFormattedError } from "graphql";
 
 /**
  * Error codes for HTTP statuses that Nest exceptions carry. Nest only gives
@@ -8,11 +8,11 @@ import type { GraphQLFormattedError } from 'graphql';
  * right.
  */
 const CODE_BY_STATUS: Record<number, string> = {
-  400: 'BAD_REQUEST',
-  401: 'UNAUTHENTICATED',
-  403: 'FORBIDDEN',
-  404: 'NOT_FOUND',
-  409: 'CONFLICT',
+  400: "BAD_REQUEST",
+  401: "UNAUTHENTICATED",
+  403: "FORBIDDEN",
+  404: "NOT_FOUND",
+  409: "CONFLICT",
 };
 
 /** The body of a Nest HttpException, which Nest puts in `extensions.originalError`. */
@@ -23,9 +23,9 @@ interface HttpExceptionBody {
 
 function isHttpExceptionBody(value: unknown): value is HttpExceptionBody {
   return (
-    typeof value === 'object' &&
+    typeof value === "object" &&
     value !== null &&
-    typeof (value as HttpExceptionBody).statusCode === 'number'
+    typeof (value as HttpExceptionBody).statusCode === "number"
   );
 }
 
@@ -50,11 +50,11 @@ export function formatGraphqlError(
 
   if (isHttpExceptionBody(originalError)) {
     const code =
-      CODE_BY_STATUS[originalError.statusCode] ?? extensions.code ?? 'ERROR';
+      CODE_BY_STATUS[originalError.statusCode] ?? extensions.code ?? "ERROR";
     if (Array.isArray(originalError.message)) {
       return {
         ...formatted,
-        message: 'Validation failed',
+        message: "Validation failed",
         extensions: {
           ...extensions,
           code,
@@ -65,12 +65,12 @@ export function formatGraphqlError(
     return { ...formatted, extensions: { ...extensions, code } };
   }
 
-  if (isProduction && extensions.code === 'INTERNAL_SERVER_ERROR') {
+  if (isProduction && extensions.code === "INTERNAL_SERVER_ERROR") {
     return {
-      message: 'Internal server error',
+      message: "Internal server error",
       locations: formatted.locations,
       path: formatted.path,
-      extensions: { code: 'INTERNAL_SERVER_ERROR' },
+      extensions: { code: "INTERNAL_SERVER_ERROR" },
     };
   }
 

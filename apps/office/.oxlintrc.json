@@ -1,14 +1,16 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc", "import", "unicorn"],
+  "extends": ["./node_modules/@hullops/oxlint-config/base.json"],
+  "plugins": ["react"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }],
-    "typescript/no-floating-promises": "error",
-    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
-    "import/no-default-export": "error",
-    "import/no-cycle": "error"
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ]
   },
   "overrides": [
     {

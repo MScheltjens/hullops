@@ -19,6 +19,8 @@ pnpm 12 monorepo (`apps/*`, `packages/*`), Node 24, TypeScript 6.0.3 pinned in e
 - `apps/api`: NestJS (CommonJS), GraphQL, Prisma 7, PostgreSQL (via the root `docker-compose.yml`)
 - `apps/office`: React 19 + Vite SPA for project leads (React Router, TanStack Query, Tailwind CSS v4, use-intl, Vitest). Plan: `docs/office-app-plan.md`.
 - `packages/graphql` (`@hullops/graphql`): the API contract for the clients: gql.tada documents, enums and input limits from `apps/api/src/schema.gql`. Decision: `docs/adr/0004-shared-graphql-contract.md`.
+- `packages/tsconfig` (`@hullops/tsconfig`): `base.json` (strictness, for every workspace) and `bundler.json` (web, office, packages; the API extends `base.json` only). Put a new compiler option here if it holds everywhere, in the workspace if it depends on the runtime.
+- `packages/oxlint-config` (`@hullops/oxlint-config`): `base.json` with the shared lint rules, extended by every oxlint workspace (`"extends": ["./node_modules/@hullops/oxlint-config/base.json"]`). Web uses ESLint for the Next.js rules and enables the same convention rules there.
 - `apps/web`: Next.js 16 App Router, TypeScript, Tailwind CSS v4. This Next.js version has breaking changes compared with older ones, so read `apps/web/AGENTS.md` and the docs in `apps/web/node_modules/next/dist/docs/` before writing Next.js code.
 
 ## Workflow: issues → branch → PR
@@ -40,6 +42,7 @@ Don't close issues, change milestones or edit acceptance criteria yourself; ask 
 - Code, comments and enum values are in English.
 - File names in kebab-case, named exports (except files a framework reads by name, e.g. Next.js's `page.tsx`), no import cycles; `pnpm lint` checks these in every app. In the API, a dot marks the Nest role (`order.model.ts`, `orders.service.ts`, `*.inputs.ts` for input types) and a hyphen joins words of a plain module (`order-rules.ts`).
 - Never commit `.env` files or secrets.
+- A commit that only reformats goes on its own and into `.git-blame-ignore-revs` (run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once locally).
 - Change the schema only through `prisma migrate dev`. Never edit migration files.
 - Write tests for new backend logic.
 - Use Context7 for up-to-date docs on Prisma 7 and Next.js 16.
@@ -50,7 +53,7 @@ Don't close issues, change milestones or edit acceptance criteria yourself; ask 
 pnpm install
 docker compose up -d                    # Postgres 16 (user/pass/db: hullops) + RustFS photo storage on :9000 (console :9001)
 pnpm -r lint                            # api, office: oxlint --type-aware; web: eslint
-pnpm -r format                          # Prettier (api: single quotes via its .prettierrc; web, office: defaults)
+pnpm -r format                          # Prettier with its defaults in every workspace (no config file)
 pnpm -r typecheck                       # api: tsc incl. tests; web: route types + tsc incl. translation completeness; office: tsc -b incl. translations
 pnpm -r test
 pnpm -r build

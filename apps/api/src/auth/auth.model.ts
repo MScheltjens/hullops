@@ -1,5 +1,5 @@
-import { Field, ObjectType } from '@nestjs/graphql';
-import { User } from '../users/user.model';
+import { Field, ObjectType } from "@nestjs/graphql";
+import { User } from "../users/user.model";
 
 @ObjectType()
 export class AuthPayload {
@@ -9,7 +9,7 @@ export class AuthPayload {
   })
   accessToken: string;
 
-  @Field({ description: 'After this moment, log in again' })
+  @Field({ description: "After this moment, log in again" })
   expiresAt: Date;
 
   @Field(() => User)
@@ -18,10 +18,10 @@ export class AuthPayload {
 
 @ObjectType({
   description:
-    'A cookie session for browser apps: the token is in an httpOnly cookie, never in this answer',
+    "A cookie session for browser apps: the token is in an httpOnly cookie, never in this answer",
 })
 export class SessionPayload {
-  @Field({ description: 'After this moment, log in again' })
+  @Field({ description: "After this moment, log in again" })
   expiresAt: Date;
 
   @Field(() => User)

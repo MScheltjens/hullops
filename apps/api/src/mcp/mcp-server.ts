@@ -1,6 +1,6 @@
-import { McpServer } from '@modelcontextprotocol/server';
-import type { AuthUser } from '../auth/auth-context';
-import { registerPingTool } from './tools/ping.tool';
+import { McpServer } from "@modelcontextprotocol/server";
+import type { AuthUser } from "../auth/auth-context";
+import { registerPingTool } from "./tools/ping.tool";
 
 /**
  * The HullOps MCP server for one request and one user.
@@ -12,7 +12,7 @@ import { registerPingTool } from './tools/ping.tool';
  */
 export function createHullOpsMcpServer(user: AuthUser): McpServer {
   const server = new McpServer(
-    { name: 'hullops', version: '0.1.0' },
+    { name: "hullops", version: "0.1.0" },
     { capabilities: { tools: {} } },
   );
   registerPingTool(server, user);

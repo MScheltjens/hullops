@@ -3,14 +3,14 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import type { AuthUser } from '../auth/auth-context';
-import type { Prisma } from '../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
-import { visibleVesselsWhere } from '../vessels/vessel-scope';
-import type { SaveStaffingRequestInput } from './staffing.inputs';
-import { validateStaffingRequest } from './staffing-rules';
-import { isMonday, parseDateOnly } from '../common/week';
+} from "@nestjs/common";
+import type { AuthUser } from "../auth/auth-context";
+import type { Prisma } from "../generated/prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
+import { visibleVesselsWhere } from "../vessels/vessel-scope";
+import type { SaveStaffingRequestInput } from "./staffing.inputs";
+import { validateStaffingRequest } from "./staffing-rules";
+import { isMonday, parseDateOnly } from "../common/week";
 
 /** Everything a StaffingRequest response can contain, loaded in one query. */
 export const STAFFING_INCLUDE = {
@@ -18,7 +18,7 @@ export const STAFFING_INCLUDE = {
   enteredBy: true,
   requestedWorkers: {
     include: { user: true },
-    orderBy: { user: { name: 'asc' } },
+    orderBy: { user: { name: "asc" } },
   },
 } satisfies Prisma.StaffingRequestInclude;
 
@@ -38,13 +38,13 @@ export class StaffingService {
     const week = parseDateOnly(weekStart);
     if (!week || !isMonday(week)) {
       throw new BadRequestException(
-        'weekStart must be a Monday, written like 2026-10-26',
+        "weekStart must be a Monday, written like 2026-10-26",
       );
     }
     return this.prisma.staffingRequest.findMany({
       where: { weekStart: week, vessel: visibleVesselsWhere(actor, now) },
       include: STAFFING_INCLUDE,
-      orderBy: { vessel: { name: 'asc' } },
+      orderBy: { vessel: { name: "asc" } },
     });
   }
 
@@ -60,9 +60,9 @@ export class StaffingService {
     // checking here too keeps the rule intact if the service is called from
     // elsewhere. A team lead may only enter requests for his own vessel,
     // which is checked below once the vessel is loaded.
-    if (actor.role !== 'PROJECT_LEAD' && actor.role !== 'TEAM_LEAD') {
+    if (actor.role !== "PROJECT_LEAD" && actor.role !== "TEAM_LEAD") {
       throw new ForbiddenException(
-        'Only project leads and team leads can enter staffing requests',
+        "Only project leads and team leads can enter staffing requests",
       );
     }
     const errors = validateStaffingRequest(input);
@@ -85,9 +85,9 @@ export class StaffingService {
       if (!vessel) {
         throw new NotFoundException(`Vessel ${input.vesselId} not found`);
       }
-      if (actor.role === 'TEAM_LEAD' && vessel.teamLeadId !== actor.id) {
+      if (actor.role === "TEAM_LEAD" && vessel.teamLeadId !== actor.id) {
         throw new ForbiddenException(
-          'A team lead can only enter requests for his own vessels',
+          "A team lead can only enter requests for his own vessels",
         );
       }
 
@@ -100,13 +100,13 @@ export class StaffingService {
         );
         if (missing.length > 0) {
           throw new NotFoundException(
-            `User(s) not found: ${missing.join(', ')}`,
+            `User(s) not found: ${missing.join(", ")}`,
           );
         }
         // Only active workers can be asked for: project leads and
         // administrators don't work on the vessels.
         const ineligible = users.filter(
-          (u) => u.role !== 'WORKER' || !u.active,
+          (u) => u.role !== "WORKER" || !u.active,
         );
         if (ineligible.length > 0) {
           throw new BadRequestException(

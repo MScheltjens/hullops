@@ -3,13 +3,13 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import type { AuthUser } from '../auth/auth-context';
-import type { Prisma } from '../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
-import { visibleVesselsWhere } from '../vessels/vessel-scope';
-import type { PlanCrewMembersInput } from './crew.inputs';
-import { isMonday, parseDateOnly } from '../common/week';
+} from "@nestjs/common";
+import type { AuthUser } from "../auth/auth-context";
+import type { Prisma } from "../generated/prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
+import { visibleVesselsWhere } from "../vessels/vessel-scope";
+import type { PlanCrewMembersInput } from "./crew.inputs";
+import { isMonday, parseDateOnly } from "../common/week";
 
 export const CREW_INCLUDE = {
   user: true,
@@ -25,7 +25,7 @@ function parseWeekStart(value: string): Date {
   const week = parseDateOnly(value);
   if (!week || !isMonday(week)) {
     throw new BadRequestException(
-      'weekStart must be a Monday, written like 2026-10-26',
+      "weekStart must be a Monday, written like 2026-10-26",
     );
   }
   return week;
@@ -37,8 +37,8 @@ function parseWeekStart(value: string): Date {
  * elsewhere, like the other services do.
  */
 function requireProjectLead(actor: AuthUser): void {
-  if (actor.role !== 'PROJECT_LEAD') {
-    throw new ForbiddenException('Only project leads can plan the crew');
+  if (actor.role !== "PROJECT_LEAD") {
+    throw new ForbiddenException("Only project leads can plan the crew");
   }
 }
 
@@ -61,7 +61,7 @@ export class CrewService {
         vessel: visibleVesselsWhere(actor, now),
       },
       include: CREW_INCLUDE,
-      orderBy: [{ vessel: { name: 'asc' } }, { user: { name: 'asc' } }],
+      orderBy: [{ vessel: { name: "asc" } }, { user: { name: "asc" } }],
     });
   }
 
@@ -89,11 +89,11 @@ export class CrewService {
       const users = await tx.user.findMany({ where: { id: { in: userIds } } });
       const missing = userIds.filter((id) => !users.some((u) => u.id === id));
       if (missing.length > 0) {
-        throw new NotFoundException(`User(s) not found: ${missing.join(', ')}`);
+        throw new NotFoundException(`User(s) not found: ${missing.join(", ")}`);
       }
       // Team leads have their vessels through Vessel.teamLead, and the
       // office doesn't work on the vessels; only workers are planned.
-      const ineligible = users.filter((u) => u.role !== 'WORKER' || !u.active);
+      const ineligible = users.filter((u) => u.role !== "WORKER" || !u.active);
       if (ineligible.length > 0) {
         throw new BadRequestException(
           ineligible.map((u) => `${u.name} is not an active worker`),

@@ -1,4 +1,4 @@
-import { Client } from 'pg';
+import { Client } from "pg";
 
 /**
  * Counts the SQL statements the app sends to the database while `run` runs.
@@ -18,11 +18,11 @@ export async function countQueries<T>(
   proto.query = function (this: Client, ...args: unknown[]) {
     const first = args[0];
     const text =
-      typeof first === 'string'
+      typeof first === "string"
         ? first
-        : ((first as { text?: string } | undefined)?.text ?? '');
+        : ((first as { text?: string } | undefined)?.text ?? "");
     if (!/^\s*(BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE)/i.test(text)) {
-      queries.push(text.replace(/\s+/g, ' ').trim());
+      queries.push(text.replace(/\s+/g, " ").trim());
     }
     return original.apply(this, args);
   };

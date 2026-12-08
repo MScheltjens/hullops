@@ -1,6 +1,6 @@
-import { Kind } from 'graphql';
-import type { GraphQLResolveInfo, SelectionSetNode } from 'graphql';
-import type { Prisma } from '../generated/prisma/client';
+import { Kind } from "graphql";
+import type { GraphQLResolveInfo, SelectionSetNode } from "graphql";
+import type { Prisma } from "../generated/prisma/client";
 
 /**
  * Loading only what a query asks for.
@@ -15,8 +15,8 @@ import type { Prisma } from '../generated/prisma/client';
 
 /** Photos of one update are created together, so the id breaks the tie. */
 export const PHOTO_ORDER = [
-  { createdAt: 'asc' },
-  { id: 'asc' },
+  { createdAt: "asc" },
+  { id: "asc" },
 ] satisfies Prisma.PhotoOrderByWithRelationInput[];
 
 /** The names of the fields requested directly under the field being resolved. */
@@ -44,32 +44,32 @@ export function orderIncludeFor(
 ): Prisma.OrderInclude {
   const include: Prisma.OrderInclude = {};
   // viewerCanUpdate is decided from the team and the vessel's team lead.
-  const needsPermission = fields.has('viewerCanUpdate');
-  if (fields.has('vessel') || needsPermission) include.vessel = true;
-  if (fields.has('createdBy')) include.createdBy = true;
-  if (fields.has('cleaningDetails')) include.cleaningDetails = true;
-  if (fields.has('protectionDetails')) include.protectionDetails = true;
-  if (fields.has('team') || needsPermission) {
+  const needsPermission = fields.has("viewerCanUpdate");
+  if (fields.has("vessel") || needsPermission) include.vessel = true;
+  if (fields.has("createdBy")) include.createdBy = true;
+  if (fields.has("cleaningDetails")) include.cleaningDetails = true;
+  if (fields.has("protectionDetails")) include.protectionDetails = true;
+  if (fields.has("team") || needsPermission) {
     // One shape for both uses, so LoadedOrder stays a single type.
     // Team sorted by name: members added together share the same assignedAt.
     include.assignments = {
       include: { user: true },
-      orderBy: { user: { name: 'asc' } },
+      orderBy: { user: { name: "asc" } },
     };
   }
-  if (fields.has('history')) {
+  if (fields.has("history")) {
     // Same shape as ORDER_INCLUDE, photos included (see there).
     include.statusUpdates = {
       include: { author: true, photos: { orderBy: PHOTO_ORDER } },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
     };
   }
-  if (fields.has('comments')) {
+  if (fields.has("comments")) {
     include.comments = {
       include: { author: true },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
     };
-  } else if (fields.has('commentCount')) {
+  } else if (fields.has("commentCount")) {
     // Just the number: the database counts, the comments aren't sent.
     include._count = { select: { comments: true } };
   }

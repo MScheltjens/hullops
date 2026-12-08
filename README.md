@@ -84,6 +84,7 @@ This is not built yet; see the [Roadmap](#roadmap).
 | Web ([`apps/web`](apps/web)) | Next.js 16 (App Router, Server Actions), React 19, Tailwind CSS v4, next-intl (English/German) |
 | Office ([`apps/office`](apps/office)) | React 19 + Vite single-page app, React Router, TanStack Query, Tailwind CSS v4, use-intl; in progress |
 | Shared ([`packages/graphql`](packages/graphql)) | The API contract for the clients: query types via gql.tada, enums and input limits from the API's schema |
+| Shared config ([`packages/tsconfig`](packages/tsconfig), [`packages/oxlint-config`](packages/oxlint-config)) | One level of TypeScript strictness and one set of lint rules for every workspace |
 | Tooling | pnpm workspaces, TypeScript 6 (all workspaces; 7 has no compiler API for gql.tada yet), Jest, Vitest, oxlint / ESLint, GitHub Actions |
 
 ## Getting started
@@ -114,7 +115,7 @@ Then open:
 The repo includes settings for VS Code and Cursor in [`.vscode/`](.vscode). When you open the project, the editor suggests the recommended extensions:
 
 - **Language support:** Prisma, GraphQL, Tailwind CSS
-- **Linting and formatting:** ESLint for the web app, Oxc (oxlint) for the API, and Prettier, which formats on save
+- **Linting and formatting:** Oxc (oxlint) for the API, the office app and the packages, with shared rules; ESLint for the web app, for the Next.js rules; Prettier with its defaults everywhere, which formats on save
 - **Jest:** reruns the API's unit tests for the files you save and shows ✓ and ✗ next to each test
 - **Tooling:** Docker containers, GitHub Actions, `.env` highlighting
 
@@ -129,7 +130,9 @@ hullops/
 │   ├── web/            Next.js frontend; see apps/web/README.md
 │   └── office/         React + Vite desktop app for project leads; see apps/office/README.md
 ├── packages/
-│   └── graphql/        @hullops/graphql, the API contract shared by the clients; see packages/graphql/README.md
+│   ├── graphql/        @hullops/graphql, the API contract shared by the clients; see packages/graphql/README.md
+│   ├── tsconfig/       @hullops/tsconfig, the shared TypeScript settings
+│   └── oxlint-config/  @hullops/oxlint-config, the shared lint rules
 ├── .github/workflows/  CI
 ├── .vscode/            editor settings and recommended extensions
 └── docker-compose.yml  local Postgres

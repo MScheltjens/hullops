@@ -1,4 +1,4 @@
-import { Field, ID, InputType } from '@nestjs/graphql';
+import { Field, ID, InputType } from "@nestjs/graphql";
 import {
   ArrayMaxSize,
   ArrayNotEmpty,
@@ -6,12 +6,12 @@ import {
   IsArray,
   IsNotEmpty,
   IsString,
-} from 'class-validator';
-import { STAFFING_LIMITS } from './staffing-limits';
+} from "class-validator";
+import { STAFFING_LIMITS } from "./staffing-limits";
 
 @InputType()
 export class PlanCrewMembersInput {
-  @Field({ description: 'The Monday of the week, as 2026-10-26' })
+  @Field({ description: "The Monday of the week, as 2026-10-26" })
   @IsString()
   weekStart: string;
 
@@ -21,7 +21,7 @@ export class PlanCrewMembersInput {
   vesselId: string;
 
   @Field(() => [ID], {
-    description: 'The workers to put on the vessel; one tap can plan several',
+    description: "The workers to put on the vessel; one tap can plan several",
   })
   @IsArray()
   @ArrayNotEmpty()

@@ -1,5 +1,5 @@
-import { config } from 'dotenv';
-import { Client } from 'pg';
+import { config } from "dotenv";
+import { Client } from "pg";
 
 /**
  * The e2e tests never touch the development database. They use a database
@@ -12,11 +12,11 @@ export function testDatabaseUrl(): string {
   config({ quiet: true });
   const base = process.env.DATABASE_URL;
   if (!base) {
-    throw new Error('DATABASE_URL is not set (see apps/api/.env.example)');
+    throw new Error("DATABASE_URL is not set (see apps/api/.env.example)");
   }
   const url = new URL(base);
   const name = url.pathname.slice(1);
-  if (!name.endsWith('_test')) {
+  if (!name.endsWith("_test")) {
     url.pathname = `/${name}_test`;
   }
   return url.toString();
@@ -27,12 +27,12 @@ export async function ensureDatabaseExists(databaseUrl: string): Promise<void> {
   const url = new URL(databaseUrl);
   const name = url.pathname.slice(1);
   // CREATE DATABASE has to run while connected to another database.
-  url.pathname = '/postgres';
+  url.pathname = "/postgres";
   const client = new Client({ connectionString: url.toString() });
   await client.connect();
   try {
     const { rowCount } = await client.query(
-      'SELECT 1 FROM pg_database WHERE datname = $1',
+      "SELECT 1 FROM pg_database WHERE datname = $1",
       [name],
     );
     if (rowCount === 0) {

@@ -1,0 +1,30 @@
+{
+  "name": "@hullops/playwright-config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What the client apps' browser tests share: an own seeded database, the API as a web server, run settings and the seed users.",
+  "type": "module",
+  "exports": {
+    "./config": "./src/config.ts",
+    "./seed-users": "./src/seed-users.ts"
+  },
+  "scripts": {
+    "lint": "oxlint --type-aware src/",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@playwright/test": "*"
+  },
+  "devDependencies": {
+    "@hullops/oxlint-config": "workspace:*",
+    "@hullops/tsconfig": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:"
+  }
+}

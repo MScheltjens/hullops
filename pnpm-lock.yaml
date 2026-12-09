@@ -164,6 +164,9 @@ settings:
 
 catalogs:
   default:
+    '@playwright/test':
+      specifier: 1.65.1
+      version: 1.65.1
     '@testing-library/jest-dom':
       specifier: ^8.0.0
       version: 8.0.0
@@ -408,12 +411,18 @@ importers:
       '@hullops/oxlint-config':
         specifier: workspace:*
         version: link:../../packages/oxlint-config
+      '@hullops/playwright-config':
+        specifier: workspace:*
+        version: link:../../packages/playwright-config
       '@hullops/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@hullops/vitest-config':
         specifier: workspace:*
         version: link:../../packages/vitest-config
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.65.1
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1)
@@ -493,11 +502,14 @@ importers:
         specifier: ^0.0.1
         version: 0.0.1
     devDependencies:
+      '@hullops/playwright-config':
+        specifier: workspace:*
+        version: link:../../packages/playwright-config
       '@hullops/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@playwright/test':
-        specifier: 1.65.1
+        specifier: 'catalog:'
         version: 1.65.1
       '@tailwindcss/postcss':
         specifier: ^4
@@ -574,6 +586,33 @@ importers:
         version: 5.1.2(@types/node@24.19.1)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.9(@types/node@24.19.1)(graphql@16.14.2)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1))(vite@8.4.1)
 
   packages/oxlint-config: {}
+
+  packages/playwright-config:
+    devDependencies:
+      '@hullops/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@hullops/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.65.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2009
+      prettier:
+        specifier: 'catalog:'
+        version: 3.10.2
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
 
   packages/tsconfig: {}
 

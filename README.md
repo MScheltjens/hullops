@@ -84,6 +84,7 @@ This is not built yet; see the [Roadmap](#roadmap).
 | Web ([`apps/web`](apps/web)) | Next.js 16 (App Router, Server Actions), React 19, Tailwind CSS v4, next-intl (English/German) |
 | Office ([`apps/office`](apps/office)) | React 19 + Vite single-page app, React Router, TanStack Query, Tailwind CSS v4, use-intl; in progress |
 | Shared ([`packages/graphql`](packages/graphql)) | The API contract for the clients: query types via gql.tada, enums and input limits from the API's schema |
+| Shared vocabulary ([`packages/vocabulary`](packages/vocabulary)) | The English and German words for roles, statuses, service types, protection kinds and materials, the same in both clients |
 | Shared UI ([`packages/ui`](packages/ui)) | Design tokens (colours, Geist, dark mode) and basic components for both clients |
 | Shared config ([`packages/tsconfig`](packages/tsconfig), [`packages/oxlint-config`](packages/oxlint-config), [`packages/vitest-config`](packages/vitest-config)) | One level of TypeScript strictness, one set of lint rules and one test setup for every workspace; one version per dependency (pnpm catalog) |
 | Tooling | pnpm workspaces, TypeScript 6 (all workspaces; 7 has no compiler API for gql.tada yet), Jest, Vitest, oxlint / ESLint, GitHub Actions |
@@ -135,7 +136,8 @@ hullops/
 │   ├── tsconfig/       @hullops/tsconfig, the shared TypeScript settings
 │   ├── oxlint-config/  @hullops/oxlint-config, the shared lint rules
 │   ├── vitest-config/  @hullops/vitest-config, the shared test setup for React components
-│   └── ui/             @hullops/ui, the shared look: design tokens and basic components
+│   ├── ui/             @hullops/ui, the shared look: design tokens and basic components
+│   └── vocabulary/     @hullops/vocabulary, the EN/DE labels of the API's enums
 ├── .github/workflows/  CI
 ├── .vscode/            editor settings and recommended extensions
 └── docker-compose.yml  local Postgres

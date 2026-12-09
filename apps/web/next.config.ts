@@ -4,7 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const nextConfig: NextConfig = {
   // The shared packages ship TypeScript source, not built JavaScript, so
   // Next.js compiles it like the app's own code.
-  transpilePackages: ["@hullops/graphql", "@hullops/ui"],
+  transpilePackages: ["@hullops/graphql", "@hullops/ui", "@hullops/vocabulary"],
   // Cache-Control tells the browser and the CDN how long they may keep a file.
   // Pages and API answers are never cached (they are per user and must be
   // fresh), and Next.js already caches its hashed JavaScript and CSS for a

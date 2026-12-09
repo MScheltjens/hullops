@@ -55,6 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <NextIntlClientProvider
           messages={{
             status: messages.status,
+            enums: messages.enums,
             login: messages.login,
             orderForm: messages.orderForm,
             comments: messages.comments,

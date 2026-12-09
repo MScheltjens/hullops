@@ -26,7 +26,8 @@ const BUTTON_ID = "preferences-button";
  */
 export async function PreferencesMenu({ user }: { user: CurrentUser }) {
   const t = await getTranslations("nav");
-  const role = t(`roles.${user.role}`);
+  const tEnums = await getTranslations("enums");
+  const role = tEnums(`role.${user.role}`);
 
   return (
     <>

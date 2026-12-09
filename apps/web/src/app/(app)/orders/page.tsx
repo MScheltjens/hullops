@@ -70,6 +70,7 @@ export default async function OrdersPage({
   });
 
   const t = await getTranslations("orders");
+  const tEnums = await getTranslations("enums");
   const format = await getFormatter();
 
   return (
@@ -95,7 +96,7 @@ export default async function OrdersPage({
           <option value="">{t("filters.all")}</option>
           {STATUS_FLOW.map((s) => (
             <option key={s} value={s}>
-              {t(`status.${s}`)}
+              {tEnums(`orderStatus.${s}`)}
             </option>
           ))}
         </Filter>
@@ -107,7 +108,7 @@ export default async function OrdersPage({
           <option value="">{t("filters.all")}</option>
           {SERVICE_TYPES.map((s) => (
             <option key={s} value={s}>
-              {t(`serviceType.${s}`)}
+              {tEnums(`serviceType.${s}`)}
             </option>
           ))}
         </Filter>
@@ -148,7 +149,7 @@ export default async function OrdersPage({
                   <div className="flex items-start justify-between gap-3">
                     <span className="font-medium">{order.title}</span>
                     <StatusBadge status={order.status}>
-                      {t(`status.${order.status}`)}
+                      {tEnums(`orderStatus.${order.status}`)}
                     </StatusBadge>
                   </div>
                   <div className="text-sm text-ink-muted">
@@ -157,7 +158,7 @@ export default async function OrdersPage({
                       .join(" · ")}
                   </div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span>{t(`serviceType.${order.serviceType}`)}</span>
+                    <span>{tEnums(`serviceType.${order.serviceType}`)}</span>
                     <span className="whitespace-nowrap">
                       {t("columns.due")}{" "}
                       {format.dateTime(new Date(order.dueDate), {
@@ -232,11 +233,11 @@ export default async function OrdersPage({
                     </td>
                     <td className="px-4 py-3">{order.vessel.name}</td>
                     <td className="px-4 py-3">
-                      {t(`serviceType.${order.serviceType}`)}
+                      {tEnums(`serviceType.${order.serviceType}`)}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={order.status}>
-                        {t(`status.${order.status}`)}
+                        {tEnums(`orderStatus.${order.status}`)}
                       </StatusBadge>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">

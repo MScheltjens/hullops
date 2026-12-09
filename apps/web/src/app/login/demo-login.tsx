@@ -12,7 +12,7 @@ import { demoLogin, type LoginState } from "./actions";
  */
 export function DemoLogin({ roles }: { roles: readonly Role[] }) {
   const t = useTranslations("login");
-  const roleLabels = useTranslations("admin.roles");
+  const roleLabels = useTranslations("enums.role");
   const [state, formAction, pending] = useActionState<LoginState, FormData>(
     demoLogin,
     {},

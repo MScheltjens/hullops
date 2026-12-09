@@ -12,6 +12,7 @@ import { createUser, type CreateUserState } from "./actions";
 /** `roles`: the roles the logged-in user may create (HR gets fewer than admins). */
 export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
   const t = useTranslations("admin");
+  const tEnums = useTranslations("enums");
   const [state, formAction, pending] = useActionState<
     CreateUserState,
     FormData
@@ -73,7 +74,7 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
         >
           {roles.map((role) => (
             <option key={role} value={role}>
-              {t(`roles.${role}`)}
+              {tEnums(`role.${role}`)}
             </option>
           ))}
         </select>
@@ -94,7 +95,7 @@ export function CreateUserForm({ roles }: { roles: readonly Role[] }) {
               value={type}
               defaultChecked={chosenAreas.has(type)}
             />
-            {t(`serviceTypeNames.${type}`)}
+            {tEnums(`serviceType.${type}`)}
           </label>
         ))}
       </fieldset>

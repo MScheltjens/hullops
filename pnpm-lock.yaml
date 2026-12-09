@@ -380,6 +380,9 @@ importers:
       '@hullops/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@hullops/vocabulary':
+        specifier: workspace:*
+        version: link:../../packages/vocabulary
       '@tanstack/react-query':
         specifier: ^5.108.6
         version: 5.108.6(@types/react@19.3.0)(react@19.3.1)
@@ -471,6 +474,9 @@ importers:
       '@hullops/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@hullops/vocabulary':
+        specifier: workspace:*
+        version: link:../../packages/vocabulary
       next:
         specifier: 16.3.8
         version: 16.3.8(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.1)(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -640,6 +646,37 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1(@noble/hashes@1.8.0)
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2009
+      prettier:
+        specifier: 'catalog:'
+        version: 3.10.2
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.1)(jsdom@31.0.1(@noble/hashes@1.8.0))(msw@3.0.9(@types/node@24.19.1)(graphql@16.14.2)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1))(vite@8.4.1)
+
+  packages/vocabulary:
+    dependencies:
+      '@hullops/graphql':
+        specifier: workspace:*
+        version: link:../graphql
+    devDependencies:
+      '@hullops/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@hullops/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
       oxlint:
         specifier: 'catalog:'
         version: 1.96.0(oxlint-tsgolint@7.0.2009)

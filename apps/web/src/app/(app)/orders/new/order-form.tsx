@@ -18,6 +18,7 @@ export interface VesselOption {
 
 export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
   const t = useTranslations("orderForm");
+  const tEnums = useTranslations("enums");
   const [state, formAction, pending] = useActionState<
     CreateOrderState,
     FormData
@@ -135,7 +136,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
         >
           {SERVICE_TYPES.map((type) => (
             <option key={type} value={type}>
-              {t(`serviceTypes.${type}`)}
+              {tEnums(`serviceType.${type}`)}
             </option>
           ))}
         </select>
@@ -177,7 +178,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
             >
               {PROTECTION_KINDS.map((k) => (
                 <option key={k} value={k}>
-                  {t(`kinds.${k}`)}
+                  {tEnums(`protectionKind.${k}`)}
                 </option>
               ))}
             </select>
@@ -208,7 +209,7 @@ export function OrderForm({ vessels }: { vessels: VesselOption[] }) {
                   value={material}
                   defaultChecked={chosenMaterials.has(material)}
                 />
-                {t(`materialNames.${material}`)}
+                {tEnums(`material.${material}`)}
               </label>
             ))}
           </fieldset>

@@ -147,6 +147,8 @@ English (default) and German, via [use-intl](https://next-intl.dev/docs/environm
 
 Tests are `src/**/*.test.{ts,tsx}` and run in jsdom with Testing Library, set up by [`@hullops/vitest-config`](../../packages/vitest-config/README.md); [`src/test/setup.ts`](src/test/setup.ts) adds this app's MSW server. Vitest runs without globals, so import `describe`, `it` and `expect` from `vitest`.
 
+**Browser tests** ([`e2e/`](e2e/), Playwright, `*.e2e.ts`, `pnpm test:e2e`) run the real thing: [`playwright.config.ts`](playwright.config.ts) starts the API on port 4200 against its own `hullops_office_e2e` database (reset to the demo seed every run) and this app's production build through `vite preview` on 4174, whose `/graphql` proxy stands in for the Vercel rewrite. They use a desktop Chromium and log in through the real form as seed users (`SEED_USERS` from [`@hullops/playwright-config`](../../packages/playwright-config/README.md)). So far they cover the session: a project lead logs in, works in German, reloads and logs out; a worker is pointed to the mobile app. Each feature extends the happy path with its own step.
+
 The API is mocked with [Mock Service Worker](https://mswjs.io) ([`src/test/msw.ts`](src/test/msw.ts)). It intercepts the app's own fetch calls, so `request()`, graphql-request and the error mapping run as in the app; only the API's answer is made up. A request no test mocked fails the test.
 
 ```tsx

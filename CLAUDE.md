@@ -22,6 +22,7 @@ pnpm 12 monorepo (`apps/*`, `packages/*`), Node 24, TypeScript 6.0.3 pinned in e
 - `packages/tsconfig` (`@hullops/tsconfig`): `base.json` (strictness) and a preset per kind of workspace: `react.json` (office, ui, vitest-config), `next.json` (web), `library.json` (graphql, vocabulary), `nest.json` (api). A workspace extends one preset and keeps only its own relative paths, `types` and plugins. A new option goes into `base.json` if it holds everywhere, into a preset if it holds for that kind of workspace.
 - `packages/ui` (`@hullops/ui`): the shared look: semantic colour tokens in a Tailwind v4 theme (`theme.css`, light and dark) and framework-neutral components (`Button`/`buttonClass`, `TextField`, `Alert`, `StatusScreen`). Decision: `docs/adr/0006-shared-design-tokens.md`.
 - `packages/vocabulary` (`@hullops/vocabulary`): the EN/DE labels of the API's enums (role, serviceType, orderStatus, protectionKind, material), merged into each app's messages as `enums`. Decision: `docs/adr/0007-shared-vocabulary.md`.
+- `packages/playwright-config` (`@hullops/playwright-config`): what the apps' browser tests share (own seeded database, the API as web server, run settings, seed users).
 - `packages/vitest-config` (`@hullops/vitest-config`): the React test preset (jsdom, jest-dom matchers, cleanup) for office and ui, merged with `mergeConfig`; matcher types via `"types": ["@hullops/vitest-config/jest-dom"]`.
 - `packages/oxlint-config` (`@hullops/oxlint-config`): `base.json` with the shared lint rules, and `node.json` and `react.json` built on it; every oxlint workspace extends exactly one (`"extends": ["./node_modules/@hullops/oxlint-config/react.json"]`) and adds only its own exceptions and folder rules. Web uses ESLint for the Next.js rules and enables the same convention rules there.
 - `apps/web`: Next.js 16 App Router, TypeScript, Tailwind CSS v4. This Next.js version has breaking changes compared with older ones, so read `apps/web/AGENTS.md` and the docs in `apps/web/node_modules/next/dist/docs/` before writing Next.js code.
@@ -71,6 +72,7 @@ pnpm --filter api test -- src/app.controller.spec.ts   # single file
 pnpm --filter api test -- -t "should return"           # by test name
 pnpm --filter api test:e2e               # uses <db>_test (e.g. hullops_test), created and migrated automatically
 pnpm --filter web test:e2e               # Playwright: API :4100 + web build :3100 on <db>_e2e, reset to the seed each run
+pnpm --filter office test:e2e            # Playwright: API :4200 + office build (vite preview) :4174 on <db>_office_e2e
 
 # Prisma (from apps/api)
 pnpm exec prisma migrate dev --name <name>
@@ -82,7 +84,7 @@ The API's image (`apps/api/Dockerfile`) copies only `apps/api` and the workspace
 
 Vercel builds web and office as two projects; each `vercel.json` skips the build when nothing it depends on changed (`scripts/vercel-ignore-build.sh`).
 
-CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma migrate deploy` → lint → test → build against a Postgres service. A separate `e2e` job runs the Playwright tests inside Playwright's container image (browser preinstalled; its tag must match `@playwright/test`, which is pinned exactly in `apps/web/package.json`) and uploads the report on failure.
+CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma migrate deploy` → lint → test → build against a Postgres service. A separate `e2e` job runs both apps' Playwright tests inside Playwright's container image (browser preinstalled; its tag must match `@playwright/test`, which is pinned exactly in the catalog) and uploads the reports on failure.
 
 ## Prisma 7 notes
 
@@ -149,7 +151,10 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 - i18n with use-intl: add every string to both `messages/en.json` and `messages/de.json`; `pnpm typecheck` fails if German misses a key (`src/shared/i18n/messages.ts`).
 - Tests are `src/**/*.test.{ts,tsx}` (Vitest, jsdom, no globals: import from `vitest`). Mock the API with MSW (`src/test/msw.ts`): `api.query(DOCUMENT, …)` with the real document (named, so MSW can match it), `apiErrorResponse(code)`, `loggedInAs()`/`loggedOut()` for `me`. Render pages with `renderApp(path)` (`src/test/render-app.tsx`), which wires everything as `main.tsx` does. Unmocked requests fail the test.
 
-## Browser tests (`apps/web/e2e/`)
+## Browser tests (`apps/web/e2e/`, `apps/office/e2e/`)
+
+- What both suites share is `@hullops/playwright-config`: `apiServer()` (the API on a freshly seeded database), `e2eDatabaseUrl(suffix)` (an own database per app), `baseConfig` and `SEED_USERS`. Each app's `playwright.config.ts` adds only its web server, browser and ports.
+- Office's happy path (`apps/office/e2e/session.e2e.ts`) covers the session so far; extend it with each office feature (#97).
 
 - Playwright files are `*.e2e.ts` (Vitest picks up every `*.spec.ts`). `next build` type-checks them, so a broken test file stops the web server from starting.
 - Tests start logged in: `test.use({ storageState: authFile("projectLead") })`. Seed users and `authFile` live in `e2e/auth.ts`, because a test file may not import another test file (`auth.setup.e2e.ts`).

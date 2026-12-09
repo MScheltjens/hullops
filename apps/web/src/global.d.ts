@@ -1,3 +1,4 @@
+import type { Vocabulary } from "@hullops/vocabulary/vocabulary";
 import type messages from "../messages/en.json";
 import type { AppLocale } from "./i18n/locales";
 
@@ -7,6 +8,7 @@ import type { AppLocale } from "./i18n/locales";
 declare module "next-intl" {
   interface AppConfig {
     Locale: AppLocale;
-    Messages: typeof messages;
+    // enums: the shared vocabulary, merged in by i18n/request.ts.
+    Messages: typeof messages & { enums: Vocabulary };
   }
 }

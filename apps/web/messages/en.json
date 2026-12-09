@@ -27,13 +27,6 @@
     "orders": "Orders",
     "logout": "Log out",
     "language": "Language",
-    "roles": {
-      "PROJECT_LEAD": "Project lead",
-      "WORKER": "Worker",
-      "ADMIN": "Administrator",
-      "TEAM_LEAD": "Team lead",
-      "HR": "Human resources"
-    },
     "users": "Users",
     "planning": "Planning",
     "vessels": "Vessels",
@@ -65,15 +58,6 @@
     "overdue": "Overdue",
     "noTeam": "No team yet",
     "empty": "No orders match these filters.",
-    "status": {
-      "PLANNED": "Planned",
-      "IN_PROGRESS": "In progress",
-      "DONE": "Done"
-    },
-    "serviceType": {
-      "CLEANING": "Cleaning",
-      "PROTECTION": "Protection"
-    },
     "newOrder": "New order",
     "comments": "{count, plural, one {# comment} other {# comments}}"
   },
@@ -90,10 +74,6 @@
     "dueDate": "Due date",
     "areaSqm": "Area (m²)",
     "serviceType": "Service",
-    "serviceTypes": {
-      "CLEANING": "Cleaning",
-      "PROTECTION": "Protection"
-    },
     "cleaningDetails": "Cleaning details",
     "method": "Method",
     "methodHint": "e.g. high-pressure, blasting, manual",
@@ -101,22 +81,9 @@
     "surfaceHint": "e.g. hull, deck, interior",
     "protectionDetails": "Protection details",
     "kind": "Kind of protection",
-    "kinds": {
-      "ENCLOSURE": "Enclosure",
-      "COVERING": "Covering",
-      "FLOOR": "Floor protection",
-      "COATING": "Coating"
-    },
     "protectedItem": "Protected item",
     "protectedItemHint": "e.g. main engine, generator",
     "materials": "Materials",
-    "materialNames": {
-      "OSB_STANDARD": "OSB standard",
-      "OSB_FIRE_RESISTANT": "OSB fire-resistant",
-      "PROPLEX_3MM": "Proplex 3 mm",
-      "PROPLEX_HD": "Proplex HD",
-      "GLASS_FIBER_FABRIC": "Glass fiber fabric (fire and welding spark protection)"
-    },
     "coatingProduct": "Coating product",
     "layers": "Layers",
     "targetThicknessUm": "Target thickness (µm)",
@@ -207,18 +174,7 @@
     "password": "Password",
     "passwordHint": "At least 8 characters. Give it to the person yourself.",
     "role": "Role",
-    "roles": {
-      "ADMIN": "Administrator",
-      "PROJECT_LEAD": "Project lead",
-      "WORKER": "Worker",
-      "TEAM_LEAD": "Team lead",
-      "HR": "Human resources"
-    },
     "serviceAreas": "Service areas",
-    "serviceTypeNames": {
-      "CLEANING": "Cleaning",
-      "PROTECTION": "Protection"
-    },
     "create": "Create user",
     "creating": "Creating…",
     "inactive": "Deactivated",

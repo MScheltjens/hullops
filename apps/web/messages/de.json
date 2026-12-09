@@ -27,13 +27,6 @@
     "orders": "Aufträge",
     "logout": "Abmelden",
     "language": "Sprache",
-    "roles": {
-      "PROJECT_LEAD": "Projektleitung",
-      "WORKER": "Fachkraft",
-      "ADMIN": "Administrator",
-      "TEAM_LEAD": "Vorarbeiter",
-      "HR": "Personalabteilung"
-    },
     "users": "Benutzer",
     "planning": "Planung",
     "vessels": "Schiffe",
@@ -65,15 +58,6 @@
     "overdue": "Überfällig",
     "noTeam": "Noch kein Team",
     "empty": "Keine Aufträge für diese Filter.",
-    "status": {
-      "PLANNED": "Geplant",
-      "IN_PROGRESS": "In Bearbeitung",
-      "DONE": "Erledigt"
-    },
-    "serviceType": {
-      "CLEANING": "Reinigung",
-      "PROTECTION": "Schutz"
-    },
     "newOrder": "Neuer Auftrag",
     "comments": "{count, plural, one {# Kommentar} other {# Kommentare}}"
   },
@@ -90,10 +74,6 @@
     "dueDate": "Fälligkeitsdatum",
     "areaSqm": "Fläche (m²)",
     "serviceType": "Leistung",
-    "serviceTypes": {
-      "CLEANING": "Reinigung",
-      "PROTECTION": "Schutz"
-    },
     "cleaningDetails": "Details zur Reinigung",
     "method": "Verfahren",
     "methodHint": "z. B. Hochdruck, Strahlen, manuell",
@@ -101,22 +81,9 @@
     "surfaceHint": "z. B. Rumpf, Deck, Innenraum",
     "protectionDetails": "Details zum Schutz",
     "kind": "Art des Schutzes",
-    "kinds": {
-      "ENCLOSURE": "Einhausung",
-      "COVERING": "Abdeckung",
-      "FLOOR": "Bodenschutz",
-      "COATING": "Beschichtung"
-    },
     "protectedItem": "Zu schützendes Objekt",
     "protectedItemHint": "z. B. Hauptmaschine, Generator",
     "materials": "Materialien",
-    "materialNames": {
-      "OSB_STANDARD": "OSB Standard",
-      "OSB_FIRE_RESISTANT": "OSB schwer entflammbar",
-      "PROPLEX_3MM": "Proplex 3 mm",
-      "PROPLEX_HD": "Proplex HD",
-      "GLASS_FIBER_FABRIC": "Glasfasergewebe (Schweißschutzdecke)"
-    },
     "coatingProduct": "Beschichtungsprodukt",
     "layers": "Schichten",
     "targetThicknessUm": "Soll-Schichtdicke (µm)",
@@ -207,18 +174,7 @@
     "password": "Passwort",
     "passwordHint": "Mindestens 8 Zeichen. Geben Sie es der Person selbst weiter.",
     "role": "Rolle",
-    "roles": {
-      "ADMIN": "Administrator",
-      "PROJECT_LEAD": "Projektleiter",
-      "WORKER": "Mitarbeiter",
-      "TEAM_LEAD": "Vorarbeiter",
-      "HR": "Personalabteilung"
-    },
     "serviceAreas": "Leistungsbereiche",
-    "serviceTypeNames": {
-      "CLEANING": "Reinigung",
-      "PROTECTION": "Schutz"
-    },
     "create": "Benutzer anlegen",
     "creating": "Wird angelegt…",
     "inactive": "Deaktiviert",

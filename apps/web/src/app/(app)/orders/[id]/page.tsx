@@ -127,6 +127,7 @@ export default async function OrderDetailPage({
 
   const t = await getTranslations("orderDetail");
   const tOrders = await getTranslations("orders");
+  const tEnums = await getTranslations("enums");
   const tForm = await getTranslations("orderForm");
   const format = await getFormatter();
   const date = (value: string) =>
@@ -151,7 +152,7 @@ export default async function OrderDetailPage({
             {order.title}
           </h1>
           <StatusBadge status={order.status}>
-            {tOrders(`status.${order.status}`)}
+            {tEnums(`orderStatus.${order.status}`)}
           </StatusBadge>
           {order.overdue && (
             <span className="rounded bg-danger-soft px-1.5 py-0.5 text-xs font-medium text-danger">
@@ -183,7 +184,7 @@ export default async function OrderDetailPage({
             {order.vessel.imoNumber && ` (IMO ${order.vessel.imoNumber})`}
           </Item>
           <Item label={tForm("serviceType")}>
-            {tOrders(`serviceType.${order.serviceType}`)}
+            {tEnums(`serviceType.${order.serviceType}`)}
           </Item>
           <Item label={tForm("shipyard")}>{order.shipyard}</Item>
           <Item label={tForm("berth")}>{order.berth}</Item>
@@ -204,18 +205,14 @@ export default async function OrderDetailPage({
           {order.protectionDetails && (
             <>
               <Item label={tForm("kind")}>
-                {tForm(
-                  `kinds.${order.protectionDetails.kind}` as "kinds.COATING",
-                )}
+                {tEnums(`protectionKind.${order.protectionDetails.kind}`)}
               </Item>
               <Item label={tForm("protectedItem")}>
                 {order.protectionDetails.protectedItem}
               </Item>
               <Item label={tForm("materials")}>
                 {order.protectionDetails.materials
-                  .map((m) =>
-                    tForm(`materialNames.${m}` as "materialNames.OSB_STANDARD"),
-                  )
+                  .map((m) => tEnums(`material.${m}`))
                   .join(", ")}
               </Item>
               <Item label={tForm("coatingProduct")}>
@@ -321,7 +318,7 @@ export default async function OrderDetailPage({
           {order.history.map((entry, index) => (
             <li key={index} className="flex flex-wrap items-baseline gap-2">
               <StatusBadge status={entry.status}>
-                {tOrders(`status.${entry.status}`)}
+                {tEnums(`orderStatus.${entry.status}`)}
               </StatusBadge>
               <span className="text-ink-muted">
                 {entry.author.name} · {dateTime(entry.createdAt)}

@@ -35,6 +35,7 @@ export default async function UsersPage() {
 
   const { users } = await apiAsUser(ALL_USERS);
   const t = await getTranslations("admin");
+  const tEnums = await getTranslations("enums");
 
   return (
     <div className="flex flex-col gap-8">
@@ -77,9 +78,9 @@ export default async function UsersPage() {
                   <div className="text-sm text-ink-muted">{user.email}</div>
                   <div className="text-sm text-ink-muted">
                     {[
-                      t(`roles.${user.role}`),
+                      tEnums(`role.${user.role}`),
                       ...user.serviceTypes.map((s) =>
-                        t(`serviceTypeNames.${s}`),
+                        tEnums(`serviceType.${s}`),
                       ),
                     ].join(" · ")}
                   </div>

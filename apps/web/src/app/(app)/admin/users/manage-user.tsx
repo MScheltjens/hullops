@@ -67,6 +67,7 @@ export function EditUserForm({
   roles: readonly Role[];
 }) {
   const t = useTranslations("admin");
+  const tEnums = useTranslations("enums");
   const [state, formAction, pending] = useActionState<
     ManageUserState,
     FormData
@@ -92,7 +93,7 @@ export function EditUserForm({
           <select name="role" defaultValue={role} className={inputClass()}>
             {roles.map((r) => (
               <option key={r} value={r}>
-                {t(`roles.${r}`)}
+                {tEnums(`role.${r}`)}
               </option>
             ))}
           </select>
@@ -114,7 +115,7 @@ export function EditUserForm({
               value={type}
               defaultChecked={serviceTypes.includes(type)}
             />
-            {t(`serviceTypeNames.${type}`)}
+            {tEnums(`serviceType.${type}`)}
           </label>
         ))}
       </fieldset>

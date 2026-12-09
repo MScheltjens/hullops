@@ -4,6 +4,8 @@
   "private": true,
   "description": "The oxlint rules every workspace shares: the monorepo's conventions and the TypeScript checks.",
   "exports": {
-    "./base.json": "./base.json"
+    "./base.json": "./base.json",
+    "./react.json": "./react.json",
+    "./node.json": "./node.json"
   }
 }

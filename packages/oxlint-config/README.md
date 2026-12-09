@@ -7,14 +7,25 @@ The [oxlint](https://oxc.rs/docs/guide/usage/linter) rules every workspace share
 - `import/no-default-export`: named exports only.
 - `import/no-cycle`: no import cycles.
 
-A workspace extends it in its `.oxlintrc.json` and adds only what is its own: its environment, extra plugins (React in `apps/office`), exceptions and folder rules.
+Three presets, each extending the one before it, so a workspace extends exactly one file:
+
+| Preset       | For                                                                             | Adds                                                                           |
+| ------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `base.json`  | (through the others)                                                            | the rules above                                                                |
+| `node.json`  | `apps/api`, `packages/graphql`, `packages/vocabulary`, `packages/vitest-config` | Node's globals                                                                 |
+| `react.json` | `apps/office`, `packages/ui`                                                    | React's rules of hooks, exhaustive deps, Fast Refresh exports; browser globals |
+
+A workspace adds only what is its own: exceptions (the API's `test/global-setup.ts` default export), ignored files, and folder rules (`apps/office`'s dependency direction).
 
 ```json
 {
-  "extends": ["./node_modules/@hullops/oxlint-config/base.json"],
-  "plugins": ["react"],
-  "rules": { "react/rules-of-hooks": "error" },
-  "env": { "browser": true }
+  "extends": ["./node_modules/@hullops/oxlint-config/react.json"],
+  "overrides": [
+    {
+      "files": ["src/shared/**"],
+      "rules": { "no-restricted-imports": ["error", { "patterns": ["…"] }] }
+    }
+  ]
 }
 ```
 

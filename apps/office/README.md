@@ -25,7 +25,7 @@ pnpm test            # component and unit tests (Vitest + Testing Library)
 
 ### One origin, no CORS
 
-The browser only ever talks to the app's own origin. In development, Vite's `server.proxy` ([`vite.config.ts`](vite.config.ts)) forwards `/graphql` to the API; in production a rewrite on the host does the same. So the API needs no CORS rule for this app, and the session cookie the API sets is first-party. Why: [ADR 0003](../../docs/adr/0003-auth-for-browser-clients.md).
+The browser only ever talks to the app's own origin. In development, Vite's `server.proxy` ([`vite.config.ts`](vite.config.ts)) forwards `/graphql` to the API; in production a rewrite on Vercel does the same ([`vercel.json`](vercel.json), [`DEPLOYMENT.md`](../../DEPLOYMENT.md#5-office)). So the API needs no CORS rule for this app, and the session cookie the API sets is first-party. Why: [ADR 0003](../../docs/adr/0003-auth-for-browser-clients.md).
 
 ### Session and login
 

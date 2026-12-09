@@ -1,17 +1,20 @@
 # Deployment
 
-HullOps is two services and a database:
+HullOps is three services and a database:
 
 | Part | What | Suggested host |
 |---|---|---|
 | Web (`apps/web`) | Next.js | Vercel (set the project's root directory to `apps/web`) |
+| Office (`apps/office`) | Vite SPA, static files | Vercel, a second project (root directory `apps/office`) |
 | API (`apps/api`) | NestJS in a container (`apps/api/Dockerfile`) | Railway or Fly.io |
 | Database | PostgreSQL 16 | The host's managed Postgres, or Neon |
 | Photo storage | S3-compatible bucket | Cloudflare R2 ([why](docs/adr/0001-object-storage.md)) |
 
 The web app talks to the API **from its server** (Server Components and
-Server Actions), never from the browser. So the API must be reachable from the
-web host, but CORS doesn't come into play.
+Server Actions), never from the browser. The office app's browser talks only
+to the office app's own domain, which forwards `/graphql` to the API
+([ADR 0003](docs/adr/0003-auth-for-browser-clients.md)). So the API must be
+reachable from both hosts, but CORS doesn't come into play for either.
 
 ## 1. Database
 
@@ -164,7 +167,23 @@ Write the full URL, starting with `https://`. A value without it (or any value t
 The session cookie is `secure` in production, so the site must be served over
 HTTPS (Vercel does this).
 
-## 5. Install on a phone (PWA)
+## 5. Office
+
+A second Vercel project from the same repository: import it again, set the root directory to `apps/office`, and leave "Include files outside the root directory in the Build Step" on (the office app imports the workspace packages). Vercel recognises Vite and builds `dist/`. There are **no environment variables**: the browser never calls the API directly, and everything in the bundle is public anyway.
+
+[`apps/office/vercel.json`](apps/office/vercel.json) does the rest:
+
+- **`/graphql` is rewritten to the API.** The browser sends its requests and the session cookie to the office app's own domain; Vercel forwards them to the API and passes `Set-Cookie` back. To the browser the cookie is first-party (`SameSite=Strict` works in every browser, including Safari), and the API needs no CORS rule for this app. The API's address is written in the file, not in a variable: Vercel can't read environment variables in a rewrite, and the address is public anyway. **When the API moves, change it there.**
+- **Every other path serves `index.html`**, so a page like `/orders/42` loads after a refresh too; React Router takes it from there. Files that exist (`/assets/…`) are served as they are.
+- **`/assets/*` is cached for a year.** Vite puts a content hash in every asset name, so a new build gets new names.
+
+The session cookie is `secure` in production (the API sets `NODE_ENV=production`), so it needs HTTPS, which Vercel provides.
+
+### Only rebuild what changed
+
+Both Vercel projects (web and office) build on every push to `main` by default, even when only the API changed. Each app's `vercel.json` sets an **Ignored Build Step**, [`scripts/vercel-ignore-build.sh`](scripts/vercel-ignore-build.sh): it skips the build when nothing in the app, `packages/`, `pnpm-lock.yaml` or `pnpm-workspace.yaml` changed since the project's last successful deployment (`VERCEL_GIT_PREVIOUS_SHA`). Without a previous deployment, or when git can't compare, it builds.
+
+## 6. Install on a phone (PWA)
 
 Open the web app's HTTPS URL on a phone and use "Add to Home Screen" (iOS
 Safari: Share → Add to Home Screen; Android Chrome: the install prompt or the

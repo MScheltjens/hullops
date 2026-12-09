@@ -69,6 +69,16 @@ jobs:
   # Browser tests (Playwright): the real API and web app against a seeded
   # database. A separate job, so a slow or failing browser run doesn't hide
   # the result of the fast checks above.
+  docker:
+    # Builds the API's image as Railway does. A workspace package the API
+    # needs but the Dockerfile doesn't copy (the shared tsconfig once) only
+    # fails here, not in the other jobs, which have the whole repository.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f apps/api/Dockerfile -t hullops-api .
+
   e2e:
     runs-on: ubuntu-latest
     # A hanging download or server start fails the job instead of blocking it.

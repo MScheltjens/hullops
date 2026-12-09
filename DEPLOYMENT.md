@@ -173,9 +173,9 @@ phone.
 
 ## Not covered yet
 
-- **The Docker image is untested.** The steps in the Dockerfile (install,
-  generate, build, migrate on an empty database, start in production mode,
-  health check) were run outside Docker; building the image itself was not.
+- **The Docker image is built in CI, not started.** The `docker` job builds
+  it on every push. Starting it needs a database and the storage settings;
+  that was checked by hand (migrations applied, `/health` answers).
 - **No CI/CD.** Deploys are triggered by the host (a push to `main`); CI only
   checks the code.
 - **Sessions last 8 hours** (`JWT_EXPIRES_IN_HOURS`), with no refresh token.

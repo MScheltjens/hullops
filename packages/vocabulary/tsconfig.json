@@ -1,8 +1,4 @@
 {
-  "extends": "@hullops/tsconfig/bundler.json",
-  "compilerOptions": {
-    "lib": ["ES2023"],
-    "types": ["node"]
-  },
+  "extends": "@hullops/tsconfig/library.json",
   "include": ["src"]
 }

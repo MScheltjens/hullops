@@ -1,0 +1,10 @@
+{
+  // A package without a DOM: code the apps import as source, plus scripts
+  // that Node runs directly (packages/graphql's generator).
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./bundler.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  }
+}

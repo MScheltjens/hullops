@@ -1,0 +1,11 @@
+{
+  // Next.js on top of react.json. The plugin list ({ "name": "next" }) stays
+  // in the app: `extends` replaces arrays, and the app adds its own plugins.
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./react.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "esModuleInterop": true,
+    "incremental": true
+  }
+}

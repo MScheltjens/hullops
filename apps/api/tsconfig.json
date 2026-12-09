@@ -1,24 +1,8 @@
 {
-  // Shared strictness from @hullops/tsconfig. Not bundler.json: Nest
-  // compiles the API to CommonJS and needs decorators and their metadata.
-  "extends": "@hullops/tsconfig/base.json",
+  "extends": "@hullops/tsconfig/nest.json",
   "compilerOptions": {
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "resolvePackageJsonExports": true,
-    "esModuleInterop": true,
-    "declaration": true,
-    "removeComments": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
     "types": ["node", "jest"],
-    "sourceMap": true,
     "outDir": "./dist",
-    "rootDir": ".",
-    "incremental": true,
-    // GraphQL and DTO classes get their fields from decorators, not from a
-    // constructor.
-    "strictPropertyInitialization": false
+    "rootDir": "."
   }
 }

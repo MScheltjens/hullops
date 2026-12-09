@@ -26,6 +26,13 @@ WORKDIR /app
 # Dependencies first, so this layer is cached until a package.json changes.
 COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --chown=node:node apps/api/package.json apps/api/
+# The workspace packages the API depends on: the shared tsconfig presets
+# (its tsconfig extends @hullops/tsconfig/nest.json, which tsc needs for the
+# build) and the lint config. Only JSON, so copied whole. A new workspace
+# dependency of the API must be added here too; CI builds this image, so a
+# missing one fails there instead of on the host.
+COPY --chown=node:node packages/tsconfig packages/tsconfig
+COPY --chown=node:node packages/oxlint-config packages/oxlint-config
 RUN pnpm install --frozen-lockfile --filter api...
 
 COPY --chown=node:node apps/api apps/api

@@ -2,10 +2,8 @@
   // Used through bundlers (Next.js, Vite) and Vitest, never by Node
   // directly: src/ imports without extensions, so the apps' tsc accepts it.
   // scripts/ run in Node, which needs the .ts extension.
-  "extends": "@hullops/tsconfig/bundler.json",
+  "extends": "@hullops/tsconfig/library.json",
   "compilerOptions": {
-    "lib": ["ES2023"],
-    "types": ["node"],
     "plugins": [
       {
         // The schema the API writes from its TypeScript classes. gql.tada

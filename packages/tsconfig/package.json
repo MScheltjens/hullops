@@ -5,6 +5,10 @@
   "description": "Shared TypeScript settings: one level of strictness for every workspace.",
   "exports": {
     "./base.json": "./base.json",
-    "./bundler.json": "./bundler.json"
+    "./bundler.json": "./bundler.json",
+    "./react.json": "./react.json",
+    "./library.json": "./library.json",
+    "./next.json": "./next.json",
+    "./nest.json": "./nest.json"
   }
 }

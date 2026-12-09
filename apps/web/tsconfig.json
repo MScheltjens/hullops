@@ -1,24 +1,15 @@
 {
-  "extends": "@hullops/tsconfig/bundler.json",
+  "extends": "@hullops/tsconfig/next.json",
   "compilerOptions": {
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "esModuleInterop": true,
-    "jsx": "react-jsx",
-    "incremental": true,
     "plugins": [
-      {
-        "name": "next"
-      },
+      { "name": "next" },
       {
         "name": "gql.tada/ts-plugin",
         "schema": "../../apps/api/src/schema.gql",
         "tadaOutputLocation": "../../packages/graphql/src/graphql-env.d.ts"
       }
     ],
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": [
     "next-env.d.ts",

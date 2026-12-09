@@ -1,17 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./node_modules/@hullops/oxlint-config/base.json"],
-  "plugins": ["react"],
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/exhaustive-deps": "error",
-    "react/only-export-components": [
-      "warn",
-      {
-        "allowConstantExport": true
-      }
-    ]
-  },
+  "extends": ["./node_modules/@hullops/oxlint-config/react.json"],
   "overrides": [
     {
       "files": ["src/shared/**"],
@@ -45,8 +34,5 @@
         ]
       }
     }
-  ],
-  "env": {
-    "browser": true
-  }
+  ]
 }

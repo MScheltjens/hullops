@@ -1,0 +1,10 @@
+{
+  // React code in the browser: apps/web, apps/office and the packages with
+  // components or component tests.
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./bundler.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx"
+  }
+}

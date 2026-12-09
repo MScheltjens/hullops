@@ -1,12 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./node_modules/@hullops/oxlint-config/base.json"],
-  "plugins": ["react"],
+  "extends": ["./node_modules/@hullops/oxlint-config/react.json"],
   "rules": {
-    "react/rules-of-hooks": "error",
-    "react/exhaustive-deps": "error"
-  },
-  "env": {
-    "browser": true
+    // A component file here exports its class helper too (Button and
+    // buttonClass, TextField and inputClass): that pairing is the package's
+    // API. The rule is about Fast Refresh in an app's own files.
+    "react/only-export-components": "off"
   }
 }

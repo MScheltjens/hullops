@@ -284,7 +284,7 @@ A week is always given as its Monday. Only active workers can be requested or pl
 
 ### Errors
 
-Every error has a machine-readable `extensions.code`:
+Every error has a machine-readable `extensions.code`. The codes clients may branch on are one list, [`src/graphql/error-codes.ts`](src/graphql/error-codes.ts), copied into `@hullops/graphql` for the clients (a test compares the two):
 
 | Code | When |
 |---|---|
@@ -293,8 +293,10 @@ Every error has a machine-readable `extensions.code`:
 | `UNAUTHENTICATED` | Not logged in, or the token is invalid or expired |
 | `FORBIDDEN` | Logged in, but the role or team doesn't allow this |
 | `NOT_FOUND` | The thing referred to doesn't exist |
-| `GRAPHQL_VALIDATION_FAILED` | The query itself is invalid, e.g. it asks for an unknown field |
+| `BAD_USER_INPUT` | A variable doesn't fit the schema, e.g. an unknown enum value (Apollo) |
 | `INTERNAL_SERVER_ERROR` | Anything unexpected. With `NODE_ENV=production`, the message is reduced to "Internal server error". |
+
+`GRAPHQL_VALIDATION_FAILED` (the query itself is invalid, e.g. an unknown field) isn't in the list: it is a bug in the client, which `gql.tada check` already catches, not an answer to react to.
 
 Example validation error:
 

@@ -41,3 +41,4 @@ export { print } from "@0no-co/graphql.web";
 export * from "./enums";
 export { inDisplayOrder } from "./display-order";
 export * from "./limits";
+export * from "./errors";

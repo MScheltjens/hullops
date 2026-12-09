@@ -1,3 +1,4 @@
+import { isApiErrorCode, type ApiErrorCode } from "@hullops/graphql";
 import { ClientError } from "graphql-request";
 
 /**
@@ -10,29 +11,22 @@ import { ClientError } from "graphql-request";
  */
 
 /**
- * The codes the app reacts to. Anything else becomes UNKNOWN.
+ * What a failed request can be: one of the API's codes, or UNKNOWN.
  *
- * - UNAUTHENTICATED: no valid session; back to the login page.
- * - FORBIDDEN: logged in, but this role may not do this.
- * - BAD_REQUEST: the input broke a rule; the rules are in `validationErrors`.
- * - UNKNOWN: network down, the API unreachable, or a code the app doesn't know.
+ * The API's codes are the contract in @hullops/graphql (API_ERROR_CODES):
+ * UNAUTHENTICATED (back to the login page), FORBIDDEN, BAD_REQUEST (the
+ * failed rules are in `validationErrors`), BAD_USER_INPUT, NOT_FOUND,
+ * CONFLICT and INTERNAL_SERVER_ERROR. UNKNOWN is this app's own: the
+ * network is down, the API is unreachable, or the answer has no code the
+ * contract knows.
  *
- * One list for both uses: at runtime, to check a code the API sent; as a
- * type (ApiErrorCode, derived below), so a misspelled code doesn't compile.
- * Same pattern as the enum value lists in @hullops/graphql.
+ * A type, so a misspelled code doesn't compile.
  */
-export const API_ERROR_CODES = [
-  "UNAUTHENTICATED",
-  "FORBIDDEN",
-  "BAD_REQUEST",
-  "UNKNOWN",
-] as const;
-
-export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
+export type ErrorCode = ApiErrorCode | "UNKNOWN";
 
 /** An error from the API (or from trying to reach it), with its code. */
 export class ApiError extends Error {
-  readonly code: ApiErrorCode;
+  readonly code: ErrorCode;
   /** Each failed rule, for BAD_REQUEST validation errors. */
   readonly validationErrors: string[];
 
@@ -41,7 +35,7 @@ export class ApiError extends Error {
   // which allows only TypeScript that can be stripped without generating code.
   constructor(
     message: string,
-    code: ApiErrorCode,
+    code: ErrorCode,
     validationErrors: string[] = [],
   ) {
     super(message);
@@ -55,8 +49,8 @@ export class ApiError extends Error {
  * Turns whatever a request threw into an ApiError:
  *
  * - The API answered with GraphQL errors: graphql-request throws a
- *   ClientError. The first error's code and message are kept; a code the app
- *   doesn't know (e.g. INTERNAL_SERVER_ERROR) becomes UNKNOWN.
+ *   ClientError. The first error's code and message are kept; a code the
+ *   contract doesn't list becomes UNKNOWN.
  * - A ClientError without GraphQL errors: something other than the API
  *   answered, e.g. a 502 page from the proxy. UNKNOWN, with the status.
  * - Anything else (fetch's "Failed to fetch" when the network is down, a bug):
@@ -88,15 +82,6 @@ export function toApiError(error: unknown): ApiError {
 
   const message = error instanceof Error ? error.message : String(error);
   return new ApiError(message, "UNKNOWN");
-}
-
-/**
- * Whether a value from the response is one of the codes the app knows.
- * `some` instead of `includes`: `includes` on this tuple only accepts the
- * four codes, so it would need a cast for a value that might be anything.
- */
-function isApiErrorCode(value: unknown): value is ApiErrorCode {
-  return API_ERROR_CODES.some((code) => code === value);
 }
 
 /** The response is JSON from outside the app, so its shape is checked. */

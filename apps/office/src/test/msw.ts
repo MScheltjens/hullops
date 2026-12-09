@@ -2,7 +2,7 @@ import { HttpResponse } from "msw";
 import { graphql, type GraphQLResponseBody } from "msw/graphql";
 import { setupServer } from "msw/node";
 import { GRAPHQL_URL } from "@/shared/api/api";
-import type { ApiErrorCode } from "@/shared/api/api-error";
+import type { ApiErrorCode } from "@hullops/graphql";
 
 /**
  * Mock Service Worker for component tests: it intercepts the app's real
@@ -30,7 +30,7 @@ export const api = graphql.link(GRAPHQL_URL);
  * apps/api): HTTP 200, with the code in `extensions`.
  */
 export function apiErrorResponse(
-  code: ApiErrorCode | "INTERNAL_SERVER_ERROR",
+  code: ApiErrorCode,
   message = "Mocked API error",
   validationErrors?: string[],
 ) {

@@ -68,15 +68,24 @@ describe("toApiError", () => {
     expect(error.validationErrors).toEqual([]);
   });
 
-  it("turns a code the app doesn't know into UNKNOWN", () => {
+  it.each(["NOT_FOUND", "CONFLICT", "INTERNAL_SERVER_ERROR"] as const)(
+    "keeps the contract's %s code",
+    (code) => {
+      expect(toApiError(clientError([apiError("No", { code })])).code).toBe(
+        code,
+      );
+    },
+  );
+
+  it("turns a code outside the API's contract into UNKNOWN", () => {
     const error = toApiError(
       clientError([
-        apiError("Internal server error", { code: "INTERNAL_SERVER_ERROR" }),
+        apiError("Cannot query field", { code: "GRAPHQL_VALIDATION_FAILED" }),
       ]),
     );
 
     expect(error.code).toBe("UNKNOWN");
-    expect(error.message).toBe("Internal server error");
+    expect(error.message).toBe("Cannot query field");
   });
 
   it("turns a GraphQL error without a code into UNKNOWN", () => {

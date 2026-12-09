@@ -1,4 +1,5 @@
 import type { GraphQLFormattedError } from "graphql";
+import type { ApiErrorCode } from "./error-codes";
 
 /**
  * Error codes for HTTP statuses that Nest exceptions carry. Nest only gives
@@ -7,7 +8,7 @@ import type { GraphQLFormattedError } from "graphql";
  * INTERNAL_SERVER_ERROR. Clients branch on `extensions.code`, so it has to be
  * right.
  */
-const CODE_BY_STATUS: Record<number, string> = {
+const CODE_BY_STATUS: Record<number, ApiErrorCode> = {
   400: "BAD_REQUEST",
   401: "UNAUTHENTICATED",
   403: "FORBIDDEN",

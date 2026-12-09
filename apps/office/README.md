@@ -102,16 +102,18 @@ Why graphql-request and not Apollo or urql: TanStack Query already caches, so th
 
 Every failed request throws an [`ApiError`](src/shared/api/api-error.ts) with a `code` the app reacts to. The message is the API's, in English, for developers; pages show their own translated text per code.
 
-| `code`            | When                                                                                             | The app                               |
-| ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| `UNAUTHENTICATED` | No valid session                                                                                 | goes to the login page                |
-| `FORBIDDEN`       | This role may not do this                                                                        | shows that it's not allowed           |
-| `BAD_REQUEST`     | The input broke a rule; each rule is in `validationErrors`                                       | shows the rules next to the form      |
-| `UNKNOWN`         | Network down, a non-GraphQL response (e.g. a 502 from the proxy), or a code the app doesn't know | shows the error page with "Try again" |
+| `code`                          | When                                                                                             | The app                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `UNAUTHENTICATED`               | No valid session                                                                                 | goes to the login page                                |
+| `FORBIDDEN`                     | This role may not do this                                                                        | shows that it's not allowed                           |
+| `BAD_REQUEST`, `BAD_USER_INPUT` | The input broke a rule; each rule is in `validationErrors`                                       | shows the rules next to the form                      |
+| `NOT_FOUND`, `CONFLICT`         | It doesn't exist; it would clash with existing data                                              | left to the page that asked (none does yet; no retry) |
+| `INTERNAL_SERVER_ERROR`         | Something unexpected in the API                                                                  | shows the error page with "Try again"                 |
+| `UNKNOWN`                       | Network down, a non-GraphQL response (e.g. a 502 from the proxy), or a code outside the contract | shows the error page with "Try again"                 |
 
-The codes are one list, `API_ERROR_CODES`, from which the `ApiErrorCode` type is derived: a misspelled code doesn't compile, and the list checks codes from the API at runtime. The API only sends the first three of its own; `INTERNAL_SERVER_ERROR` and anything else becomes `UNKNOWN`.
+All but `UNKNOWN` are the API's codes, from the contract in [`@hullops/graphql`](../../packages/graphql/README.md) (`ApiErrorCode`); `UNKNOWN` is this app's own. `ErrorCode` is their union, so a misspelled code doesn't compile, and `isApiErrorCode()` checks a code from a response at runtime.
 
-Only `UNKNOWN` errors can go away by themselves, so queries retry only those, twice ([`src/shared/api/query-client.ts`](src/shared/api/query-client.ts)). Mutations never retry: a write that may already have reached the API must not happen twice.
+Only `UNKNOWN` and `INTERNAL_SERVER_ERROR` can go away by themselves, so queries retry only those, twice ([`src/shared/api/query-client.ts`](src/shared/api/query-client.ts)). Mutations never retry: a write that may already have reached the API must not happen twice.
 
 ### Errors
 

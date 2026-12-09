@@ -1,5 +1,11 @@
 import "server-only";
-import { print, type TadaDocumentNode } from "@hullops/graphql";
+import {
+  isApiErrorCode,
+  print,
+  type ApiErrorCode,
+  type ApiErrorExtensions,
+  type TadaDocumentNode,
+} from "@hullops/graphql";
 import { parseApiUrl } from "@/lib/api-url";
 
 /**
@@ -11,16 +17,27 @@ import { parseApiUrl } from "@/lib/api-url";
 // clear message instead of as "server can't be reached" at login.
 const API_URL = parseApiUrl(process.env.API_URL);
 
+/**
+ * What a failed request can be: one of the API's codes (the contract in
+ * @hullops/graphql), or UNKNOWN for anything else (no code, a code the
+ * contract doesn't list, a response that isn't GraphQL).
+ */
+export type ErrorCode = ApiErrorCode | "UNKNOWN";
+
 /** An error returned by the API, with its machine-readable code. */
 export class ApiError extends Error {
-  /** e.g. UNAUTHENTICATED, FORBIDDEN, BAD_REQUEST (see the API README). */
-  readonly code: string;
+  /** React to this, never to the message (English, for developers). */
+  readonly code: ErrorCode;
   /** Each failed rule, for BAD_REQUEST validation errors. */
   readonly validationErrors: string[];
 
   // Fields assigned by hand, not as constructor parameter properties: those
   // generate code, which erasableSyntaxOnly (@hullops/tsconfig) forbids.
-  constructor(message: string, code: string, validationErrors: string[] = []) {
+  constructor(
+    message: string,
+    code: ErrorCode,
+    validationErrors: string[] = [],
+  ) {
     super(message);
     this.name = "ApiError";
     this.code = code;
@@ -32,7 +49,7 @@ interface GraphqlResponse<T> {
   data?: T;
   errors?: {
     message: string;
-    extensions?: { code?: string; validationErrors?: string[] };
+    extensions?: ApiErrorExtensions;
   }[];
 }
 
@@ -69,7 +86,9 @@ export async function graphqlRequest(
   if (error) {
     throw new ApiError(
       error.message,
-      error.extensions?.code ?? "UNKNOWN",
+      isApiErrorCode(error.extensions?.code)
+        ? error.extensions.code
+        : "UNKNOWN",
       error.extensions?.validationErrors,
     );
   }

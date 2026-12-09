@@ -1,19 +1,26 @@
 import { QueryClient } from "@tanstack/react-query";
-import { ApiError } from "./api-error";
+import { ApiError, type ErrorCode } from "./api-error";
 
 /** How often a failed query is tried again (TanStack's default is 3). */
 const MAX_RETRIES = 2;
 
 /**
- * Whether a failed query is worth trying again.
- *
- * Only UNKNOWN errors (network down, API restarting) can go away by
- * themselves. The others are answers: a missing session, a forbidden action
- * or invalid input give the same result on every try, so retrying only makes
- * the user wait longer for the error.
+ * The errors that can go away by themselves: the network or the API was
+ * down (UNKNOWN), or the API hit something unexpected
+ * (INTERNAL_SERVER_ERROR, e.g. a lost database connection).
+ */
+const TRANSIENT: readonly ErrorCode[] = ["UNKNOWN", "INTERNAL_SERVER_ERROR"];
+
+/**
+ * Whether a failed query is worth trying again: only after a transient
+ * error. The others are answers: a missing session, a forbidden action,
+ * invalid input or something that doesn't exist give the same result on
+ * every try, so retrying only makes the user wait longer for the error.
  */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
-  if (error instanceof ApiError && error.code !== "UNKNOWN") return false;
+  if (error instanceof ApiError && !TRANSIENT.includes(error.code)) {
+    return false;
+  }
   return failureCount < MAX_RETRIES;
 }
 

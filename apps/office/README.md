@@ -137,7 +137,7 @@ The colours, the font (Geist), dark mode and the basic components (`Button`, `Te
 
 English (default) and German, via [use-intl](https://next-intl.dev/docs/environments/core-library), the core of the next-intl used in `apps/web`:
 
-- **Translations** are in [`messages/en.json`](messages/en.json) and [`messages/de.json`](messages/de.json).
+- **Translations** are in [`messages/en.json`](messages/en.json) and [`messages/de.json`](messages/de.json). The labels of the API's enums come from [`@hullops/vocabulary`](../../packages/vocabulary/README.md) as the `enums` namespace (`t("enums.orderStatus.IN_PROGRESS")`), the same words as in `apps/web`.
 - **The language** is the user's own setting (`User.locale`) while logged in, and the browser's before that ([`src/shared/i18n/locales.ts`](src/shared/i18n/locales.ts), [`src/app/providers.tsx`](src/app/providers.tsx)). It switches right after login and back after logout.
 - **Keys are type-checked** ([`src/global.d.ts`](src/global.d.ts)): a misspelled key is a compile error, and [`src/shared/i18n/messages.ts`](src/shared/i18n/messages.ts) fails `pnpm typecheck` when German misses a key.
 

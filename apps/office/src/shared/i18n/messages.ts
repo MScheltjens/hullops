@@ -1,3 +1,4 @@
+import { VOCABULARY, type Vocabulary } from "@hullops/vocabulary/vocabulary";
 import de from "../../../messages/de.json";
 import en from "../../../messages/en.json";
 import type { AppLocale } from "./locales";
@@ -10,4 +11,14 @@ import type { AppLocale } from "./locales";
  * messages.check.ts in apps/web: a missing key fails `pnpm typecheck` instead
  * of showing up as a raw key like "home.title" in the UI.
  */
-export const MESSAGES = { en, de } satisfies Record<AppLocale, typeof en>;
+export const MESSAGES = {
+  en: { ...en, enums: VOCABULARY.en },
+  de: { ...de, enums: VOCABULARY.de },
+} satisfies Record<AppLocale, AppMessages>;
+
+/**
+ * The app's own texts, plus `enums`: the labels of the API's enums from the
+ * shared vocabulary (docs/adr/0007-shared-vocabulary.md), the same words as
+ * in apps/web. `t("enums.orderStatus.IN_PROGRESS")`.
+ */
+export type AppMessages = typeof en & { enums: Vocabulary };

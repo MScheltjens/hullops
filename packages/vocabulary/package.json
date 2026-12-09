@@ -1,0 +1,30 @@
+{
+  "name": "@hullops/vocabulary",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The words of the domain: English and German labels for the API's enums, shared by every client.",
+  "type": "module",
+  "exports": {
+    "./vocabulary": "./src/vocabulary.ts"
+  },
+  "scripts": {
+    "lint": "oxlint --type-aware src/",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hullops/graphql": "workspace:*"
+  },
+  "devDependencies": {
+    "@hullops/oxlint-config": "workspace:*",
+    "@hullops/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

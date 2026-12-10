@@ -7,7 +7,12 @@ import {
   ResolveField,
   Resolver,
 } from "@nestjs/graphql";
-import { CurrentUser, Roles, type AuthUser } from "../auth/auth-context";
+import {
+  CurrentUser,
+  PLANNING_ROLES,
+  Roles,
+  type AuthUser,
+} from "../auth/auth-context";
 import { PlanCrewMembersInput } from "./crew.inputs";
 import { CrewAssignment } from "./crew.model";
 import { CrewService, type CrewAssignmentWithRelations } from "./crew.service";
@@ -17,7 +22,7 @@ import { formatDateOnly } from "../common/week";
 export class CrewResolver {
   constructor(private readonly crewService: CrewService) {}
 
-  @Roles("ADMIN", "PROJECT_LEAD", "TEAM_LEAD")
+  @Roles(...PLANNING_ROLES)
   @Query(() => [CrewAssignment], {
     description:
       "Which worker is on which vessel in one week, given as its Monday. A team lead sees only his own vessels.",

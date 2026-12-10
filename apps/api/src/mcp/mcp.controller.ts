@@ -19,7 +19,12 @@ import {
   type AuthUser,
   CurrentUser,
 } from "../auth/auth-context";
+import { OrdersService } from "../orders/orders.service";
+import { CrewService } from "../staffing/crew.service";
+import { StaffingService } from "../staffing/staffing.service";
+import { VesselsService } from "../vessels/vessels.service";
 import { createHullOpsMcpServer } from "./mcp-server";
+import type { McpServices } from "./mcp-services";
 
 /**
  * `/mcp`: the MCP endpoint over Streamable HTTP (see docs/adr/0002).
@@ -42,14 +47,26 @@ export class McpController implements OnModuleDestroy {
   // One handler for all requests; it builds a server per request from the
   // factory. `legacy: 'stateless'` (the default) also serves clients that
   // still speak the 2025 protocol, one request at a time.
+  private readonly services: McpServices;
+
+  // Called per request, so it reads this.services after the constructor ran.
   private readonly handler = createMcpHandler(
-    (ctx) => createHullOpsMcpServer(userFrom(ctx)),
+    (ctx) => createHullOpsMcpServer(userFrom(ctx), this.services),
     { onerror: (error) => this.logger.error(error) },
   );
 
   private readonly serve = toNodeHandler(this.handler, {
     onerror: (error) => this.logger.error(error),
   });
+
+  constructor(
+    orders: OrdersService,
+    vessels: VesselsService,
+    staffing: StaffingService,
+    crew: CrewService,
+  ) {
+    this.services = { orders, vessels, staffing, crew };
+  }
 
   @All()
   async handle(

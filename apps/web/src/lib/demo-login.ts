@@ -1,3 +1,4 @@
+import { inDisplayOrder } from "@hullops/graphql";
 import type { Role } from "./user-roles";
 
 /**
@@ -17,13 +18,13 @@ const DEMO_EMAILS: Record<Role, string> = {
 };
 
 /** In the order the buttons appear: the main user of the app first. */
-export const DEMO_ROLES: readonly Role[] = [
+export const DEMO_ROLES = inDisplayOrder<Role>()([
   "PROJECT_LEAD",
   "TEAM_LEAD",
   "WORKER",
   "HR",
   "ADMIN",
-];
+]);
 
 /** Reads the DEMO_MODE setting. Anything but "true" keeps the logins off. */
 export function isDemoMode(value: string | undefined): boolean {

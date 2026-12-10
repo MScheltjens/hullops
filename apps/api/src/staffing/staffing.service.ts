@@ -11,7 +11,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { visibleVesselsWhere } from "../vessels/vessel-scope";
 import type { SaveStaffingRequestInput } from "./staffing.inputs";
 import { validateStaffingRequest } from "./staffing-rules";
-import { isMonday, parseDateOnly } from "../common/week";
+import { parseDateOnly, parseWeekStart } from "../common/week";
 
 /** Everything a StaffingRequest response can contain, loaded in one query. */
 export const STAFFING_INCLUDE = {
@@ -36,12 +36,7 @@ export class StaffingService {
    * vessels this user may see: a team lead gets only his own.
    */
   findForWeek(weekStart: string, actor: AuthUser, now = new Date()) {
-    const week = parseDateOnly(weekStart);
-    if (!week || !isMonday(week)) {
-      throw new BadRequestException(
-        "weekStart must be a Monday, written like 2026-10-26",
-      );
-    }
+    const week = parseWeekStart(weekStart);
     return this.prisma.staffingRequest.findMany({
       where: { weekStart: week, vessel: visibleVesselsWhere(actor, now) },
       include: STAFFING_INCLUDE,

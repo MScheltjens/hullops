@@ -8,7 +8,12 @@ import type { CookieOptions } from "express";
  * checks it exactly like a token from the Authorization header.
  */
 
-export const SESSION_COOKIE = "hullops_session";
+/**
+ * Not "hullops_session": the web app uses that name for its own cookie (path
+ * `/`), and browsers don't separate cookies by port, so on localhost the two
+ * apps would read and clear each other's session.
+ */
+export const SESSION_COOKIE = "hullops_office_session";
 
 /**
  * The cookie's attributes, also used to delete it: a browser only removes a

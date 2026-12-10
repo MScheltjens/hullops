@@ -10,7 +10,7 @@ import type { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { visibleVesselsWhere } from "../vessels/vessel-scope";
 import type { PlanCrewMembersInput } from "./crew.inputs";
-import { isMonday, parseDateOnly } from "../common/week";
+import { parseWeekStart } from "../common/week";
 
 export const CREW_INCLUDE = {
   user: true,
@@ -20,17 +20,6 @@ export const CREW_INCLUDE = {
 export type CrewAssignmentWithRelations = Prisma.CrewAssignmentGetPayload<{
   include: typeof CREW_INCLUDE;
 }>;
-
-/** Parses a week given as its Monday, or refuses it. */
-function parseWeekStart(value: string): Date {
-  const week = parseDateOnly(value);
-  if (!week || !isMonday(week)) {
-    throw new BadRequestException(
-      "weekStart must be a Monday, written like 2026-10-26",
-    );
-  }
-  return week;
-}
 
 /**
  * Only project leads plan the crew. The resolver already restricts it;

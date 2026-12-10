@@ -326,7 +326,19 @@ The mapping lives in [`src/graphql/format-graphql-error.ts`](src/graphql/format-
 
 - **Same rights as the app.** `/mcp` sits behind the global `AuthGuard`, so a request without a valid token gets a 401 before any MCP code runs. Every request gets a fresh, stateless `McpServer` built for that user ([`mcp-server.ts`](src/mcp/mcp-server.ts)), and tools apply the same rules as the resolvers by calling the same services, never Prisma directly.
 - **One file per tool** in [`src/mcp/tools/`](src/mcp/tools), registered in `createHullOpsMcpServer`. The tool's `description` is what the assistant reads to decide when to use it, so write it for that reader.
-- **Tools so far:** `ping`, which answers `pong: <name> (<role>)` to check the connection and the login.
+- **Only the tools the role may use.** The server is built per user, so it registers only the tools that user's role may call, with the same role lists as the resolvers (`WORK_ROLES`, `PLANNING_ROLES`). The assistant never offers what would always be refused; for anything else the answer is "Tool … not found".
+- **Data, not prose.** Each tool declares an `outputSchema` (zod) and answers with `structuredContent`, plus the same JSON as text for clients that read only text. Values are codes (`IN_PROGRESS`), not labels, so the assistant answers in the user's language; dates are ISO strings; people are an id and a name, never an email. The shapes and the functions that build them are in [`mcp-views.ts`](src/mcp/mcp-views.ts).
+- **Out of sight is not found.** An order or vessel the user may not see gets the same answer as one that doesn't exist, as in GraphQL.
+
+| Tool | For | What it does |
+| --- | --- | --- |
+| `ping` | everyone | Checks the connection: `pong: <name> (<role>)` |
+| `list_orders` | `WORK_ROLES` | Orders on visible vessels, filtered (vessel, status, service type, overdue), sorted and paged like `orders`, with `total` from `ordersCount` |
+| `get_order` | `WORK_ROLES` | One order in full: details, team, status history (photo count, not links: those expire) and comments |
+| `list_vessels` | `WORK_ROLES` | The visible vessels with their team lead; turns a name into the id the other tools take |
+| `get_staffing` | `PLANNING_ROLES` | One week per vessel: what the team lead asked for and who was planned; takes any day of the week |
+
+All of them are read-only (`readOnlyHint`). Writing (status updates, comments) follows in #43.
 
 ### Personal access tokens
 

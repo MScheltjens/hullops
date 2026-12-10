@@ -53,6 +53,13 @@ export const WORK_ROLES: Role[] = [
 ];
 
 /**
+ * The roles that read the weekly planning (staffing requests and the crew
+ * plan): the leads who make it, and admins. Workers see where they are
+ * planned through the vessels they can see, not the plan itself.
+ */
+export const PLANNING_ROLES: Role[] = ["ADMIN", "PROJECT_LEAD", "TEAM_LEAD"];
+
+/**
  * Injects the logged-in user, or undefined when there is none. For field
  * resolvers whose answer depends on who is asking, and that also run under
  * a @Public() endpoint (the user returned by `login`).

@@ -6,7 +6,12 @@ import {
   ResolveField,
   Resolver,
 } from "@nestjs/graphql";
-import { CurrentUser, Roles, type AuthUser } from "../auth/auth-context";
+import {
+  CurrentUser,
+  PLANNING_ROLES,
+  Roles,
+  type AuthUser,
+} from "../auth/auth-context";
 import { User } from "../users/user.model";
 import { SaveStaffingRequestInput } from "./staffing.inputs";
 import { StaffingRequest } from "./staffing.model";
@@ -21,7 +26,7 @@ export class StaffingResolver {
   constructor(private readonly staffingService: StaffingService) {}
 
   // Not for workers: who was asked for by name is between the leads.
-  @Roles("ADMIN", "PROJECT_LEAD", "TEAM_LEAD")
+  @Roles(...PLANNING_ROLES)
   @Query(() => [StaffingRequest], {
     description:
       "The staffing requests of one week, given as its Monday. A team lead sees only his own vessels.",

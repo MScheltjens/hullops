@@ -460,6 +460,7 @@ describe("OrdersService", () => {
       db.photoUpload.findMany.mockResolvedValue([
         { storageKey: "orders/order-1/a.jpg", mimeType: "image/jpeg" },
       ]);
+      db.photoUpload.deleteMany.mockResolvedValue({ count: 1 });
 
       // Photos alone are enough: no note needed.
       await service.addStatusUpdate(
@@ -491,6 +492,27 @@ describe("OrdersService", () => {
       expect(db.photoUpload.deleteMany).toHaveBeenCalledWith({
         where: { storageKey: { in: ["orders/order-1/a.jpg"] } },
       });
+    });
+
+    it("refuses when another request already used the same photos", async () => {
+      db.order.findFirst.mockResolvedValue(order("IN_PROGRESS"));
+      db.photoUpload.findMany.mockResolvedValue([
+        { storageKey: "orders/order-1/a.jpg", mimeType: "image/jpeg" },
+      ]);
+      // The concurrent request deleted the upload first.
+      db.photoUpload.deleteMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        service.addStatusUpdate(
+          {
+            orderId: "order-1",
+            status: "IN_PROGRESS",
+            photoKeys: ["orders/order-1/a.jpg"],
+          },
+          cleaner,
+        ),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(db.statusUpdate.create).not.toHaveBeenCalled();
     });
 
     it("rejects a key this author did not request, together with other violations", async () => {

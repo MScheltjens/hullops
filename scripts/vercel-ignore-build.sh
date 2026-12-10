@@ -19,8 +19,8 @@ app_dir="${1:?usage: vercel-ignore-build.sh <app dir, e.g. apps/office>}"
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 # What a client app is built from: itself, the shared packages (which it
-# compiles as source) and the dependency versions.
-paths=("$app_dir" packages pnpm-lock.yaml pnpm-workspace.yaml)
+# compiles as source), the shared configs and the dependency versions.
+paths=("$app_dir" packages configs pnpm-lock.yaml pnpm-workspace.yaml)
 
 previous="${VERCEL_GIT_PREVIOUS_SHA:-}"
 if [ -z "$previous" ]; then

@@ -85,7 +85,7 @@ The app is in **English** (default) and **German**, via [next-intl](https://next
 ## Testing
 
 - **Unit tests** (`src/**/*.spec.ts`, Vitest) test pure logic such as the photo checks.
-- **Browser tests** ([`e2e/`](e2e/), Playwright, `*.e2e.ts`) run the real app. [`playwright.config.ts`](playwright.config.ts) (on [`@hullops/playwright-config`](../../packages/playwright-config/README.md), shared with `apps/office`) starts the API on port 4100 and a production build of this app on 3100, against their own `hullops_e2e` database, which `pnpm --filter api prepare:browser-db` resets to the demo seed before every run. Your dev servers can keep running.
+- **Browser tests** ([`e2e/`](e2e/), Playwright, `*.e2e.ts`) run the real app. [`playwright.config.ts`](playwright.config.ts) (on [`@hullops/playwright-config`](../../configs/playwright-config/README.md), shared with `apps/office`) starts the API on port 4100 and a production build of this app on 3100, against their own `hullops_e2e` database, which `pnpm --filter api prepare:browser-db` resets to the demo seed before every run. Your dev servers can keep running.
   - Install the browser once: `pnpm exec playwright install chromium`.
   - A setup project logs in as project lead, team lead and worker and saves each session; a test starts logged in with `test.use({ storageState: authFile("projectLead") })` ([`e2e/auth.ts`](e2e/auth.ts)).
   - The tests use a mobile Chromium, because the app is mostly used on phones. Add `--headed` to watch, and open the report of a failed run with `pnpm exec playwright show-report`.

@@ -373,14 +373,17 @@ function Item({
 
 const USERS_IN_SERVICE_AREA = graphql(`
   query ($serviceType: ServiceType) {
-    users(serviceType: $serviceType) {
+    users(role: WORKER, serviceType: $serviceType) {
       id
       name
     }
   }
 `);
 
-/** Who a project lead can add: anyone in the order's service area not on the team yet. */
+/**
+ * Who a project lead can add: workers in the order's service area not on the
+ * team yet. Only workers: the API refuses everyone else (isActiveWorker).
+ */
 async function inServiceArea(order: OrderDetail) {
   const { users } = await apiAsUser(USERS_IN_SERVICE_AREA, {
     serviceType: order.serviceType,

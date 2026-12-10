@@ -166,7 +166,7 @@ What each role may do:
 | Add status updates and notes | Orders whose team they're on | Orders on their own vessels, and orders whose team they're on | ✓ | | |
 | Enter a staffing request | | Their own vessels | ✓ | | |
 | Plan the crew | | | ✓ | | |
-| Add or remove team members | | On their own vessels; only workers planned there this week or next | ✓ | | |
+| Add or remove team members (only active workers can be on a team, also in `createOrder`) | | On their own vessels; only workers planned there this week or next | ✓ | | |
 | Create orders, add vessels, choose a vessel's team lead | | | ✓ | | |
 | List users | | ✓ | ✓ | ✓ | ✓ |
 | See other users' emails (everyone sees their own) | | | | ✓ | ✓ |

@@ -7,6 +7,9 @@ import type { AuthUser } from "./auth-context";
 import { hashPassword, verifyPassword } from "./password";
 import { hashPersonalAccessToken } from "./personal-access-token";
 
+/** How often a token's `lastUsedAt` is written at most. */
+const LAST_USED_WRITE_INTERVAL_MS = 60_000;
+
 interface TokenPayload {
   /** The user's id ("subject" in JWT terms). */
   sub: string;
@@ -96,10 +99,17 @@ export class AuthService {
     // active check makes deactivating a user cut off their tokens at once.
     if (!accessToken?.user.active) return null;
 
-    await this.prisma.personalAccessToken.update({
-      where: { id: accessToken.id },
-      data: { lastUsedAt: new Date() },
-    });
+    // An AI client can send many calls in a burst, so write at most about
+    // once a minute. updateMany, not update: a token revoked between the
+    // lookup and here is a no-op instead of an error (that's a 401 next time).
+    const now = new Date();
+    const lastUsed = accessToken.lastUsedAt?.getTime() ?? 0;
+    if (now.getTime() - lastUsed >= LAST_USED_WRITE_INTERVAL_MS) {
+      await this.prisma.personalAccessToken.updateMany({
+        where: { id: accessToken.id },
+        data: { lastUsedAt: now },
+      });
+    }
     return accessToken.user;
   }
 }

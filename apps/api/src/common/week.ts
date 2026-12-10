@@ -4,6 +4,8 @@
  * server's timezone.
  */
 
+import { BadRequestException } from "@nestjs/common";
+
 /** Parses "YYYY-MM-DD" into midnight UTC, or null if it isn't a real date. */
 export function parseDateOnly(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -16,6 +18,20 @@ export function parseDateOnly(value: string): Date | null {
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day;
   return roundTrips ? date : null;
+}
+
+/**
+ * Parses a week given as its Monday, or refuses it with one message, so every
+ * query that takes a `weekStart` answers the same for the same bad input.
+ */
+export function parseWeekStart(value: string): Date {
+  const week = parseDateOnly(value);
+  if (!week || !isMonday(week)) {
+    throw new BadRequestException(
+      "weekStart must be a Monday, written like 2026-10-26",
+    );
+  }
+  return week;
 }
 
 /** The date as "YYYY-MM-DD". */

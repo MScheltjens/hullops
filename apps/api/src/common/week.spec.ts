@@ -3,8 +3,10 @@ import {
   formatDateOnly,
   isMonday,
   parseDateOnly,
+  parseWeekStart,
   weekStartOf,
 } from "./week";
+import { BadRequestException } from "@nestjs/common";
 
 describe("parseDateOnly", () => {
   it("parses a date as midnight UTC", () => {
@@ -64,4 +66,22 @@ describe("addWeeks", () => {
     expect(formatDateOnly(addWeeks(monday, 1))).toBe("2027-01-04");
     expect(formatDateOnly(addWeeks(monday, -1))).toBe("2026-12-21");
   });
+});
+
+describe("parseWeekStart", () => {
+  it("accepts a Monday", () => {
+    expect(parseWeekStart("2026-10-26").toISOString()).toBe(
+      "2026-10-26T00:00:00.000Z",
+    );
+  });
+
+  it.each(["2026-10-27", "2026-02-31", "monday", ""])(
+    "refuses %p with one message",
+    (value) => {
+      expect(() => parseWeekStart(value)).toThrow(BadRequestException);
+      expect(() => parseWeekStart(value)).toThrow(
+        "weekStart must be a Monday, written like 2026-10-26",
+      );
+    },
+  );
 });

@@ -19,7 +19,7 @@ describe("AuthService", () => {
   const config = { get: () => 8 } as unknown as ConfigService;
   const prisma = {
     user: { findUnique: jest.fn() },
-    personalAccessToken: { findUnique: jest.fn(), update: jest.fn() },
+    personalAccessToken: { findUnique: jest.fn(), updateMany: jest.fn() },
   };
   const service = new AuthService(
     prisma as unknown as PrismaService,
@@ -184,7 +184,7 @@ describe("AuthService", () => {
       await expect(
         service.authenticatePersonalAccessToken(token),
       ).resolves.toBeNull();
-      expect(prisma.personalAccessToken.update).not.toHaveBeenCalled();
+      expect(prisma.personalAccessToken.updateMany).not.toHaveBeenCalled();
     });
 
     it("returns null when the user has been deactivated", async () => {
@@ -194,7 +194,7 @@ describe("AuthService", () => {
       await expect(
         service.authenticatePersonalAccessToken(token),
       ).resolves.toBeNull();
-      expect(prisma.personalAccessToken.update).not.toHaveBeenCalled();
+      expect(prisma.personalAccessToken.updateMany).not.toHaveBeenCalled();
     });
 
     it("records when the token was last used", async () => {
@@ -203,11 +203,29 @@ describe("AuthService", () => {
       );
       const before = Date.now();
       await service.authenticatePersonalAccessToken(token);
-      const [args] = prisma.personalAccessToken.update.mock.calls[0] as [
+      const [args] = prisma.personalAccessToken.updateMany.mock.calls[0] as [
         { where: { id: string }; data: { lastUsedAt: Date } },
       ];
       expect(args.where).toEqual({ id: "pat-1" });
       expect(args.data.lastUsedAt.getTime()).toBeGreaterThanOrEqual(before);
+    });
+
+    it("doesn't write again within a minute of the last use", async () => {
+      prisma.personalAccessToken.findUnique.mockResolvedValue({
+        ...stored({ id: lena.id, active: true }),
+        lastUsedAt: new Date(Date.now() - 10_000),
+      });
+      await service.authenticatePersonalAccessToken(token);
+      expect(prisma.personalAccessToken.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("writes again once a minute has passed", async () => {
+      prisma.personalAccessToken.findUnique.mockResolvedValue({
+        ...stored({ id: lena.id, active: true }),
+        lastUsedAt: new Date(Date.now() - 61_000),
+      });
+      await service.authenticatePersonalAccessToken(token);
+      expect(prisma.personalAccessToken.updateMany).toHaveBeenCalledTimes(1);
     });
   });
 });

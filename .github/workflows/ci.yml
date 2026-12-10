@@ -93,7 +93,7 @@ jobs:
     # --user 1001 is the runner's own user, so checkout and pnpm can write to
     # the workspace (the image's default user is root).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --user 1001
 
     services:

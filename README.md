@@ -15,6 +15,18 @@ HullOps is a planning tool for subcontractors who work on shipyards. Project lea
 
 > **Status:** in development. The API covers vessels, orders, teams, comments, weekly staffing requests, the weekly crew plan, and login with roles; each role sees only the vessels it works on. The web app, in English and German, has login, the order overview, order details with status updates (with photos from the phone camera), comments and team management, creating orders, weekly planning with the crew plan, and user and vessel management. It is mobile first and installable as a PWA (see [Roadmap](#roadmap)).
 
+## Ask an AI assistant
+
+HullOps has an [MCP](https://modelcontextprotocol.io) server, so an assistant such as Claude can answer questions about the work: "Which orders are overdue?", "Did the team leads ask for more people next week than we planned?" It answers as the user who connected it, with the same rights as in the app: a team lead's assistant sees only his vessels, and HR's sees no work at all.
+
+Try it against the live demo in three steps:
+
+1. Log in on https://hullops.vercel.app as **Lena (project lead)**, open the settings menu → **AI assistants**, and create a token.
+2. Copy the command shown with it into a terminal (Claude Code), or use the Claude Desktop config in [the API README](apps/api/README.md#connect-an-ai-client).
+3. Ask away. The assistant reads orders, vessels and the weekly planning; it can't change anything yet (#43).
+
+Tokens are revocable on the same page and reset with the demo every night. How rights are enforced, the tools and their answers: [apps/api/README.md → MCP server](apps/api/README.md#mcp-server).
+
 ## The domain
 
 Subcontractors on a shipyard do two kinds of work, which can run at the same time on the same vessel:
@@ -193,5 +205,5 @@ The web app goes on Vercel, the API runs as a container (see [apps/api/Dockerfil
 - [x] Web: vessel management (project leads add vessels; everyone can see them)
 - [x] Status updates with photos: taken or picked on the phone, shrunk in the browser, uploaded straight to object storage
 - [x] Browser tests with Playwright in CI (more flows follow)
-- [ ] MCP server, so an AI assistant can work with HullOps under the user's own rights (so far: `/mcp` with a `ping` tool, and personal access tokens to connect)
+- [ ] MCP server, so an AI assistant can work with HullOps under the user's own rights (so far: read tools for orders, vessels and the weekly planning, and personal access tokens to connect; writing follows)
 - [ ] Availability (leave and sickness) in the planning, with a demo source and a Crewmeister source

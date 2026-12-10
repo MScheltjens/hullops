@@ -357,17 +357,51 @@ mutation { revokeAccessToken(id: "…") }
 
 The decisions and alternatives are in [ADR 0002](../../docs/adr/0002-mcp-transport-and-auth.md#personal-access-tokens-41).
 
-### Connect Claude Code
+### Connect an AI client
 
-1. With the API and the web app running, log in, open the settings menu (top right) → **AI assistants**, and create a token.
-2. Copy the **command for Claude Code** shown with it and run it. It looks like this:
+You need a personal access token: log in to the web app, open the settings menu (top right) → **AI assistants**, and create one. On the live demo, log in at https://hullops.vercel.app as Lena (project lead); the page then shows the demo's address, `https://hullops-production.up.railway.app/mcp`. Locally it is `http://localhost:4000/mcp`, with the API and the web app running.
 
-   ```bash
-   claude mcp add --transport http --scope local hullops http://localhost:4000/mcp \
-     --header "Authorization: Bearer hop_…"
-   ```
+**Claude Code.** Copy the command shown with the token and run it. It looks like this:
+
+```bash
+claude mcp add --transport http --scope local hullops https://hullops-production.up.railway.app/mcp \
+  --header "Authorization: Bearer hop_…"
+```
 
 `claude mcp get hullops` should show **Connected**. In a new session (or after `/mcp` → Reconnect), ask "ping hullops". The token is stored in your own `~/.claude.json` (`--scope local`), never in the repository. To replace it, run `claude mcp remove hullops -s local` and add it again with a new one; revoke the old one on the same page.
+
+**Claude Desktop.** Its custom connectors sign in with OAuth, which HullOps doesn't offer (see ADR 0002), so Desktop connects through [`mcp-remote`](https://github.com/geelen/mcp-remote), a small bridge run with `npx` (needs Node.js). Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config) and restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "hullops": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://hullops-production.up.railway.app/mcp",
+        "--header",
+        "Authorization:${HULLOPS_AUTH}"
+      ],
+      "env": { "HULLOPS_AUTH": "Bearer hop_…" }
+    }
+  }
+}
+```
+
+The header is written without a space and the token sits in `env`, because Claude Desktop on Windows doesn't escape spaces in `args`.
+
+**Things to ask** (as Lena, on the demo data):
+
+- "Which orders are overdue, and who is on their team?"
+- "Did the team leads ask for more workers next week than are planned?" (on the demo they did: 10 asked for on Nordlicht, 3 planned)
+- "Show the history of the machinery cleaning on Nordlicht."
+- "List the protection orders, soonest due first."
+
+Log in as another role to see the rights at work: Heinz (team lead) only gets his own vessel, Mehmet (worker) has no weekly planning, and an HR user's assistant has only `ping`.
+
+On the live demo, the [nightly reset](../../DEPLOYMENT.md#nightly-demo-reset) deletes every token, so create a new one the next day.
 
 A login JWT also still works on `/mcp`, for a quick check without the web app, but it expires after `JWT_EXPIRES_IN_HOURS`.
 

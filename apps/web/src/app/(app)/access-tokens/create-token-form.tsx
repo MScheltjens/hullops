@@ -101,7 +101,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
           readOnly
           value={value}
           onFocus={(event) => event.currentTarget.select()}
-          className={`${inputClass} min-w-0 flex-1 font-mono text-sm`}
+          className={`${inputClass()} min-w-0 flex-1 font-mono text-sm`}
         />
         <button
           type="button"

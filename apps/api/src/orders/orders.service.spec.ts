@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   NotFoundException,
 } from "@nestjs/common";
@@ -23,6 +24,7 @@ const db = {
     findUniqueOrThrow: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
+    updateMany: jest.fn(),
   },
   vessel: { findUnique: jest.fn() },
   user: { findMany: jest.fn() },
@@ -90,6 +92,8 @@ describe("OrdersService", () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    // By default the guarded status write finds its order.
+    db.order.updateMany.mockResolvedValue({ count: 1 });
     // The service passes a callback to $transaction; run it with the same
     // fake database, as Prisma would with a transaction client.
     db.$transaction.mockImplementation((callback: (tx: typeof db) => unknown) =>
@@ -116,7 +120,7 @@ describe("OrdersService", () => {
         1,
         expect.objectContaining({
           include: ORDER_INCLUDE,
-          orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
+          orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }, { id: "asc" }],
           skip: 2,
           take: 1,
         }),
@@ -124,7 +128,7 @@ describe("OrdersService", () => {
       expect(db.order.findMany).toHaveBeenNthCalledWith(
         2,
         expect.objectContaining({
-          orderBy: [{ dueDate: "desc" }, { createdAt: "desc" }],
+          orderBy: [{ dueDate: "desc" }, { createdAt: "desc" }, { id: "desc" }],
           skip: 0,
           take: 3,
         }),
@@ -258,6 +262,20 @@ describe("OrdersService", () => {
       ).rejects.toThrow("User(s) not found: nobody");
     });
 
+    it.each([
+      ["a deactivated worker", { ...cleaner, active: false }],
+      ["someone who is not a worker", { ...cleaner, role: "HR" as const }],
+    ])("rejects %s as a team member", async (_label, user) => {
+      db.user.findMany.mockResolvedValue([user]);
+
+      await expect(
+        service.create(cleaningInput({ teamIds: [user.id] }), lead),
+      ).rejects.toMatchObject({
+        response: { message: ["Mehmet Yilmaz is not an active worker"] },
+      });
+      expect(db.order.create).not.toHaveBeenCalled();
+    });
+
     it("rejects a team member from another service area", async () => {
       db.user.findMany.mockResolvedValue([protector]);
       const error = await service
@@ -297,9 +315,38 @@ describe("OrdersService", () => {
           note: "Started on the port side",
         }),
       });
-      expect(db.order.update).toHaveBeenCalledWith(
-        expect.objectContaining({ data: { status: "IN_PROGRESS" } }),
+      // Written only if the status is still the one that was read.
+      expect(db.order.updateMany).toHaveBeenCalledWith({
+        where: { id: "order-1", status: "PLANNED" },
+        data: { status: "IN_PROGRESS" },
+      });
+    });
+
+    it("refuses when someone else changed the status in the meantime", async () => {
+      db.order.findFirst.mockResolvedValue(order("PLANNED"));
+      db.order.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        service.addStatusUpdate(
+          { orderId: "order-1", status: "IN_PROGRESS" },
+          cleaner,
+        ),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(db.statusUpdate.create).not.toHaveBeenCalled();
+      expect(db.photoUpload.deleteMany).not.toHaveBeenCalled();
+    });
+
+    it("stores a trimmed note, and none for a blank one", async () => {
+      db.order.findFirst.mockResolvedValue(order("PLANNED"));
+
+      await service.addStatusUpdate(
+        { orderId: "order-1", status: "IN_PROGRESS", note: "   " },
+        cleaner,
       );
+
+      expect(db.statusUpdate.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ note: null }),
+      });
     });
 
     it("rejects a step that skips or goes back", async () => {
@@ -376,7 +423,7 @@ describe("OrdersService", () => {
         },
         lead,
       );
-      expect(db.order.update).toHaveBeenCalled();
+      expect(db.order.updateMany).toHaveBeenCalled();
     });
 
     it("rejects an unknown order", async () => {
@@ -554,6 +601,14 @@ describe("OrdersService", () => {
         create: { orderId: "order-1", userId: protector.id },
         update: {},
       });
+    });
+
+    it("refuses a deactivated worker", async () => {
+      db.user.findMany.mockResolvedValue([{ ...protector, active: false }]);
+      await expect(
+        service.assignTeamMember("order-1", protector.id, lead),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(db.orderAssignment.upsert).not.toHaveBeenCalled();
     });
 
     it("refuses someone from another service area", async () => {

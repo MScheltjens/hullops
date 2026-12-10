@@ -252,9 +252,9 @@ sequenceDiagram
         Note over A,DB: one transaction
         A->>DB: order visible? canUpdateOrder? isAllowedStatusChange?
         A->>DB: keys are this user's PhotoUploads for this order? (validatePhotoKeys)
+        A->>DB: set the order's status, only if it is still the one read (else CONFLICT)
         A->>DB: create the StatusUpdate with its Photos
         A->>DB: delete the used PhotoUpload rows (a key attaches once)
-        A->>DB: set the order's status
     end
     A-->>W: updated order
     W-->>U: history with thumbnails

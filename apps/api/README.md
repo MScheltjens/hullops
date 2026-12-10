@@ -294,7 +294,7 @@ Every error has a machine-readable `extensions.code`. The codes clients may bran
 | Code | When |
 |---|---|
 | `BAD_REQUEST` | Input failed validation. The message is "Validation failed", and `extensions.validationErrors` lists each failed rule. |
-| `CONFLICT` | The request would create a duplicate, e.g. an IMO number that already exists |
+| `CONFLICT` | The request clashes with existing data: a duplicate (e.g. an IMO number that already exists), or an order whose status changed while the update was being written (reload and try again) |
 | `UNAUTHENTICATED` | Not logged in, or the token is invalid or expired |
 | `FORBIDDEN` | Logged in, but the role or team doesn't allow this |
 | `NOT_FOUND` | The thing referred to doesn't exist |

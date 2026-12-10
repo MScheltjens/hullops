@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -141,13 +142,15 @@ export class OrdersService {
       this.prisma.order.findMany({
         where: openWhere,
         include,
-        orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
+        // `id` last: orders that share a due date and creation time (one
+        // createMany, the seed) would otherwise page in an unstable order.
+        orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }, { id: "asc" }],
         ...page.open,
       }),
       this.prisma.order.findMany({
         where: doneWhere,
         include,
-        orderBy: [{ dueDate: "desc" }, { createdAt: "desc" }],
+        orderBy: [{ dueDate: "desc" }, { createdAt: "desc" }, { id: "desc" }],
         ...page.done,
       }),
     ]);
@@ -324,10 +327,25 @@ export class OrdersService {
       );
       if (errors.length > 0) throw new BadRequestException(errors);
 
+      // Write the status first, and only if nobody changed it since it was
+      // read: READ COMMITTED doesn't stop a concurrent update, and without
+      // this guard the later writer could move the order backwards. The row
+      // lock makes a second writer wait, then see count 0. Failing before the
+      // inserts below also keeps both from attaching the same photo.
+      const { count } = await tx.order.updateMany({
+        where: { id: order.id, status: order.status },
+        data: { status: input.status },
+      });
+      if (count === 0) {
+        throw new ConflictException(
+          "The order’s status changed in the meantime; reload and try again",
+        );
+      }
+
       await tx.statusUpdate.create({
         data: {
           status: input.status,
-          note: input.note,
+          note: input.note?.trim() || null,
           order: { connect: { id: order.id } },
           author: { connect: { id: author.id } },
           photos: {
@@ -344,9 +362,8 @@ export class OrdersService {
           where: { storageKey: { in: uploads.map((u) => u.storageKey) } },
         });
       }
-      return tx.order.update({
+      return tx.order.findUniqueOrThrow({
         where: { id: order.id },
-        data: { status: input.status },
         include: ORDER_INCLUDE,
       });
     });

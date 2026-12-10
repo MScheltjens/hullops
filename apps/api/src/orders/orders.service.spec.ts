@@ -258,6 +258,20 @@ describe("OrdersService", () => {
       ).rejects.toThrow("User(s) not found: nobody");
     });
 
+    it.each([
+      ["a deactivated worker", { ...cleaner, active: false }],
+      ["someone who is not a worker", { ...cleaner, role: "HR" as const }],
+    ])("rejects %s as a team member", async (_label, user) => {
+      db.user.findMany.mockResolvedValue([user]);
+
+      await expect(
+        service.create(cleaningInput({ teamIds: [user.id] }), lead),
+      ).rejects.toMatchObject({
+        response: { message: ["Mehmet Yilmaz is not an active worker"] },
+      });
+      expect(db.order.create).not.toHaveBeenCalled();
+    });
+
     it("rejects a team member from another service area", async () => {
       db.user.findMany.mockResolvedValue([protector]);
       const error = await service
@@ -554,6 +568,14 @@ describe("OrdersService", () => {
         create: { orderId: "order-1", userId: protector.id },
         update: {},
       });
+    });
+
+    it("refuses a deactivated worker", async () => {
+      db.user.findMany.mockResolvedValue([{ ...protector, active: false }]);
+      await expect(
+        service.assignTeamMember("order-1", protector.id, lead),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(db.orderAssignment.upsert).not.toHaveBeenCalled();
     });
 
     it("refuses someone from another service area", async () => {

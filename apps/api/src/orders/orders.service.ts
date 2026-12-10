@@ -1,4 +1,3 @@
-import { notActiveWorkerMessages } from "../users/worker-rules";
 import {
   BadRequestException,
   ConflictException,
@@ -6,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { notActiveWorkerMessages } from "../users/worker-rules";
 import { Prisma, type ServiceType } from "../generated/prisma/client";
 import type { AuthUser } from "../auth/auth-context";
 import { PrismaService } from "../prisma/prisma.service";

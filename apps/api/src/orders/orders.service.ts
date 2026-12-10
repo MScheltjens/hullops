@@ -331,8 +331,8 @@ export class OrdersService {
       // Write the status first, and only if nobody changed it since it was
       // read: READ COMMITTED doesn't stop a concurrent update, and without
       // this guard the later writer could move the order backwards. The row
-      // lock makes a second writer wait, then see count 0. Failing before the
-      // inserts below also keeps both from attaching the same photo.
+      // lock makes a second writer wait, then see count 0. (An update that
+      // keeps the status always passes; the photos are guarded below.)
       const { count } = await tx.order.updateMany({
         where: { id: order.id, status: order.status },
         data: { status: input.status },
@@ -341,6 +341,24 @@ export class OrdersService {
         throw new ConflictException(
           "The order’s status changed in the meantime; reload and try again",
         );
+      }
+
+      // Each key can be attached once: after this it's a Photo, not an upload.
+      // Consume the uploads before the Photos are inserted: the delete locks
+      // the rows, so a double submit of the same keys (a double tap, two tabs)
+      // waits here and then finds nothing left, instead of failing later on
+      // the unique Photo.storageKey with a 500.
+      if (uploads.length > 0) {
+        const consumed = await tx.photoUpload.deleteMany({
+          where: {
+            storageKey: { in: uploads.map((upload) => upload.storageKey) },
+          },
+        });
+        if (consumed.count !== uploads.length) {
+          throw new ConflictException(
+            "These photos were already attached; reload and try again",
+          );
+        }
       }
 
       await tx.statusUpdate.create({
@@ -357,12 +375,6 @@ export class OrdersService {
           },
         },
       });
-      // Each key can be attached once: after this it's a Photo, not an upload.
-      if (uploads.length > 0) {
-        await tx.photoUpload.deleteMany({
-          where: { storageKey: { in: uploads.map((u) => u.storageKey) } },
-        });
-      }
       return tx.order.findUniqueOrThrow({
         where: { id: order.id },
         include: ORDER_INCLUDE,

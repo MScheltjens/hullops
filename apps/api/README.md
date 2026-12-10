@@ -234,6 +234,9 @@ query {
     team { name }
     protectionDetails { kind materials }
   }
+  # A page of a sorted table, and how many orders there are over all pages
+  page: orders(status: PLANNED, sort: { field: VESSEL, direction: ASC }, skip: 20, take: 20) { title }
+  ordersCount(status: PLANNED)
   # viewerCanUpdate: may the logged-in user post a status update here?
   order(id: "…") { title viewerCanUpdate history { status note author { name } createdAt } }
 }
@@ -251,6 +254,8 @@ The rules, all enforced by the API (see [`src/orders/order-rules.ts`](src/orders
 - **Status flow:** `PLANNED` → `IN_PROGRESS` → `DONE`, one step at a time, never back. An update that keeps the status is a note, and needs note text.
 - **Who may do what:** only project leads create orders. Status updates come from the order's team, a project lead, or the team lead of the order's vessel. Team members must work in the order's service area. A team lead may change the teams on his own vessels, with workers planned there this week or next.
 - **Overdue** (`dueDate` passed and not `DONE`) is computed on every read, never stored. The `orders(overdue: …)` filter applies the same rule in the database.
+- **Order of the list:** without `sort`, open orders come first (soonest due date first), then done orders (latest first), so the most urgent work leads. With `sort` (`DUE_DATE`, `VESSEL`, `STATUS`, `CREATED_AT`; `ASC` by default), the list follows that column; `STATUS` follows the flow (`PLANNED` → `DONE`), not the alphabet. The due date and then the id break ties, so every page is stable (see [`src/orders/order-sorting.ts`](src/orders/order-sorting.ts)).
+- **Counting:** `ordersCount` takes the same filters as `orders` and counts on the same visible vessels, so `ceil(ordersCount / take)` is the number of pages. It is a separate query rather than a connection type (`{ items, totalCount }`), so `orders` keeps returning a plain list for the clients that use it; a client that pages asks for both in one request.
 - **Team changes:** adding someone who is already on the team, or removing someone who isn't, changes nothing.
 
 The creator of an order and the author of a status update are the logged-in user.

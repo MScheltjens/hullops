@@ -33,7 +33,11 @@ export async function shrinkPhoto(file: File): Promise<File> {
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
-    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, width, height);
+    const context = canvas.getContext("2d");
+    // No canvas (e.g. a phone out of memory): a blank JPEG would be smaller
+    // than the photo and replace it, so keep the original.
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, width, height);
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY),
     );

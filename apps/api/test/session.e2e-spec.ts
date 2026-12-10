@@ -46,7 +46,7 @@ describe("Cookie session (e2e)", () => {
     return { response, setCookie };
   }
 
-  /** "hullops_session=<jwt>", the part a browser sends back. */
+  /** "hullops_office_session=<jwt>", the part a browser sends back. */
   const cookiePair = (setCookie: string) => setCookie.split(";")[0];
 
   beforeAll(async () => {

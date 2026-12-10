@@ -37,7 +37,7 @@ test("a project lead logs in, works in their language, and logs out", async ({
   // and it goes only with API calls.
   const [cookie] = await context.cookies();
   expect(cookie).toMatchObject({
-    name: "hullops_session",
+    name: "hullops_office_session",
     domain: "localhost",
     path: "/graphql",
     httpOnly: true,

@@ -2,7 +2,6 @@ import {
   ROLE_VALUES,
   SERVICE_TYPE_VALUES,
   type InputOf,
-  type Role,
 } from "@hullops/graphql";
 import { readForm, type Built } from "./form-data";
 
@@ -12,13 +11,6 @@ import { readForm, type Built } from "./form-data";
  * order-input.ts. The API checks every rule (valid email, password length,
  * unique email).
  */
-
-/** The roles offered when creating a user, in this order. */
-export const USER_ROLES = [
-  "PROJECT_LEAD",
-  "WORKER",
-  "ADMIN",
-] as const satisfies readonly Role[];
 
 export function buildCreateUserInput(
   formData: FormData,

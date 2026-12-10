@@ -108,7 +108,9 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 
 - `/mcp` serves MCP over Streamable HTTP, stateless, with the SDK v2 (`@modelcontextprotocol/server`, adapted to Express with `@modelcontextprotocol/node`). Decisions and alternatives: `docs/adr/0002-mcp-transport-and-auth.md`.
 - It is not `@Public()`: the global `AuthGuard` checks the bearer token (a personal access token or a login JWT) first. The controller passes the user to `createHullOpsMcpServer(user)`, which builds a server per request.
-- One file per tool in `tools/` (`register<Name>Tool(server, user)`). Tools call the existing services, never Prisma directly, and filter with `visibleVesselsWhere` like the resolvers. Set `annotations.readOnlyHint` on tools that don't write.
+- One file per tool in `tools/` (`register<Name>Tool(server, user, service)`). Tools call the existing services, never Prisma directly; Nest injects them into `McpController`, which passes them on as `McpServices`. Set `annotations.readOnlyHint` on tools that don't write.
+- `createHullOpsMcpServer` registers a tool only for the roles that may use it, with the resolvers' role lists (`WORK_ROLES`, `PLANNING_ROLES` in `auth-context.ts`).
+- Answers are `jsonResult(...)` with an `outputSchema`; their shapes and builders live in `mcp-views.ts`: codes not labels, ISO dates, people as `{ id, name }` (never an email). The builders take only the fields they read, not Prisma payload types. Out of sight is `notFound(...)`, the same as unknown.
 - Test tools in `test/mcp.e2e-spec.ts` with the official MCP client (`@modelcontextprotocol/client`) against `app.listen(0)`, not supertest.
 - Connecting Claude Code for a manual check: `apps/api/README.md` → MCP server.
 

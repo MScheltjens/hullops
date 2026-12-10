@@ -8,6 +8,15 @@
 export const LOCALE_VALUES = ["DE", "EN"] as const;
 export type Locale = (typeof LOCALE_VALUES)[number];
 
+/** A column the order list can be sorted on */
+export const ORDER_SORT_FIELD_VALUES = [
+  "CREATED_AT",
+  "DUE_DATE",
+  "STATUS",
+  "VESSEL",
+] as const;
+export type OrderSortField = (typeof ORDER_SORT_FIELD_VALUES)[number];
+
 /** Moves PLANNED → IN_PROGRESS → DONE, one step at a time. */
 export const ORDER_STATUS_VALUES = ["DONE", "IN_PROGRESS", "PLANNED"] as const;
 export type OrderStatus = (typeof ORDER_STATUS_VALUES)[number];
@@ -41,3 +50,6 @@ export type Role = (typeof ROLE_VALUES)[number];
 /** Cleaning or protection. Both can run on a vessel at once. */
 export const SERVICE_TYPE_VALUES = ["CLEANING", "PROTECTION"] as const;
 export type ServiceType = (typeof SERVICE_TYPE_VALUES)[number];
+
+export const SORT_DIRECTION_VALUES = ["ASC", "DESC"] as const;
+export type SortDirection = (typeof SORT_DIRECTION_VALUES)[number];

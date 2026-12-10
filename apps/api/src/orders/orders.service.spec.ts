@@ -145,6 +145,50 @@ describe("OrdersService", () => {
     });
   });
 
+  describe("findAll with a sort", () => {
+    it("is one query on the chosen column, paged as asked", async () => {
+      db.order.findMany.mockResolvedValue([{ id: "a" }]);
+
+      const orders = await service.findAll(
+        { skip: 20, take: 10, sort: { field: "VESSEL", direction: "DESC" } },
+        lead,
+      );
+
+      expect(orders).toEqual([{ id: "a" }]);
+      expect(db.order.count).not.toHaveBeenCalled();
+      expect(db.order.findMany).toHaveBeenCalledTimes(1);
+      expect(db.order.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderBy: [
+            { vessel: { name: "desc" } },
+            { dueDate: "asc" },
+            { id: "asc" },
+          ],
+          skip: 20,
+          take: 10,
+        }),
+      );
+    });
+  });
+
+  describe("count", () => {
+    it("counts only orders on the user's visible vessels", async () => {
+      db.order.count.mockResolvedValue(7);
+
+      await expect(
+        service.count({ status: "PLANNED" }, teamLead),
+      ).resolves.toBe(7);
+      expect(db.order.count).toHaveBeenCalledWith({
+        where: {
+          AND: [
+            { AND: [{ status: "PLANNED" }] },
+            { vessel: { teamLeadId: teamLead.id } },
+          ],
+        },
+      });
+    });
+  });
+
   describe("findOne", () => {
     it("finds the order only on a visible vessel", async () => {
       db.order.findFirst.mockResolvedValue(null);

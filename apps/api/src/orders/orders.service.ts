@@ -14,8 +14,10 @@ import {
   AddOrderCommentInput,
   AddStatusUpdateInput,
   CreateOrderInput,
+  OrderFilterArgs,
   OrdersArgs,
 } from "./order.inputs";
+import { buildOrderBy } from "./order-sorting";
 import {
   canUpdateOrder,
   canWorkOn,
@@ -65,7 +67,7 @@ export type LoadedOrder = Prisma.OrderGetPayload<object> &
 
 /** Translates the `orders` query filters into a Prisma `where`. */
 export function buildOrdersWhere(
-  args: Omit<OrdersArgs, "skip" | "take">,
+  args: OrderFilterArgs,
   now: Date,
 ): Prisma.OrderWhereInput {
   const conditions: Prisma.OrderWhereInput[] = [];
@@ -82,15 +84,30 @@ export function buildOrdersWhere(
   return { AND: conditions };
 }
 
+/** The filters, limited to the vessels the user may see. */
+function visibleOrdersWhere(
+  filters: OrderFilterArgs,
+  actor: AuthUser,
+  now: Date,
+): Prisma.OrderWhereInput {
+  return {
+    AND: [
+      buildOrdersWhere(filters, now),
+      { vessel: visibleVesselsWhere(actor, now) },
+    ],
+  };
+}
+
 @Injectable()
 export class OrdersService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Open orders first, soonest due date first, so the most urgent ones lead
-   * the list. Done orders follow, latest first, because the recent ones are
-   * the ones people still look up. Only orders on vessels the user may see
-   * are listed (see vessel-scope.ts).
+   * Without a sort: open orders first, soonest due date first, so the most
+   * urgent ones lead the list. Done orders follow, latest first, because the
+   * recent ones are the ones people still look up. With a sort: on the
+   * column the client chose (order-sorting.ts). Only orders on vessels the
+   * user may see are listed (see vessel-scope.ts).
    */
   async findAll(
     args: OrdersArgs,
@@ -98,13 +115,22 @@ export class OrdersService {
     now = new Date(),
     include: Prisma.OrderInclude = ORDER_INCLUDE,
   ): Promise<LoadedOrder[]> {
-    const { skip, take, ...filters } = args;
-    const where: Prisma.OrderWhereInput = {
-      AND: [
-        buildOrdersWhere(filters, now),
-        { vessel: visibleVesselsWhere(actor, now) },
-      ],
-    };
+    const { skip, take, sort, ...filters } = args;
+    const where = visibleOrdersWhere(filters, actor, now);
+
+    // The include is built from the query at run time, so Prisma can't type
+    // the result; LoadedOrder describes it (see there).
+    if (sort) {
+      const orders = await this.prisma.order.findMany({
+        where,
+        include,
+        orderBy: buildOrderBy(sort),
+        skip,
+        take,
+      });
+      return orders as unknown as LoadedOrder[];
+    }
+
     const openWhere = { AND: [where, { status: { not: "DONE" as const } }] };
     const doneWhere = { AND: [where, { status: "DONE" as const }] };
 
@@ -125,9 +151,17 @@ export class OrdersService {
         ...page.done,
       }),
     ]);
-    // The include is built from the query at run time, so Prisma can't type
-    // the result; LoadedOrder describes it (see there).
     return [...open, ...done] as unknown as LoadedOrder[];
+  }
+
+  /**
+   * How many orders match the filters, on the vessels the user may see: the
+   * same `where` as findAll, so the client can work out the number of pages.
+   */
+  count(filters: OrderFilterArgs, actor: AuthUser, now = new Date()) {
+    return this.prisma.order.count({
+      where: visibleOrdersWhere(filters, actor, now),
+    });
   }
 
   /**

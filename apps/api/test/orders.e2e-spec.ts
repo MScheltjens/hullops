@@ -416,6 +416,175 @@ describe("Orders GraphQL API (e2e)", () => {
     await prisma.vessel.delete({ where: { id: vesselId } });
   });
 
+  describe("sorting and counting", () => {
+    // A team lead of his own two vessels, plus a vessel he can't see. Ids and
+    // creation times are set, so every tie-breaker has a known answer.
+    const sortIds = {
+      teamLead: `e2e-${run}-sort-team-lead`,
+      alpha: `e2e-${run}-sort-alpha`,
+      bravo: `e2e-${run}-sort-bravo`,
+      hidden: `e2e-${run}-sort-hidden`,
+      a1: `e2e-${run}-sort-a1`,
+      a2: `e2e-${run}-sort-a2`,
+      b1: `e2e-${run}-sort-b1`,
+      b2: `e2e-${run}-sort-b2`,
+      h1: `e2e-${run}-sort-h1`,
+    };
+    let asSortTeamLead: Gql;
+
+    const ORDERS = `
+      query ($sort: OrderSortInput, $vesselId: ID, $skip: Int, $take: Int) {
+        orders(sort: $sort, vesselId: $vesselId, skip: $skip, take: $take) { id }
+      }`;
+    const COUNT = `
+      query ($status: OrderStatus, $vesselId: ID) {
+        ordersCount(status: $status, vesselId: $vesselId)
+      }`;
+
+    const sorted = async (
+      sort: Record<string, unknown>,
+      as: Gql = asSortTeamLead,
+      paging: { skip?: number; take?: number } = {},
+    ) => {
+      const response = await as(ORDERS, { sort, ...paging });
+      return response.body.data.orders.map((order: { id: string }) => order.id);
+    };
+    const count = async (as: Gql, variables: Record<string, unknown> = {}) =>
+      (await as(COUNT, variables)).body.data.ordersCount;
+
+    beforeAll(async () => {
+      asSortTeamLead = graphql(
+        app,
+        await createUserAndLogin(app, {
+          id: sortIds.teamLead,
+          role: "TEAM_LEAD",
+          serviceTypes: ["CLEANING"],
+        }),
+      );
+      await prisma.vessel.createMany({
+        data: [
+          {
+            id: sortIds.alpha,
+            name: `E2E ${run} Alpha`,
+            teamLeadId: sortIds.teamLead,
+          },
+          {
+            id: sortIds.bravo,
+            name: `E2E ${run} Bravo`,
+            teamLeadId: sortIds.teamLead,
+          },
+          { id: sortIds.hidden, name: `E2E ${run} Hidden` },
+        ],
+      });
+      const now = Date.now();
+      const order = (
+        id: string,
+        vesselId: string,
+        status: "PLANNED" | "IN_PROGRESS" | "DONE",
+        dueInDays: number,
+        createdMinutesAgo: number,
+      ) => ({
+        id,
+        title: `E2E ${id}`,
+        status,
+        serviceType: "CLEANING" as const,
+        shipyard: "E2E yard",
+        startDate: daysFromNow(-30),
+        // From one fixed moment, so equal days are a real tie.
+        dueDate: new Date(now + dueInDays * 86_400_000),
+        createdAt: new Date(now - createdMinutesAgo * 60_000),
+        vesselId,
+        createdById: ids.lead,
+      });
+      await prisma.order.createMany({
+        data: [
+          order(sortIds.a1, sortIds.alpha, "PLANNED", 5, 50),
+          order(sortIds.a2, sortIds.alpha, "DONE", -3, 40),
+          order(sortIds.b1, sortIds.bravo, "IN_PROGRESS", 1, 30),
+          order(sortIds.b2, sortIds.bravo, "PLANNED", 1, 20),
+          order(sortIds.h1, sortIds.hidden, "PLANNED", 2, 10),
+        ],
+      });
+    });
+
+    afterAll(async () => {
+      const vesselIds = [sortIds.alpha, sortIds.bravo, sortIds.hidden];
+      await prisma.order.deleteMany({ where: { vesselId: { in: vesselIds } } });
+      await prisma.vessel.deleteMany({ where: { id: { in: vesselIds } } });
+      await prisma.user.delete({ where: { id: sortIds.teamLead } });
+    });
+
+    it("sorts on the due date, with the id breaking ties", async () => {
+      const { a1, a2, b1, b2 } = sortIds;
+      expect(await sorted({ field: "DUE_DATE" })).toEqual([a2, b1, b2, a1]);
+      expect(await sorted({ field: "DUE_DATE", direction: "DESC" })).toEqual([
+        a1,
+        b1,
+        b2,
+        a2,
+      ]);
+    });
+
+    it("sorts on the vessel's name, soonest due first within a vessel", async () => {
+      const { a1, a2, b1, b2 } = sortIds;
+      expect(await sorted({ field: "VESSEL" })).toEqual([a2, a1, b1, b2]);
+      expect(await sorted({ field: "VESSEL", direction: "DESC" })).toEqual([
+        b1,
+        b2,
+        a2,
+        a1,
+      ]);
+    });
+
+    it("sorts on the status in the order of the flow, not the alphabet", async () => {
+      const { a1, a2, b1, b2 } = sortIds;
+      expect(await sorted({ field: "STATUS" })).toEqual([b2, a1, b1, a2]);
+    });
+
+    it("sorts on when the order was created", async () => {
+      const { a1, a2, b1, b2 } = sortIds;
+      expect(await sorted({ field: "CREATED_AT", direction: "DESC" })).toEqual([
+        b2,
+        b1,
+        a2,
+        a1,
+      ]);
+    });
+
+    it("pages through a sorted list without repeating or losing an order", async () => {
+      const sort = { field: "VESSEL" };
+      const pages = [
+        ...(await sorted(sort, asSortTeamLead, { skip: 0, take: 3 })),
+        ...(await sorted(sort, asSortTeamLead, { skip: 3, take: 3 })),
+      ];
+      expect(pages).toEqual(await sorted(sort));
+    });
+
+    it("counts the orders the list would show, over all pages", async () => {
+      expect(await count(asSortTeamLead)).toBe(4);
+      expect(await count(asSortTeamLead, { status: "PLANNED" })).toBe(2);
+      expect(await count(asSortTeamLead, { vesselId: sortIds.alpha })).toBe(2);
+    });
+
+    it("leaves vessels out of sight out of the list and the count", async () => {
+      const onHidden = { vesselId: sortIds.hidden };
+      expect(await count(asLead, onHidden)).toBe(1);
+      expect(await count(asSortTeamLead, onHidden)).toBe(0);
+      const list = await asSortTeamLead(ORDERS, {
+        sort: { field: "DUE_DATE" },
+        ...onHidden,
+      });
+      expect(list.body.data.orders).toEqual([]);
+    });
+
+    it("refuses a sort code the API doesn't know", async () => {
+      const response = await asSortTeamLead(ORDERS, {
+        sort: { field: "PRICE" },
+      });
+      expect(response.body.errors[0].extensions.code).toBe("BAD_USER_INPUT");
+    });
+  });
+
   it("lets project leads add comments that the team can read", async () => {
     const created = await createOrder(cleaningOrder());
     const orderId = created.body.data.createOrder.id;

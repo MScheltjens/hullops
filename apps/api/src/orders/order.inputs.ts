@@ -1,4 +1,12 @@
-import { ArgsType, Field, Float, ID, InputType, Int } from "@nestjs/graphql";
+import {
+  ArgsType,
+  Field,
+  Float,
+  ID,
+  InputType,
+  Int,
+  registerEnumType,
+} from "@nestjs/graphql";
 import { Type } from "class-transformer";
 import {
   ArrayUnique,
@@ -23,6 +31,13 @@ import {
   ServiceType,
 } from "../graphql/enums";
 import { ORDER_LIMITS } from "./order-limits";
+import { OrderSortField, SortDirection, type OrderSort } from "./order-sorting";
+
+registerEnumType(OrderSortField, {
+  name: "OrderSortField",
+  description: "A column the order list can be sorted on",
+});
+registerEnumType(SortDirection, { name: "SortDirection" });
 
 @InputType()
 export class CleaningDetailsInput {
@@ -213,9 +228,26 @@ export class AddOrderCommentInput {
   source?: string;
 }
 
-/** Filters and paging for the `orders` query. */
+@InputType({
+  description:
+    "Sort on one column; the due date and then the id break ties, so paging is stable",
+})
+export class OrderSortInput implements OrderSort {
+  @Field(() => OrderSortField)
+  @IsEnum(OrderSortField)
+  field: OrderSortField;
+
+  @Field(() => SortDirection, { defaultValue: SortDirection.ASC })
+  @IsEnum(SortDirection)
+  direction: SortDirection;
+}
+
+/**
+ * Filters shared by `orders` and `ordersCount`: one class, so the count is
+ * always for exactly the list the client pages through.
+ */
 @ArgsType()
-export class OrdersArgs {
+export class OrderFilterArgs {
   @Field(() => OrderStatus, { nullable: true })
   @IsOptional()
   @IsEnum(OrderStatus)
@@ -238,6 +270,20 @@ export class OrdersArgs {
   @IsOptional()
   @IsBoolean()
   overdue?: boolean;
+}
+
+/** Filters, sorting and paging for the `orders` query. */
+@ArgsType()
+export class OrdersArgs extends OrderFilterArgs {
+  @Field(() => OrderSortInput, {
+    nullable: true,
+    description:
+      "Without it: open orders first, soonest due date first; then done orders, latest first",
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OrderSortInput)
+  sort?: OrderSortInput;
 
   @Field(() => Int, { defaultValue: 0 })
   @IsInt()

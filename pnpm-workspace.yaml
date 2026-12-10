@@ -32,3 +32,6 @@ catalog:
   "tailwindcss": "^4.3.5"
   "gql.tada": "1.11.6"
   "graphql": "^16.14.2"
+  # Exact: the CI e2e job runs in Playwright's image of the same version
+  # (.github/workflows/ci.yml). Update both together.
+  "@playwright/test": "1.65.1"

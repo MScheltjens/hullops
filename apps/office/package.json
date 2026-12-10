@@ -7,11 +7,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "oxlint --type-aware src/ && node ../../packages/ui/scripts/check-design-tokens.ts src",
+    "lint": "oxlint --type-aware src/ e2e/ && node ../../packages/ui/scripts/check-design-tokens.ts src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b && gql.tada check --tsconfig tsconfig.app.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -28,8 +29,10 @@
   },
   "devDependencies": {
     "@hullops/oxlint-config": "workspace:*",
+    "@hullops/playwright-config": "workspace:*",
     "@hullops/tsconfig": "workspace:*",
     "@hullops/vitest-config": "workspace:*",
+    "@playwright/test": "catalog:",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react": "catalog:",
     "@testing-library/user-event": "^14.6.14",

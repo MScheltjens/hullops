@@ -1,14 +1,6 @@
-/** Seed users (apps/api/prisma/seed-data.ts); all share this password. */
-export const PASSWORD = "hullops-dev";
-export const USERS = {
-  projectLead: "lena.hoffmann@hullops.example",
-  teamLead: "heinz.brandt@hullops.example",
-  worker: "mehmet.yilmaz@hullops.example",
-} as const;
-
-export type Role = keyof typeof USERS;
+import type { SeedRole } from "@hullops/playwright-config/seed-users";
 
 /** Where the saved state of one role lives (gitignored). */
-export function authFile(role: Role): string {
+export function authFile(role: SeedRole): string {
   return `e2e/.auth/${role}.json`;
 }

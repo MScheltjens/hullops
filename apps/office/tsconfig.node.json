@@ -2,9 +2,9 @@
   "extends": "@hullops/tsconfig/library.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    /* vite.config.ts is loaded by Node, not bundled */
+    /* Loaded by Node (Vite's and Playwright's configs, the browser tests), not bundled */
     "module": "nodenext",
     "moduleResolution": "nodenext"
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "playwright.config.ts", "e2e"]
 }

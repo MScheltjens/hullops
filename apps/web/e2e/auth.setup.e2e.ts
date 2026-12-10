@@ -1,5 +1,10 @@
 import { test as setup } from "@playwright/test";
-import { authFile, PASSWORD, USERS, type Role } from "./auth";
+import {
+  SEED_PASSWORD,
+  SEED_USERS,
+  type SeedRole,
+} from "@hullops/playwright-config/seed-users";
+import { authFile } from "./auth";
 
 /**
  * Logs in once per demo role and saves the browser state (the httpOnly
@@ -10,11 +15,14 @@ import { authFile, PASSWORD, USERS, type Role } from "./auth";
  * Runs as the "setup" project, before the tests (see playwright.config.ts).
  */
 
-for (const [role, email] of Object.entries(USERS) as [Role, string][]) {
+for (const [role, email] of Object.entries(SEED_USERS) as [
+  SeedRole,
+  string,
+][]) {
   setup(`log in as ${role}`, async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByLabel("Password").fill(SEED_PASSWORD);
     await page.getByRole("button", { name: "Log in" }).click();
     // Login redirects to "/", which redirects to the role's home: /orders.
     // Being there proves the session cookie is set.

@@ -1,0 +1,4 @@
+{
+  "extends": "@hullops/tsconfig/library.json",
+  "include": ["src"]
+}

@@ -24,8 +24,9 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@hullops/playwright-config": "workspace:*",
     "@hullops/tsconfig": "workspace:*",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "catalog:",
     "@tailwindcss/postcss": "^4",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

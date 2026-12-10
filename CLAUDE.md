@@ -14,17 +14,17 @@ HullOps is a planning tool for subcontractors working on shipyards. It's a portf
 
 ## Stack
 
-pnpm 12 monorepo (`apps/*`, `packages/*`), Node 24, TypeScript 6.0.3 pinned in every workspace. Not 7 yet: TypeScript 7 (the Go port) has no JavaScript API, which gql.tada (`gql.tada check`, the editor plugin), Next.js's type check and ts-jest need. Upgrade all workspaces together once those support it.
+pnpm 12 monorepo (`apps/*`, `packages/*` for code the apps import, `configs/*` for shared tool settings), Node 24, TypeScript 6.0.3 pinned in every workspace. Not 7 yet: TypeScript 7 (the Go port) has no JavaScript API, which gql.tada (`gql.tada check`, the editor plugin), Next.js's type check and ts-jest need. Upgrade all workspaces together once those support it.
 
 - `apps/api`: NestJS (CommonJS), GraphQL, Prisma 7, PostgreSQL (via the root `docker-compose.yml`)
 - `apps/office`: React 19 + Vite SPA for project leads (React Router, TanStack Query, Tailwind CSS v4, use-intl, Vitest). Plan: `docs/office-app-plan.md`.
 - `packages/graphql` (`@hullops/graphql`): the API contract for the clients: gql.tada documents, enums and input limits from `apps/api/src/schema.gql`. Decision: `docs/adr/0004-shared-graphql-contract.md`.
-- `packages/tsconfig` (`@hullops/tsconfig`): `base.json` (strictness) and a preset per kind of workspace: `react.json` (office, ui, vitest-config), `next.json` (web), `library.json` (graphql, vocabulary), `nest.json` (api). A workspace extends one preset and keeps only its own relative paths, `types` and plugins. A new option goes into `base.json` if it holds everywhere, into a preset if it holds for that kind of workspace.
+- `configs/tsconfig` (`@hullops/tsconfig`): `base.json` (strictness) and a preset per kind of workspace: `react.json` (office, ui, vitest-config), `next.json` (web), `library.json` (graphql, vocabulary), `nest.json` (api). A workspace extends one preset and keeps only its own relative paths, `types` and plugins. A new option goes into `base.json` if it holds everywhere, into a preset if it holds for that kind of workspace.
 - `packages/ui` (`@hullops/ui`): the shared look: semantic colour tokens in a Tailwind v4 theme (`theme.css`, light and dark) and framework-neutral components (`Button`/`buttonClass`, `TextField`, `Alert`, `StatusScreen`). Decision: `docs/adr/0006-shared-design-tokens.md`.
 - `packages/vocabulary` (`@hullops/vocabulary`): the EN/DE labels of the API's enums (role, serviceType, orderStatus, protectionKind, material), merged into each app's messages as `enums`. Decision: `docs/adr/0007-shared-vocabulary.md`.
-- `packages/playwright-config` (`@hullops/playwright-config`): what the apps' browser tests share (own seeded database, the API as web server, run settings, seed users).
-- `packages/vitest-config` (`@hullops/vitest-config`): the React test preset (jsdom, jest-dom matchers, cleanup) for office and ui, merged with `mergeConfig`; matcher types via `"types": ["@hullops/vitest-config/jest-dom"]`.
-- `packages/oxlint-config` (`@hullops/oxlint-config`): `base.json` with the shared lint rules, and `node.json` and `react.json` built on it; every oxlint workspace extends exactly one (`"extends": ["./node_modules/@hullops/oxlint-config/react.json"]`) and adds only its own exceptions and folder rules. Web uses ESLint for the Next.js rules and enables the same convention rules there.
+- `configs/playwright-config` (`@hullops/playwright-config`): what the apps' browser tests share (own seeded database, the API as web server, run settings, seed users).
+- `configs/vitest-config` (`@hullops/vitest-config`): the React test preset (jsdom, jest-dom matchers, cleanup) for office and ui, merged with `mergeConfig`; matcher types via `"types": ["@hullops/vitest-config/jest-dom"]`.
+- `configs/oxlint-config` (`@hullops/oxlint-config`): `base.json` with the shared lint rules, and `node.json` and `react.json` built on it; every oxlint workspace extends exactly one (`"extends": ["./node_modules/@hullops/oxlint-config/react.json"]`) and adds only its own exceptions and folder rules. Web uses ESLint for the Next.js rules and enables the same convention rules there.
 - `apps/web`: Next.js 16 App Router, TypeScript, Tailwind CSS v4. This Next.js version has breaking changes compared with older ones, so read `apps/web/AGENTS.md` and the docs in `apps/web/node_modules/next/dist/docs/` before writing Next.js code.
 
 ## Workflow: issues → branch → PR
@@ -80,7 +80,7 @@ pnpm exec prisma generate
 pnpm exec prisma db seed                # demo data (prisma/seed-data.ts); password for all seed users: hullops-dev
 ```
 
-The API's image (`apps/api/Dockerfile`) copies only `apps/api` and the workspace packages it depends on (`packages/tsconfig`, `packages/oxlint-config`): give the API a new workspace dependency, and add a `COPY` for it there. CI's `docker` job builds the image, so a missing one fails the PR.
+The API's image (`apps/api/Dockerfile`) copies only `apps/api` and the workspace packages it depends on (`configs/tsconfig`, `configs/oxlint-config`): give the API a new workspace dependency, and add a `COPY` for it there. CI's `docker` job builds the image, so a missing one fails the PR.
 
 Vercel builds web and office as two projects; each `vercel.json` skips the build when nothing it depends on changed (`scripts/vercel-ignore-build.sh`).
 

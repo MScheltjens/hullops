@@ -12,7 +12,7 @@ Three presets, each extending the one before it, so a workspace extends exactly 
 | Preset       | For                                                                             | Adds                                                                           |
 | ------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `base.json`  | (through the others)                                                            | the rules above                                                                |
-| `node.json`  | `apps/api`, `packages/graphql`, `packages/vocabulary`, `packages/vitest-config` | Node's globals                                                                 |
+| `node.json`  | `apps/api`, `packages/graphql`, `packages/vocabulary`, `configs/vitest-config` | Node's globals                                                                 |
 | `react.json` | `apps/office`, `packages/ui`                                                    | React's rules of hooks, exhaustive deps, Fast Refresh exports; browser globals |
 
 A workspace adds only what is its own: exceptions (the API's `test/global-setup.ts` default export), ignored files, and folder rules (`apps/office`'s dependency direction).

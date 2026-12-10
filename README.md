@@ -86,7 +86,7 @@ This is not built yet; see the [Roadmap](#roadmap).
 | Shared ([`packages/graphql`](packages/graphql)) | The API contract for the clients: query types via gql.tada, enums and input limits from the API's schema |
 | Shared vocabulary ([`packages/vocabulary`](packages/vocabulary)) | The English and German words for roles, statuses, service types, protection kinds and materials, the same in both clients |
 | Shared UI ([`packages/ui`](packages/ui)) | Design tokens (colours, Geist, dark mode) and basic components for both clients |
-| Shared config ([`packages/tsconfig`](packages/tsconfig), [`packages/oxlint-config`](packages/oxlint-config), [`packages/vitest-config`](packages/vitest-config)) | One level of TypeScript strictness, one set of lint rules and one test setup for every workspace; one version per dependency (pnpm catalog) |
+| Shared config ([`configs/tsconfig`](configs/tsconfig), [`configs/oxlint-config`](configs/oxlint-config), [`configs/vitest-config`](configs/vitest-config), [`configs/playwright-config`](configs/playwright-config)) | One level of TypeScript strictness, one set of lint rules and one test setup for every workspace; one version per dependency (pnpm catalog) |
 | Tooling | pnpm workspaces, TypeScript 6 (all workspaces; 7 has no compiler API for gql.tada yet), Jest, Vitest, oxlint / ESLint, GitHub Actions |
 
 ## Getting started
@@ -131,13 +131,15 @@ hullops/
 │   ├── api/            NestJS GraphQL API and the Prisma schema; see apps/api/README.md
 │   ├── web/            Next.js frontend; see apps/web/README.md
 │   └── office/         React + Vite desktop app for project leads; see apps/office/README.md
-├── packages/
+├── packages/           code the apps import
 │   ├── graphql/        @hullops/graphql, the API contract shared by the clients; see packages/graphql/README.md
+│   ├── ui/             @hullops/ui, the shared look: design tokens and basic components
+│   └── vocabulary/     @hullops/vocabulary, the EN/DE labels of the API's enums
+├── configs/            settings the tools share, never imported by app code
 │   ├── tsconfig/       @hullops/tsconfig, the shared TypeScript settings
 │   ├── oxlint-config/  @hullops/oxlint-config, the shared lint rules
 │   ├── vitest-config/  @hullops/vitest-config, the shared test setup for React components
-│   ├── ui/             @hullops/ui, the shared look: design tokens and basic components
-│   └── vocabulary/     @hullops/vocabulary, the EN/DE labels of the API's enums
+│   └── playwright-config/  @hullops/playwright-config, what the browser tests share
 ├── .github/workflows/  CI
 ├── .vscode/            editor settings and recommended extensions
 └── docker-compose.yml  local Postgres
@@ -159,7 +161,7 @@ pnpm -r build                # production builds
 
 ### Browser tests
 
-Each client app has its own Playwright suite, set up the same way through [`@hullops/playwright-config`](packages/playwright-config/README.md): it starts the API and a production build of the app against the app's own database, reset to the demo seed before every run. Your dev servers can keep running.
+Each client app has its own Playwright suite, set up the same way through [`@hullops/playwright-config`](configs/playwright-config/README.md): it starts the API and a production build of the app against the app's own database, reset to the demo seed before every run. Your dev servers can keep running.
 
 - **Web** ([config](apps/web/playwright.config.ts), [tests](apps/web/e2e/)): API on 4100, web on 3100, database `hullops_e2e`, a mobile Chromium. Tests start logged in as a seed user through `test.use({ storageState: authFile("projectLead") })`.
 - **Office** ([config](apps/office/playwright.config.ts), [tests](apps/office/e2e/)): API on 4200, the office build through `vite preview` on 4174 (its `/graphql` proxy stands in for the Vercel rewrite), database `hullops_office_e2e`, a desktop Chromium.

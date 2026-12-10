@@ -181,7 +181,7 @@ The session cookie is `secure` in production (the API sets `NODE_ENV=production`
 
 ### Only rebuild what changed
 
-Both Vercel projects (web and office) build on every push to `main` by default, even when only the API changed. Each app's `vercel.json` sets an **Ignored Build Step**, [`scripts/vercel-ignore-build.sh`](scripts/vercel-ignore-build.sh): it skips the build when nothing in the app, `packages/`, `pnpm-lock.yaml` or `pnpm-workspace.yaml` changed since the project's last successful deployment (`VERCEL_GIT_PREVIOUS_SHA`). Without a previous deployment, or when git can't compare, it builds.
+Both Vercel projects (web and office) build on every push to `main` by default, even when only the API changed. Each app's `vercel.json` sets an **Ignored Build Step**, [`scripts/vercel-ignore-build.sh`](scripts/vercel-ignore-build.sh): it skips the build when nothing in the app, `packages/`, `configs/`, `pnpm-lock.yaml` or `pnpm-workspace.yaml` changed since the project's last successful deployment (`VERCEL_GIT_PREVIOUS_SHA`). Without a previous deployment, or when git can't compare, it builds.
 
 ## 6. Install on a phone (PWA)
 

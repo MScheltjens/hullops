@@ -261,6 +261,22 @@ type OrderComment {
   text: String!
 }
 
+"""A column the order list can be sorted on"""
+enum OrderSortField {
+  CREATED_AT
+  DUE_DATE
+  STATUS
+  VESSEL
+}
+
+"""
+Sort on one column; the due date and then the id break ties, so paging is stable
+"""
+input OrderSortInput {
+  direction: SortDirection! = ASC
+  field: OrderSortField!
+}
+
 """Moves PLANNED → IN_PROGRESS → DONE, one step at a time."""
 enum OrderStatus {
   DONE
@@ -385,19 +401,33 @@ type Query {
   order(id: ID!): Order
 
   """
-  Open orders first, soonest due date first; then done orders, latest first
+  Without `sort`: open orders first, soonest due date first; then done orders, latest first
   """
   orders(
     """true: only overdue orders; false: only orders on time"""
     overdue: Boolean
     serviceType: ServiceType
     skip: Int! = 0
+
+    """
+    Without it: open orders first, soonest due date first; then done orders, latest first
+    """
+    sort: OrderSortInput
     status: OrderStatus
 
     """At most 100"""
     take: Int! = 50
     vesselId: ID
   ): [Order!]!
+
+  """How many orders `orders` lists with the same filters, over all pages"""
+  ordersCount(
+    """true: only overdue orders; false: only orders on time"""
+    overdue: Boolean
+    serviceType: ServiceType
+    status: OrderStatus
+    vesselId: ID
+  ): Int!
 
   """
   The staffing requests of one week, given as its Monday. A team lead sees only his own vessels.
@@ -458,6 +488,11 @@ type SessionPayload {
   """After this moment, log in again"""
   expiresAt: DateTime!
   user: User!
+}
+
+enum SortDirection {
+  ASC
+  DESC
 }
 
 type StaffingRequest {

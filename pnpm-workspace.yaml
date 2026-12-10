@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "configs/*"
 allowBuilds:
   '@swc/core': false
   sharp: false

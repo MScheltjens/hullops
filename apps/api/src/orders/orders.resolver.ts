@@ -21,6 +21,7 @@ import {
   AddOrderCommentInput,
   AddStatusUpdateInput,
   CreateOrderInput,
+  OrderFilterArgs,
   OrdersArgs,
 } from "./order.inputs";
 import { Order, OrderComment, StatusUpdate } from "./order.model";
@@ -35,7 +36,7 @@ export class OrdersResolver {
   @Roles(...WORK_ROLES)
   @Query(() => [Order], {
     description:
-      "Open orders first, soonest due date first; then done orders, latest first",
+      "Without `sort`: open orders first, soonest due date first; then done orders, latest first",
   })
   orders(
     @Args() args: OrdersArgs,
@@ -45,6 +46,20 @@ export class OrdersResolver {
     // Load only the relations the query asks for; see order-selection.ts.
     const include = orderIncludeFor(requestedFields(info));
     return this.ordersService.findAll(args, user, new Date(), include);
+  }
+
+  /**
+   * A separate query rather than a connection type ({ items, totalCount }):
+   * `orders` keeps returning a plain list, so existing clients don't change,
+   * and a client that pages asks for both in one document (one request).
+   */
+  @Roles(...WORK_ROLES)
+  @Query(() => Int, {
+    description:
+      "How many orders `orders` lists with the same filters, over all pages",
+  })
+  ordersCount(@Args() args: OrderFilterArgs, @CurrentUser() user: AuthUser) {
+    return this.ordersService.count(args, user);
   }
 
   @Roles(...WORK_ROLES)

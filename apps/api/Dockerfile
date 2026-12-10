@@ -31,8 +31,8 @@ COPY --chown=node:node apps/api/package.json apps/api/
 # build) and the lint config. Only JSON, so copied whole. A new workspace
 # dependency of the API must be added here too; CI builds this image, so a
 # missing one fails there instead of on the host.
-COPY --chown=node:node packages/tsconfig packages/tsconfig
-COPY --chown=node:node packages/oxlint-config packages/oxlint-config
+COPY --chown=node:node configs/tsconfig configs/tsconfig
+COPY --chown=node:node configs/oxlint-config configs/oxlint-config
 RUN pnpm install --frozen-lockfile --filter api...
 
 COPY --chown=node:node apps/api apps/api

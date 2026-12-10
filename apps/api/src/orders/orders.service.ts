@@ -1,3 +1,4 @@
+import { notActiveWorkerMessages } from "../users/worker-rules";
 import {
   BadRequestException,
   ConflictException,
@@ -509,6 +510,9 @@ export class OrdersService {
     if (missing.length > 0) {
       throw new NotFoundException(`User(s) not found: ${missing.join(", ")}`);
     }
+    // Same rule as the staffing request and the crew plan.
+    const ineligible = notActiveWorkerMessages(users);
+    if (ineligible.length > 0) throw new BadRequestException(ineligible);
     const unqualified = users.filter((user) => !canWorkOn(user, serviceType));
     if (unqualified.length > 0) {
       throw new BadRequestException(

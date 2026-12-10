@@ -45,6 +45,20 @@ describe("StorageService", () => {
       );
     });
 
+    it("signs no checksum of an empty body into the URL", async () => {
+      const { url } = await service.createUploadUrl(
+        "orders/1/a.jpg",
+        "image/jpeg",
+        3_000_000,
+      );
+
+      // The browser's real photo would never match it: the storage answers 400.
+      const names = [...new URL(url).searchParams.keys()].map((name) =>
+        name.toLowerCase(),
+      );
+      expect(names.filter((name) => name.includes("checksum"))).toEqual([]);
+    });
+
     it("returns the Content-Type header the browser must send", async () => {
       const { headers } = await service.createUploadUrl(
         "orders/1/a.jpg",

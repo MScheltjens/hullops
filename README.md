@@ -25,6 +25,8 @@ Try it against the live demo in three steps:
 2. Copy the command shown with it into a terminal (Claude Code), or use the Claude Desktop config in [the API README](apps/api/README.md#connect-an-ai-client).
 3. Ask away. The assistant reads orders, vessels and the weekly planning; it can't change anything yet (#43).
 
+<img src="docs/screenshots/mcp-conversation.png" alt="Claude answering whether the team leads asked for more workers next week than are planned, with a table per vessel from the MCP tools" width="70%">
+
 Tokens are revocable on the same page and reset with the demo every night. How rights are enforced, the tools and their answers: [apps/api/README.md → MCP server](apps/api/README.md#mcp-server).
 
 ## The domain

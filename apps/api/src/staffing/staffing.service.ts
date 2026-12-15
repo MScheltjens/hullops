@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { notActiveWorkerMessages } from "../users/worker-rules";
 import type { AuthUser } from "../auth/auth-context";
 import type { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -100,14 +101,8 @@ export class StaffingService {
         }
         // Only active workers can be asked for: project leads and
         // administrators don't work on the vessels.
-        const ineligible = users.filter(
-          (u) => u.role !== "WORKER" || !u.active,
-        );
-        if (ineligible.length > 0) {
-          throw new BadRequestException(
-            ineligible.map((u) => `${u.name} is not an active worker`),
-          );
-        }
+        const ineligible = notActiveWorkerMessages(users);
+        if (ineligible.length > 0) throw new BadRequestException(ineligible);
       }
 
       const request = await tx.staffingRequest.upsert({

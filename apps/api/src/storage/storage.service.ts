@@ -49,6 +49,13 @@ export class StorageService {
       // endpoint/bucket/key instead of bucket.endpoint/key: R2 accepts both,
       // and a bucket subdomain of localhost doesn't resolve for RustFS.
       forcePathStyle: true,
+      // Since SDK v3.729 the default is to add a CRC32 checksum to every
+      // request. A presigned PUT is signed before the file exists, so the
+      // checksum of an empty body ends up in the URL and the storage rejects
+      // the real photo (400). Only add checksums where the operation demands
+      // one.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
     });
   }
 

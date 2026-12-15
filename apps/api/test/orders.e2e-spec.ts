@@ -416,6 +416,101 @@ describe("Orders GraphQL API (e2e)", () => {
     await prisma.vessel.delete({ where: { id: vesselId } });
   });
 
+  it("pages orders with the same due date and creation time without repeating or losing any", async () => {
+    const vessel = await prisma.vessel.create({
+      data: { id: `e2e-${run}-ties-vessel`, name: "Ties", imoNumber: null },
+    });
+    const sameTime = new Date();
+    const due = new Date(Date.now() + 5 * 86_400_000);
+    const make = (suffix: string, status: "PLANNED" | "DONE") =>
+      prisma.order.create({
+        data: {
+          id: `e2e-${run}-ties-${status}-${suffix}`,
+          title: `Tie ${suffix}`,
+          status,
+          serviceType: "CLEANING",
+          shipyard: "E2E yard",
+          startDate: sameTime,
+          dueDate: due,
+          createdAt: sameTime,
+          vesselId: vessel.id,
+          createdById: ids.lead,
+        },
+      });
+    // Created in the opposite order of their ids, so only an explicit
+    // tie-breaker gives the expected sequence.
+    for (const suffix of ["d", "c", "b", "a"]) {
+      await make(suffix, "PLANNED");
+      await make(suffix, "DONE");
+    }
+
+    const page = async (skip: number, take: number) => {
+      const response = await asLead(
+        "query ($vesselId: ID, $skip: Int, $take: Int) { orders(vesselId: $vesselId, skip: $skip, take: $take) { id } }",
+        { vesselId: vessel.id, skip, take },
+      );
+      return response.body.data.orders.map((order: { id: string }) => order.id);
+    };
+
+    const pages = [
+      ...(await page(0, 3)),
+      ...(await page(3, 3)),
+      ...(await page(6, 3)),
+    ];
+    // Open orders by id ascending, then done orders by id descending.
+    const expected = [
+      ...["a", "b", "c", "d"].map((x) => `e2e-${run}-ties-PLANNED-${x}`),
+      ...["d", "c", "b", "a"].map((x) => `e2e-${run}-ties-DONE-${x}`),
+    ];
+    expect(pages).toEqual(expected);
+
+    await prisma.order.deleteMany({ where: { vesselId: vessel.id } });
+    await prisma.vessel.delete({ where: { id: vessel.id } });
+  });
+
+  it("never moves the status backwards when two updates arrive at the same time", async () => {
+    const created = await createOrder(cleaningOrder());
+    const orderId = created.body.data.createOrder.id;
+
+    const [forward, sideways] = await Promise.all([
+      addStatusUpdate({ orderId, status: "IN_PROGRESS" }, asLead),
+      addStatusUpdate(
+        { orderId, status: "PLANNED", note: "Same time" },
+        asLead,
+      ),
+    ]);
+
+    // Each one either succeeds or is told to try again; nothing else.
+    for (const response of [forward, sideways]) {
+      const code = response.body.errors?.[0]?.extensions.code;
+      expect([undefined, "CONFLICT"]).toContain(code);
+    }
+    expect(forward.body.errors).toBeUndefined();
+
+    const final = await asLead(
+      "query ($id: ID!) { order(id: $id) { status history { status } } }",
+      { id: orderId },
+    );
+    const { status, history } = final.body.data.order;
+    expect(status).toBe("IN_PROGRESS");
+    const statuses = history.map((entry: { status: string }) => entry.status);
+    expect(statuses.lastIndexOf("PLANNED")).toBeLessThan(
+      statuses.indexOf("IN_PROGRESS"),
+    );
+  });
+
+  it("doesn't store a blank note on a status change", async () => {
+    const created = await createOrder(cleaningOrder());
+    const orderId = created.body.data.createOrder.id;
+
+    const response = await addStatusUpdate(
+      { orderId, status: "IN_PROGRESS", note: "   " },
+      asLead,
+    );
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.addStatusUpdate.history.at(-1).note).toBeNull();
+  });
+
   describe("sorting and counting", () => {
     // A team lead of his own two vessels, plus a vessel he can't see. Ids and
     // creation times are set, so every tie-breaker has a known answer.

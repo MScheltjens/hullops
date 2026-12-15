@@ -166,7 +166,7 @@ What each role may do:
 | Add status updates and notes | Orders whose team they're on | Orders on their own vessels, and orders whose team they're on | ✓ | | |
 | Enter a staffing request | | Their own vessels | ✓ | | |
 | Plan the crew | | | ✓ | | |
-| Add or remove team members | | On their own vessels; only workers planned there this week or next | ✓ | | |
+| Add or remove team members (only active workers can be on a team, also in `createOrder`) | | On their own vessels; only workers planned there this week or next | ✓ | | |
 | Create orders, add vessels, choose a vessel's team lead | | | ✓ | | |
 | List users | | ✓ | ✓ | ✓ | ✓ |
 | See other users' emails (everyone sees their own) | | | | ✓ | ✓ |
@@ -294,7 +294,7 @@ Every error has a machine-readable `extensions.code`. The codes clients may bran
 | Code | When |
 |---|---|
 | `BAD_REQUEST` | Input failed validation. The message is "Validation failed", and `extensions.validationErrors` lists each failed rule. |
-| `CONFLICT` | The request would create a duplicate, e.g. an IMO number that already exists |
+| `CONFLICT` | The request clashes with existing data: a duplicate (e.g. an IMO number that already exists), or an order whose status changed while the update was being written (reload and try again) |
 | `UNAUTHENTICATED` | Not logged in, or the token is invalid or expired |
 | `FORBIDDEN` | Logged in, but the role or team doesn't allow this |
 | `NOT_FOUND` | The thing referred to doesn't exist |

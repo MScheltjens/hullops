@@ -20,6 +20,6 @@
   "packageManager": "pnpm@12.8.1",
   "type": "module",
   "devDependencies": {
-    "prisma": "7.10.0"
+    "prisma": "7.10.1"
   }
 }

@@ -168,7 +168,7 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 
 - `Order` is the central entity. It belongs to a `Vessel` and a creating `User`, and has a `serviceType` and a `status` (`PLANNED` → `IN_PROGRESS` → `DONE`).
 - Service-specific 1:1 details: `CleaningDetails` or `ProtectionDetails` (holds the kind, the materials list, and fields that apply only to coatings). The database doesn't check that these match `serviceType`, so application code must.
-- `OrderAssignment`: the team on an order (User ↔ Order). Project leads change any team; a team lead only on his own vessels, with workers planned there.
+- `OrderAssignment`: the team on an order (User ↔ Order). Only active workers (`isActiveWorker`, `src/users/worker-rules.ts`, the same rule as for staffing and the crew plan), in the order's service area. Project leads change any team; a team lead only on his own vessels, with workers planned there. UI pickers must ask `users(role: WORKER, …)`.
 - `StaffingRequest`: what a vessel's team lead asked for in one week (a Monday), with workers by name. `CrewAssignment`: the project lead's plan, one worker on one vessel per week (key: user + week).
 - `StatusUpdate`: the order's history log, with optional `Photo`s (stored by object-storage key).
 - "Overdue" (`dueDate < now && status != DONE`) is computed when needed, never stored.

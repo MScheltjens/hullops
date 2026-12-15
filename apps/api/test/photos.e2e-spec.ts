@@ -232,6 +232,28 @@ describe("Photos GraphQL API (e2e)", () => {
   });
 
   describe("addStatusUpdate with photos", () => {
+    it("answers CONFLICT, not a 500, when the same photos are submitted twice at once", async () => {
+      const keys = await keysFor(as.cleaner, 1);
+
+      const [first, second] = await Promise.all([
+        addStatusUpdate(as.cleaner, { photoKeys: keys }),
+        addStatusUpdate(as.cleaner, { photoKeys: keys }),
+      ]);
+
+      const codes = [first, second].map(
+        (r) => r.body.errors?.[0]?.extensions.code,
+      );
+      // One wins; the other is told to reload (or, if it started after the
+      // first had finished, that the key is no longer its upload).
+      expect(codes.filter((code) => code === undefined)).toHaveLength(1);
+      expect(codes.filter((code) => code === "INTERNAL_SERVER_ERROR")).toEqual(
+        [],
+      );
+      expect(await prisma.photo.count({ where: { storageKey: keys[0] } })).toBe(
+        1,
+      );
+    });
+
     it("attaches the uploads as photos with download URLs, each key only once", async () => {
       const keys = await keysFor(as.cleaner, 2);
 

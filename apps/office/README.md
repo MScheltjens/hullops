@@ -2,7 +2,7 @@
 
 The desktop app for project leads in [HullOps](../../README.md): orders and the weekly crew plan on a big screen. A single-page app built with React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query and use-intl. The plan is in [`docs/office-app-plan.md`](../../docs/office-app-plan.md).
 
-> **Status:** login and logout with a cookie session (#92), an app shell with a placeholder start page, a not-found and an error page (#101), in English and German, and a typed GraphQL client (#91). The order table follows in #94.
+> **Status:** login and logout with a cookie session (#92), an app shell with a not-found and an error page (#101), in English and German, a typed GraphQL client (#91), and the order table with filters, sorting and paging (#94). The order detail follows in #95.
 
 ## Development
 
@@ -38,6 +38,16 @@ The session is an httpOnly cookie that only the API reads and writes ([ADR 0003]
 - **The cache is emptied at every change of user**, so nothing of one user is shown to the next on the same computer.
 - **Roles:** the app is for project leads and admins (`usesOfficeApp`). Other roles see a pointer to the mobile web app, with a logout button. UX only; the API checks every request by itself.
 - **Reading the user:** components under the session route use `useSessionUser()`, which reads the route's loader data. The language provider above the router uses `useCachedSessionUser()`, which follows the cache directly. Not `useQuery`: its observer stays on the query object that `queryClient.clear()` removes, and would keep the old user.
+
+### The order table
+
+`/orders` (the start page: `/` goes on to it) lists the orders in [`src/features/orders/`](src/features/orders). Filters (vessel, status, service type, overdue), sorting and the page are in the URL, so a view can be shared and survives a reload: `/orders?status=IN_PROGRESS&overdue=true&sort=DUE_DATE&dir=ASC&page=2`.
+
+- **The URL is the state.** `order-list-params.ts` reads it (`parseOrderListParams`) and writes it (`toSearchParams`); a value that isn't valid (an unknown status, `page=-3`) counts as not set, so it never reaches the API. Only what differs from the default is written.
+- **A change to a filter or the sorting goes back to page 1** (`withChange`): page 4 of the old list means nothing in the new one.
+- **Sorting:** a click on a column header sorts ascending, then descending, then back to the API's own order (open orders first, soonest due date first). Only the columns `OrderSortField` has (vessel, status, due date) can be sorted.
+- **One request per page:** `orders` and `ordersCount` go in one document (`OrderRows`) with the same filters, 25 rows a page (`PAGE_SIZE`). While the next page loads, the old rows stay (`keepPreviousData`), so the table doesn't flash. The vessel filter's options are a separate query; if it fails, the other filters still work.
+- **Labels** come from `enums.*` (shared vocabulary) and `messages/`, dates in the user's own time zone.
 
 ### Environment variables reach the browser
 

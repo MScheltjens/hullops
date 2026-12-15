@@ -2,10 +2,6 @@
   "app": {
     "name": "HullOps Office"
   },
-  "home": {
-    "title": "Planning",
-    "intro": "Orders and the weekly crew plan for project leads. Coming soon."
-  },
   "notFound": {
     "title": "Page not found",
     "message": "This page doesn't exist or is no longer available."
@@ -16,7 +12,9 @@
     "retry": "Try again"
   },
   "nav": {
-    "home": "Back to start"
+    "home": "Back to start",
+    "orders": "Orders",
+    "main": "Main"
   },
   "login": {
     "title": "Log in",
@@ -35,5 +33,39 @@
   "useMobileApp": {
     "title": "Use the mobile app",
     "message": "The office app is for project leads. Your orders and your crew plan are in the HullOps app on your phone."
+  },
+  "orders": {
+    "title": "Orders",
+    "loading": "Loading orders…",
+    "loadFailed": "The orders couldn't be loaded.",
+    "retry": "Try again",
+    "empty": "No orders match these filters.",
+    "overdue": "Overdue",
+    "filters": {
+      "vessel": "Vessel",
+      "allVessels": "All vessels",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "serviceType": "Service",
+      "allServiceTypes": "All services",
+      "overdue": "Due date",
+      "anyDueState": "Any",
+      "overdueOnly": "Overdue only",
+      "onTimeOnly": "On time only"
+    },
+    "columns": {
+      "vessel": "Vessel",
+      "title": "Order",
+      "serviceType": "Service",
+      "status": "Status",
+      "dueDate": "Due"
+    },
+    "pager": {
+      "label": "Pages",
+      "total": "{count} orders",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    }
   }
 }

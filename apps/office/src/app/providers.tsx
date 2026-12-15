@@ -39,6 +39,13 @@ export function Providers({
 }
 
 /**
+ * Dates (the order's due date) are shown in the viewer's own time zone. Said
+ * explicitly: without it use-intl falls back to the environment and logs a
+ * warning, because a server render could then differ from the browser's.
+ */
+const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/**
  * Translations in the logged-in user's language (User.locale), or in the
  * fallback language without a session.
  *
@@ -63,7 +70,11 @@ function SessionIntlProvider({
   }, [locale]);
 
   return (
-    <IntlProvider locale={locale} messages={MESSAGES[locale]}>
+    <IntlProvider
+      locale={locale}
+      messages={MESSAGES[locale]}
+      timeZone={TIME_ZONE}
+    >
       {children}
     </IntlProvider>
   );

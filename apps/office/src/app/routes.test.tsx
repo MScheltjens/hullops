@@ -4,6 +4,7 @@ import type { RouteObject } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { meQuery } from "@/features/session/session";
 import { server } from "@/test/msw";
+import { emptyOrderList } from "@/test/orders";
 import { renderApp } from "@/test/render-app";
 import { loggedInAs, loggedOut, projectLead } from "@/test/session";
 import { createRoutes } from "./routes";
@@ -37,12 +38,13 @@ function routesWithCrashingPage(queryClient: QueryClient): RouteObject[] {
 describe("routes", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("shows the home page at /", async () => {
-    server.use(loggedInAs());
-    renderApp("/");
+  it("goes from / to the order table", async () => {
+    server.use(loggedInAs(), ...emptyOrderList());
+    const { router } = renderApp("/");
     expect(
-      await screen.findByRole("heading", { name: "Planning" }),
+      await screen.findByRole("heading", { name: "Orders" }),
     ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/orders");
   });
 
   it("shows the not-found page for an unknown URL", async () => {
@@ -72,11 +74,11 @@ describe("roles", () => {
   it.each(["PROJECT_LEAD", "ADMIN"] as const)(
     "shows the app to a %s, with their name in the header",
     async (role) => {
-      server.use(loggedInAs({ ...projectLead, role }));
+      server.use(loggedInAs({ ...projectLead, role }), ...emptyOrderList());
       renderApp("/");
 
       expect(
-        await screen.findByRole("heading", { name: "Planning" }),
+        await screen.findByRole("heading", { name: "Orders" }),
       ).toBeInTheDocument();
       expect(screen.getByText("Lena Hoffmann")).toBeInTheDocument();
     },
@@ -117,9 +119,9 @@ describe("session", () => {
   });
 
   it("sends a logged-in user on from the login page to `next`", async () => {
-    server.use(loggedInAs());
+    server.use(loggedInAs(), ...emptyOrderList());
     const { router, queryClient } = renderApp("/");
-    await screen.findByRole("heading", { name: "Planning" });
+    await screen.findByRole("heading", { name: "Orders" });
     expect(queryClient.getQueryData(meQuery.queryKey)).toBeDefined();
 
     await router.navigate("/login?next=%2Fdoes-not-exist");
@@ -130,13 +132,14 @@ describe("session", () => {
   });
 
   it("ignores a `next` that leaves the app", async () => {
-    server.use(loggedInAs());
+    server.use(loggedInAs(), ...emptyOrderList());
     const { router } = renderApp("/");
-    await screen.findByRole("heading", { name: "Planning" });
+    await screen.findByRole("heading", { name: "Orders" });
 
     await router.navigate("/login?next=https%3A%2F%2Fevil.example");
 
-    expect(router.state.location.pathname).toBe("/");
+    // The start page, which goes on to the orders.
+    await waitFor(() => expect(router.state.location.pathname).toBe("/orders"));
   });
 
   it("goes back to the login page when the session expires while the app is open", async () => {

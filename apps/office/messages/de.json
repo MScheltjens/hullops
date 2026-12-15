@@ -2,10 +2,6 @@
   "app": {
     "name": "HullOps Büro"
   },
-  "home": {
-    "title": "Planung",
-    "intro": "Aufträge und Wochenplanung für Projektleiter. Folgt in Kürze."
-  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "message": "Diese Seite gibt es nicht oder sie ist nicht mehr verfügbar."
@@ -16,7 +12,9 @@
     "retry": "Erneut versuchen"
   },
   "nav": {
-    "home": "Zur Startseite"
+    "home": "Zur Startseite",
+    "orders": "Aufträge",
+    "main": "Hauptnavigation"
   },
   "login": {
     "title": "Anmelden",
@@ -35,5 +33,39 @@
   "useMobileApp": {
     "title": "Bitte die mobile App nutzen",
     "message": "Die Büro-App ist für Projektleiter. Ihre Aufträge und Ihren Einsatzplan finden Sie in der HullOps-App auf Ihrem Handy."
+  },
+  "orders": {
+    "title": "Aufträge",
+    "loading": "Aufträge werden geladen …",
+    "loadFailed": "Die Aufträge konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": "Keine Aufträge für diese Filter.",
+    "overdue": "Überfällig",
+    "filters": {
+      "vessel": "Schiff",
+      "allVessels": "Alle Schiffe",
+      "status": "Status",
+      "allStatuses": "Alle Status",
+      "serviceType": "Leistung",
+      "allServiceTypes": "Alle Leistungen",
+      "overdue": "Fälligkeit",
+      "anyDueState": "Alle",
+      "overdueOnly": "Nur überfällige",
+      "onTimeOnly": "Nur termingerechte"
+    },
+    "columns": {
+      "vessel": "Schiff",
+      "title": "Auftrag",
+      "serviceType": "Leistung",
+      "status": "Status",
+      "dueDate": "Fällig"
+    },
+    "pager": {
+      "label": "Seiten",
+      "total": "{count} Aufträge",
+      "page": "Seite {page} von {pages}",
+      "previous": "Zurück",
+      "next": "Weiter"
+    }
   }
 }

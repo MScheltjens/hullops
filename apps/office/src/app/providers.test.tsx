@@ -4,6 +4,7 @@ import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { END_SESSION, START_SESSION } from "@/features/session/session";
 import { api, server } from "@/test/msw";
+import { emptyOrderList } from "@/test/orders";
 import { renderApp } from "@/test/render-app";
 import { loggedInAs, projectLead } from "@/test/session";
 
@@ -13,11 +14,11 @@ const germanLead = { ...projectLead, locale: "DE" as const };
 
 describe("language", () => {
   it("shows the app in the user's language, not the browser's", async () => {
-    server.use(loggedInAs(germanLead));
+    server.use(loggedInAs(germanLead), ...emptyOrderList());
     renderApp("/");
 
     expect(
-      await screen.findByRole("heading", { name: "Planung" }),
+      await screen.findByRole("heading", { name: "Aufträge" }),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("de");
   });
@@ -27,6 +28,7 @@ describe("language", () => {
       api.mutation(START_SESSION, () =>
         HttpResponse.json({ data: { startSession: { user: germanLead } } }),
       ),
+      ...emptyOrderList(),
     );
     renderApp("/login");
     const user = userEvent.setup();
@@ -37,19 +39,20 @@ describe("language", () => {
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
     expect(
-      await screen.findByRole("heading", { name: "Planung" }),
+      await screen.findByRole("heading", { name: "Aufträge" }),
     ).toBeInTheDocument();
   });
 
   it("goes back to the browser's language after logout", async () => {
     server.use(
       loggedInAs(germanLead),
+      ...emptyOrderList(),
       api.mutation(END_SESSION, () =>
         HttpResponse.json({ data: { endSession: true } }),
       ),
     );
     renderApp("/");
-    await screen.findByRole("heading", { name: "Planung" });
+    await screen.findByRole("heading", { name: "Aufträge" });
 
     await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
 

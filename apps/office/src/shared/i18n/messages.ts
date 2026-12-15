@@ -9,7 +9,7 @@ import type { AppLocale } from "./locales";
  *
  * `satisfies` also checks that German has every key English has, like
  * messages.check.ts in apps/web: a missing key fails `pnpm typecheck` instead
- * of showing up as a raw key like "home.title" in the UI.
+ * of showing up as a raw key like "login.title" in the UI.
  */
 export const MESSAGES = {
   en: { ...en, enums: VOCABULARY.en },

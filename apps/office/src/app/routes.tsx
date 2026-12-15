@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { RouteObject } from "react-router";
-import { HomePage } from "@/features/home/home-page";
+import { redirect, type RouteObject } from "react-router";
+import { OrdersPage } from "@/features/orders/orders-page";
 import { LoginPage } from "@/features/session/login-page";
 import {
   LOGIN_PATH,
@@ -8,6 +8,7 @@ import {
   requireSession,
   SESSION_ROUTE_ID,
 } from "@/features/session/session";
+import { ORDERS_PATH } from "@/features/orders/orders-path";
 import { ErrorPage } from "./error-page";
 import { Layout } from "./layout";
 import { NotFoundPage } from "./not-found-page";
@@ -30,6 +31,8 @@ import { NotFoundPage } from "./not-found-page";
  * - The root one catches the layout (or the session loader) failing, and
  *   then shows the same page without the header.
  *
+ * `/` has no page of its own: it goes on to the order table.
+ *
  * Add new pages as children of the pathless route.
  */
 export function createRoutes(queryClient: QueryClient): RouteObject[] {
@@ -51,7 +54,8 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
         {
           errorElement: <ErrorPage />,
           children: [
-            { index: true, element: <HomePage /> },
+            { index: true, loader: () => redirect(ORDERS_PATH) },
+            { path: ORDERS_PATH, element: <OrdersPage /> },
             { path: "*", element: <NotFoundPage /> },
           ],
         },

@@ -29,7 +29,7 @@ test("a project lead logs in, works in their language, and logs out", async ({
 
   // Lena is seeded with German: after login the app speaks her language,
   // not the browser's.
-  await expect(page.getByRole("heading", { name: "Planung" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aufträge" })).toBeVisible();
   await expect(page.getByText("Lena Hoffmann")).toBeVisible();
 
   // The session is the API's httpOnly cookie on the office app's own origin
@@ -47,7 +47,7 @@ test("a project lead logs in, works in their language, and logs out", async ({
   // Still logged in after a reload: the session lives in the cookie, not in
   // the page.
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Planung" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aufträge" })).toBeVisible();
 
   await page.getByRole("button", { name: "Abmelden" }).click();
   await expect(page).toHaveURL(/\/login$/);

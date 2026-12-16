@@ -104,6 +104,7 @@ apps/web/
         ├── layout.tsx     root layout: language, translations provider
         ├── login/         login page, form and Server Actions
         └── (app)/         pages that need login, with the shared header
+            ├── _shell/    the header's language and logout menu (a private folder, not a route)
             ├── orders/    order overview, details with status updates and photos, new order
             ├── vessels/   vessels
             ├── planning/  weekly staffing and crew plan
@@ -111,7 +112,7 @@ apps/web/
             └── admin/     user management
 ```
 
-Each route folder holds its page and what only that page uses (forms, Server Actions, small components); `lib/` holds logic used by several routes or worth testing on its own, grouped by domain (`orders/`, `staffing/`, `users/`, `session/`; the `*-input.ts` builders, `order-status.ts`), with its tests next to it. Shared helpers (`dates.ts`, `form-data.ts`) stay at the top. A component that several routes use (`StatusBadge`) lives in `components/`.
+Each route folder holds its page and what only that page uses (forms, Server Actions, small components). A route with more than a few components keeps them in its own `_components/` (`planning/`, `orders/[id]/`), and `page.tsx`, `actions.ts` and `loading.tsx` stay at its top; `lib/` holds logic used by several routes or worth testing on its own, grouped by domain (`orders/`, `staffing/`, `users/`, `session/`; the `*-input.ts` builders, `order-status.ts`), with its tests next to it. Shared helpers (`dates.ts`, `form-data.ts`) stay at the top. A component that several routes use (`StatusBadge`) lives in `components/`.
 
 Conventions, the same as in `apps/api` and `apps/office` (`pnpm lint` checks the first three):
 

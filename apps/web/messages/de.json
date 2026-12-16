@@ -20,6 +20,7 @@
     "submitting": "Anmeldung läuft…",
     "invalid": "E-Mail oder Passwort ist falsch.",
     "unavailable": "Der Server ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut.",
+    "tooManyAttempts": "Zu viele Anmeldeversuche. Bitte einige Minuten warten und es dann erneut versuchen.",
     "demoTitle": "Demo ausprobieren",
     "demoHint": "Wähle eine Rolle und schau dich um. Alle Daten sind fiktiv und werden jede Nacht zurückgesetzt."
   },

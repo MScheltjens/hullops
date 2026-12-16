@@ -45,6 +45,11 @@ export class ApiError extends Error {
   }
 }
 
+interface RequestOptions {
+  /** The address of the visitor this request is made for. */
+  clientIp?: string;
+}
+
 interface GraphqlResponse<T> {
   data?: T;
   errors?: {
@@ -63,11 +68,13 @@ export async function graphqlRequest<Result, Variables>(
   document: TadaDocumentNode<Result, Variables>,
   variables: Variables,
   token?: string,
+  options?: RequestOptions,
 ): Promise<Result>;
 export async function graphqlRequest(
   document: TadaDocumentNode<unknown, unknown>,
   variables: unknown,
   token?: string,
+  options: RequestOptions = {},
 ): Promise<unknown> {
   const query = print(document);
   const response = await fetch(API_URL, {
@@ -75,6 +82,9 @@ export async function graphqlRequest(
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      // The API runs its login rate limit per visitor address, but it only
+      // sees this server's. See lib/client-ip.ts.
+      ...(options.clientIp ? { "X-Forwarded-For": options.clientIp } : {}),
     },
     body: JSON.stringify({ query, variables }),
     // Data is per user and changes constantly; never cache it.

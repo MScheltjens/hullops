@@ -47,6 +47,24 @@ describe("formatGraphqlError", () => {
     expect(result.extensions).not.toHaveProperty("originalError");
   });
 
+  it("gives a 429 the code TOO_MANY_REQUESTS", () => {
+    const tooMany: GraphQLFormattedError = {
+      message: "Too many login attempts. Please try again later.",
+      path: ["login"],
+      extensions: {
+        code: "INTERNAL_SERVER_ERROR",
+        originalError: {
+          message: "Too many login attempts. Please try again later.",
+          statusCode: 429,
+        },
+      },
+    };
+    const result = formatGraphqlError(tooMany, true);
+    expect(result.extensions?.code).toBe("TOO_MANY_REQUESTS");
+    // Not reduced to "Internal server error": it is an answer, not a bug.
+    expect(result.message).toBe(tooMany.message);
+  });
+
   it("keeps the existing code for a status without a mapping", () => {
     const teapot: GraphQLFormattedError = {
       message: "I'm a teapot",

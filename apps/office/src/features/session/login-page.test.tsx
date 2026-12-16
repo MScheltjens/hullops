@@ -57,6 +57,22 @@ describe("LoginPage", () => {
     expect(router.state.location.pathname).toBe("/login");
   });
 
+  it("asks to wait when there were too many attempts, not 'wrong password'", async () => {
+    server.use(
+      api.mutation(START_SESSION, () =>
+        apiErrorResponse("TOO_MANY_REQUESTS", "Too many login attempts"),
+      ),
+    );
+    const { router } = renderApp("/login");
+
+    await logIn();
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Too many login attempts.");
+    expect(alert).not.toHaveTextContent("Invalid email or password");
+    expect(router.state.location.pathname).toBe("/login");
+  });
+
   it("says the server can't be reached when the network fails", async () => {
     server.use(api.mutation(START_SESSION, () => HttpResponse.error()));
     renderApp("/login");

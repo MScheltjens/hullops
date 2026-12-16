@@ -12,7 +12,7 @@ import {
   parseWeekParam,
   toDateOnly,
 } from "@/lib/staffing/week";
-import { PlanningBoard } from "./planning-board";
+import { PlanningBoard } from "./_components/planning-board";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("planning");

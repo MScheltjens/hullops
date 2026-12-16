@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { buttonClass } from "@hullops/ui/button";
 import { inputClass } from "@hullops/ui/text-field";
-import { addComment, type AddCommentState } from "./actions";
+import { addComment, type AddCommentState } from "../actions";
 
 export function CommentForm({ orderId }: { orderId: string }) {
   const t = useTranslations("comments");

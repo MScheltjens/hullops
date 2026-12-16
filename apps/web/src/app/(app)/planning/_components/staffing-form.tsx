@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { buttonClass } from "@hullops/ui/button";
 import { inputClass } from "@hullops/ui/text-field";
-import { saveRequest, type SaveRequestState } from "./actions";
+import { saveRequest, type SaveRequestState } from "../actions";
 
 export interface StaffingDefaults {
   workersNeeded: number | null;

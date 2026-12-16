@@ -119,6 +119,7 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 ## Web (`apps/web/`)
 
 - Pages are Server Components that call the API on the server via `src/lib/server/dal.ts` (`requireUser()`, `apiAsUser()`); the token stays in an httpOnly cookie and never reaches the browser.
+- Folders in `src/app/(app)/`: a route keeps its `page.tsx`, `actions.ts` and `loading.tsx` at the top and, once it has several components, puts them in `_components/` (private, not a route); the header's menu and its actions are in `_shell/`. Logic several routes use goes to `src/lib/<domain>/` (`orders`, `staffing`, `users`, `session`), a component several routes use to `src/components/`; never import from another route's folder.
 - `src/proxy.ts` is Next.js 16's middleware: an optimistic cookie check only. Real auth is in the DAL.
 - The one token that does reach the browser, on purpose and once, is a new personal access token on `(app)/access-tokens`: the user has to copy it into their AI client. That page is for project leads and admins only (`seesAiAssistants` in `lib/users/user-roles.ts`), a UX choice; the API allows every role.
 - Error screens: `not-found.tsx` and `error.tsx` exist at `src/app` (full page, also catches `(app)/layout.tsx` failing) and in `(app)` (inside the header, same component). `global-error.tsx` is the last resort, without translations.

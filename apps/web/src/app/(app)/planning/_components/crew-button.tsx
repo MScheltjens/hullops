@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, type ReactNode } from "react";
-import type { CrewActionState } from "./actions";
+import type { CrewActionState } from "../actions";
 
 const styles = {
   // The main choice on a vessel card: plan everyone who was asked for.

@@ -5,7 +5,7 @@ import {
   stillNeeded,
 } from "@/lib/staffing/crew";
 import type { CrewRow } from "@/lib/staffing/crew";
-import { planWorkers, unplanWorker } from "./actions";
+import { planWorkers, unplanWorker } from "../actions";
 import { CrewButton } from "./crew-button";
 
 interface Person {

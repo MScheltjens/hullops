@@ -25,6 +25,10 @@ Rerun `prisma generate` after cloning and after every schema change. The generat
 | `CORS_ORIGINS` | no | Comma-separated origins allowed to call the API from a browser, defaults to `http://localhost:3000` (the web app) |
 | `JWT_SECRET` | yes | Signs login tokens. At least 32 random characters; anyone who knows it can log in as any user. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` |
 | `JWT_EXPIRES_IN_HOURS` | no | How long a login lasts, defaults to `8` |
+| `TRUST_PROXY` | no | How many proxies are in front of the API, defaults to `0` (use the connection's address). The login limit counts per visitor address, so behind Railway or Vercel this must be right: see [`DEPLOYMENT.md`](../../DEPLOYMENT.md#3-api). |
+| `LOGIN_IP_LIMIT` | no | Login attempts per address in one window, defaults to `60` |
+| `LOGIN_EMAIL_FAILURE_LIMIT` | no | Failed login attempts per email in one window, defaults to `5` |
+| `LOGIN_WINDOW_SECONDS` | no | The window of both limits, defaults to `900` (15 minutes) |
 | `NODE_ENV` | no | `development` (default), `test` or `production`. In production, GraphiQL and schema introspection are turned off and unexpected errors are reduced to "Internal server error" (see [Errors](#errors)). |
 
 The variables are checked at startup ([`src/config/env.ts`](src/config/env.ts)). If one is missing or malformed, the API stops with a message that names it.
@@ -181,6 +185,7 @@ How it works (see [`src/auth/`](src/auth)):
 - **Cookie sessions** are for browser apps without a server of their own (the office app; [ADR 0003](../../docs/adr/0003-auth-for-browser-clients.md)). `startSession(input)` checks the password like `login`, but puts the JWT in an httpOnly `SameSite=Strict` cookie for `/graphql` ([`session-cookie.ts`](src/auth/session-cookie.ts)) and returns only the user and the expiry. `endSession` deletes the cookie. The guard reads the cookie only when there is no `Authorization` header, and only on GraphQL, never on `/mcp`.
 - **Personal access tokens** (`hop_…`) are for AI clients and only work on `/mcp`; GraphQL refuses them. See [below](#personal-access-tokens).
 - **Passwords** are hashed with scrypt at OWASP's cost (N=2^17, about 128 MB per hash) ([`password.ts`](src/auth/password.ts)). Tests (`NODE_ENV=test`, set by Jest) use N=2^10, so hashing tests don't time out under load; the cost is stored in each hash, so verifying works either way. The database client never loads `passwordHash` unless a query asks for it explicitly, and only the login does. The field doesn't exist in the GraphQL schema.
+- **Login is rate limited** ([`login-rate-limiter.ts`](src/auth/login-rate-limiter.ts)), for `login` and `startSession`, because every attempt costs one scrypt hash. Per **address**, every attempt counts (60 per 15 minutes); per **email**, only failed ones (5 per 15 minutes), and a correct login clears them. Both are checked before the password is hashed, and a refused attempt gets `TOO_MANY_REQUESTS`, also when the password was right. The trade-off: someone who knows an email can lock that account for one window. The counts live in the process's memory (they reset on a restart, and each instance counts for itself), with a cap on the number of entries so made-up emails can't fill it. Behind a proxy the address is only the visitor's with `TRUST_PROXY` right; the web app passes the visitor's address on in `X-Forwarded-For`, which a visitor who calls the API directly can forge, so the per-email limit is the one that protects accounts.
 - **No hints for attackers.** A wrong password and an unknown email get the same error, `Invalid email or password`, and take the same time.
 
 ## GraphQL API
@@ -295,6 +300,7 @@ Every error has a machine-readable `extensions.code`. The codes clients may bran
 |---|---|
 | `BAD_REQUEST` | Input failed validation. The message is "Validation failed", and `extensions.validationErrors` lists each failed rule. |
 | `CONFLICT` | The request clashes with existing data: a duplicate (e.g. an IMO number that already exists), or an order whose status changed while the update was being written (reload and try again) |
+| `TOO_MANY_REQUESTS` | Too many login attempts from this address or for this email; try again after the window (15 minutes by default). Only `login` and `startSession` give it. |
 | `UNAUTHENTICATED` | Not logged in, or the token is invalid or expired |
 | `FORBIDDEN` | Logged in, but the role or team doesn't allow this |
 | `NOT_FOUND` | The thing referred to doesn't exist |

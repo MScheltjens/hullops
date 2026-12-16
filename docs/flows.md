@@ -24,10 +24,16 @@ sequenceDiagram
 
     Note over U,DB: Log in
     U->>W: login form (Server Action)
-    W->>A: mutation login(email, password)
-    A->>DB: user by email, with password hash
-    A-->>W: JWT and expiry<br/>(wrong password and deactivated user get the same error)
-    W-->>U: Set-Cookie: session (httpOnly), redirect to /
+    W->>A: mutation login(email, password)<br/>X-Forwarded-For: the visitor's address
+    A->>A: rate limit: too many attempts from this address,<br/>or too many failures for this email?
+    alt over a limit
+        A-->>W: TOO_MANY_REQUESTS (before any hashing)
+        W-->>U: "Too many login attempts", try again later
+    else allowed
+        A->>DB: user by email, with password hash
+        A-->>W: JWT and expiry<br/>(wrong password and deactivated user get the same error)
+        W-->>U: Set-Cookie: session (httpOnly), redirect to /
+    end
 
     Note over U,DB: Every later page
     U->>P: GET /orders (cookie sent automatically)
@@ -54,6 +60,7 @@ sequenceDiagram
 
 - **Two checks, on purpose.** [`proxy.ts`](../apps/web/src/proxy.ts) (Next.js 16's middleware) only checks that a cookie exists. That's cheap and catches visitors who were never logged in. The real check is in the data access layer, [`dal.ts`](../apps/web/src/lib/server/dal.ts), which asks the API who the token belongs to.
 - **The API trusts no one.** The global [`AuthGuard`](../apps/api/src/auth/auth.guard.ts) runs on every request except those marked `@Public()`. It verifies the JWT and then loads the user ([`auth.service.ts`](../apps/api/src/auth/auth.service.ts)), so deactivating a user ends their sessions at once, not when the token expires. `@Roles(...)` then limits endpoints to certain roles.
+- **The limit is on the API,** not in the web app: it counts attempts per address (all of them) and per email (the failed ones), and checks both before hashing the password. Details and the trade-offs: [`apps/api/README.md`](../apps/api/README.md#authentication).
 - **Language.** After login the UI uses the user's `locale` setting, not the browser's.
 
 ### The office app
@@ -72,10 +79,15 @@ sequenceDiagram
 
     Note over U,DB: Log in
     U->>R: POST /graphql startSession(email, password)
-    R->>A: forwarded unchanged
-    A->>DB: user by email, with password hash
-    A-->>R: Set-Cookie: session (HttpOnly, SameSite=Strict, Path=/graphql)<br/>body: user and expiry, no token
-    R-->>U: forwarded, the browser stores the cookie for its own origin
+    R->>A: forwarded, X-Forwarded-For: the visitor's address
+    A->>A: rate limit (same as the web app's login)
+    alt over a limit
+        A-->>U: TOO_MANY_REQUESTS, no cookie, the form asks to wait
+    else allowed
+        A->>DB: user by email, with password hash
+        A-->>R: Set-Cookie: session (HttpOnly, SameSite=Strict, Path=/graphql)<br/>body: user and expiry, no token
+        R-->>U: forwarded, the browser stores the cookie for its own origin
+    end
 
     Note over U,DB: Every later API call
     U->>R: POST /graphql (cookie sent automatically, same origin)

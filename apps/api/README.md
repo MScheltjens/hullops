@@ -316,7 +316,7 @@ Every error has a machine-readable `extensions.code`. The codes clients may bran
 | `TOO_MANY_REQUESTS` | Too many login attempts from this address or for this email; try again after the window (15 minutes by default). Only `login` and `startSession` give it. |
 | `UNAUTHENTICATED` | Not logged in, or the token is invalid or expired |
 | `FORBIDDEN` | Logged in, but the role or team doesn't allow this |
-| `NOT_FOUND` | The thing referred to doesn't exist |
+| `NOT_FOUND` | The thing referred to doesn't exist, or is out of the user's sight (a vessel or order of another team lead, also when writing: assigning a team member, saving a staffing request). The two are never told apart. |
 | `BAD_USER_INPUT` | A variable doesn't fit the schema, e.g. an unknown enum value (Apollo) |
 | `INTERNAL_SERVER_ERROR` | Anything unexpected. With `NODE_ENV=production`, the message is reduced to "Internal server error". |
 

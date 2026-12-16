@@ -198,7 +198,7 @@ flowchart TD
     Q --> OUT["Out of sight: null or an empty list,<br/>the same as if it didn't exist"]
 ```
 
-- **Out of sight looks like missing.** An order on a vessel you can't see gives the same answer as an order that doesn't exist, never a "forbidden". So the API doesn't reveal what exists elsewhere.
+- **Out of sight looks like missing.** An order on a vessel you can't see gives the same answer as an order that doesn't exist (`NOT_FOUND`), never a "forbidden", also for writes: changing a team and saving a staffing request load through the same rule. `FORBIDDEN` is only for what you can see but may not do (a worker on a visible order, the wrong role). So the API doesn't reveal what exists elsewhere.
 - **"This week" is the Berlin calendar week** (`yardWeekStart`), so the window moves on Monday 00:00 in Berlin, not in UTC.
 - **The worker's window moves on its own.** The project lead's weekly crew plan decides it, so a worker sees next week's vessel as soon as he is planned there, and loses last week's without anyone changing a setting.
 - **Safe default.** The `switch` ends with "no vessels", so a new role sees nothing until someone decides what it should see.

@@ -38,6 +38,7 @@ function isHttpExceptionBody(value: unknown): value is HttpExceptionBody {
  * - ValidationPipe failures get the message "Validation failed" and list each
  *   failed constraint in `extensions.validationErrors`, instead of the generic
  *   "Bad Request Exception".
+ * - Operations over a size limit get BAD_REQUEST (`limit` says which one).
  * - `originalError` is dropped; whatever a client needs is now in `message`
  *   and `code`.
  * - In production, unexpected errors (not HTTP exceptions, e.g. a lost
@@ -65,6 +66,16 @@ export function formatGraphqlError(
       };
     }
     return { ...formatted, extensions: { ...extensions, code } };
+  }
+
+  // An operation over a size limit (query-limits.ts) is a validation error to
+  // Apollo, which labels it GRAPHQL_VALIDATION_FAILED: "a bug in the client".
+  // It is a refused request the client can react to, so it is BAD_REQUEST.
+  if (
+    extensions.code === "GRAPHQL_VALIDATION_FAILED" &&
+    typeof extensions.limit === "string"
+  ) {
+    return { ...formatted, extensions: { ...extensions, code: "BAD_REQUEST" } };
   }
 
   if (isProduction && extensions.code === "INTERNAL_SERVER_ERROR") {

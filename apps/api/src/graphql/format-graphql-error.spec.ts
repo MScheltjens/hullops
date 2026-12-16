@@ -40,6 +40,29 @@ const unexpected: GraphQLFormattedError = {
 };
 
 describe("formatGraphqlError", () => {
+  it("turns an operation over a size limit into BAD_REQUEST, keeping the message", () => {
+    // Apollo labels every validation error GRAPHQL_VALIDATION_FAILED.
+    const tooBig: GraphQLFormattedError = {
+      message:
+        "Query has 9 root fields; the limit is 8. Split it into several requests.",
+      extensions: { code: "GRAPHQL_VALIDATION_FAILED", limit: "rootFields" },
+    };
+
+    expect(formatGraphqlError(tooBig, true)).toEqual({
+      message: tooBig.message,
+      extensions: { code: "BAD_REQUEST", limit: "rootFields" },
+    });
+  });
+
+  it("leaves other validation errors (a query that doesn't match the schema) alone", () => {
+    const unknownField: GraphQLFormattedError = {
+      message: 'Cannot query field "nope" on type "Query".',
+      extensions: { code: "GRAPHQL_VALIDATION_FAILED" },
+    };
+
+    expect(formatGraphqlError(unknownField, true)).toEqual(unknownField);
+  });
+
   it("gives an HTTP exception the code for its status", () => {
     const result = formatGraphqlError(conflict, false);
     expect(result.message).toBe(conflict.message);

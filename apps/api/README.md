@@ -50,6 +50,19 @@ The variables are checked at startup ([`src/config/env.ts`](src/config/env.ts)).
 
 Always run tests through these scripts. Jest runs in ESM mode and needs the flags they pass.
 
+### Size of one request
+
+One operation may have at most **8 root fields** (aliases count: `a1: orders … a2: orders …`), **8 levels** and **300 fields** in all (fragments counted where they are used). Over a limit, the request is refused before any resolver runs, with HTTP 400 and `BAD_REQUEST`:
+
+```json
+{
+  "message": "Query has 9 root fields; the limit is 8. Split it into several requests.",
+  "extensions": { "code": "BAD_REQUEST", "limit": "rootFields" }
+}
+```
+
+The biggest query the apps send has depth 4, 3 root fields and 50 fields. Introspection is exempt (GraphiQL, codegen). The numbers are `QUERY_LIMITS` in [`src/graphql/query-limits.ts`](src/graphql/query-limits.ts); why these rules and numbers: [ADR 0009](../../docs/adr/0009-graphql-query-limits.md).
+
 ## Project structure
 
 ```
@@ -66,7 +79,7 @@ apps/api/
 │   ├── schema.gql             generated GraphQL schema, committed: API changes show up in review, and the clients are typed from it
 │   ├── generated/prisma/      generated Prisma client (gitignored)
 │   ├── prisma/                PrismaService: the single database client
-│   ├── graphql/               GraphQL enums and error formatting
+│   ├── graphql/               GraphQL enums, error formatting and query size limits
 │   ├── common/                small helpers shared by features (weeks as Mondays)
 │   ├── access-tokens/         personal access tokens for MCP: create, list, revoke
 │   ├── auth/                  login, JWT and personal access token guard, @Public/@Roles/@CurrentUser
@@ -298,7 +311,7 @@ Every error has a machine-readable `extensions.code`. The codes clients may bran
 
 | Code | When |
 |---|---|
-| `BAD_REQUEST` | Input failed validation. The message is "Validation failed", and `extensions.validationErrors` lists each failed rule. |
+| `BAD_REQUEST` | Input failed validation. The message is "Validation failed", and `extensions.validationErrors` lists each failed rule. Also an operation over a size limit (below): the message names the limit and `extensions.limit` says which one. |
 | `CONFLICT` | The request clashes with existing data: a duplicate (e.g. an IMO number that already exists), or an order whose status changed while the update was being written (reload and try again) |
 | `TOO_MANY_REQUESTS` | Too many login attempts from this address or for this email; try again after the window (15 minutes by default). Only `login` and `startSession` give it. |
 | `UNAUTHENTICATED` | Not logged in, or the token is invalid or expired |

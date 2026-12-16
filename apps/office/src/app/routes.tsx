@@ -12,6 +12,7 @@ import {
   SESSION_ROUTE_ID,
 } from "@/features/session/session";
 import { ORDERS_PATH } from "@/features/orders/orders-path";
+import { AppFrameSkeleton } from "./app-frame-skeleton";
 import { ErrorPage } from "./error-page";
 import { Layout } from "./layout";
 import { NotFoundPage } from "@/shared/ui/not-found-page";
@@ -50,7 +51,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
       id: SESSION_ROUTE_ID,
       path: "/",
       loader: requireSession(queryClient),
-      hydrateFallbackElement: <div className="min-h-screen" />,
+      hydrateFallbackElement: <AppFrameSkeleton />,
       element: <Layout />,
       errorElement: <ErrorPage />,
       children: [

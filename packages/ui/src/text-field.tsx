@@ -6,7 +6,7 @@ export function inputClass({ invalid = false }: { invalid?: boolean } = {}) {
   return cx(
     // font-normal: an input can sit inside a bold <label>. py-1.5 gives a
     // textarea some room and keeps an input at 36px in apps/office.
-    "min-h-control rounded-md border bg-surface px-3 py-1.5 text-base font-normal text-ink placeholder:text-ink-muted",
+    "min-h-control rounded-md border bg-surface transition-colors motion-reduce:transition-none px-3 py-1.5 text-base font-normal text-ink placeholder:text-ink-muted",
     "focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-accent/30",
     invalid ? "border-danger" : "border-line",
   );

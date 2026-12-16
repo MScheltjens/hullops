@@ -104,13 +104,22 @@ describe("OrdersPage", () => {
     await user.selectOptions(screen.getByLabelText("Status"), "Done");
     await user.selectOptions(screen.getByLabelText("Vessel"), "Sea Breeze");
 
-    await screen.findByText("Order 1");
+    // The old rows stay visible while the new ones load (keepPreviousData),
+    // so wait for the request itself, and for the table to settle.
+    await waitFor(() =>
+      expect(rows.requests.at(-1)).toMatchObject({
+        vesselId: "vessel-2",
+        status: "DONE",
+        skip: 0,
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("table").closest("[aria-busy]")).toHaveAttribute(
+        "aria-busy",
+        "false",
+      ),
+    );
     expect(router.state.location.search).toBe("?vessel=vessel-2&status=DONE");
-    expect(rows.requests.at(-1)).toMatchObject({
-      vesselId: "vessel-2",
-      status: "DONE",
-      skip: 0,
-    });
   });
 
   it("starts from the filters in the URL", async () => {
@@ -127,6 +136,43 @@ describe("OrdersPage", () => {
     });
     expect(screen.getByLabelText("Status")).toHaveValue("DONE");
     expect(screen.getByLabelText("Due date")).toHaveValue("true");
+  });
+
+  it("dims the old rows while a new filter loads", async () => {
+    const rows = orderRows(() => ({ orders: [order("1")], ordersCount: 1 }));
+    server.use(loggedInAs(), vesselOptions(), rows.handler);
+    const user = userEvent.setup();
+    renderApp("/orders");
+    await screen.findByText("Order 1");
+    expect(screen.getByRole("table").closest("[aria-busy]")).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
+
+    await user.selectOptions(screen.getByLabelText("Status"), "Done");
+
+    expect(screen.getByRole("table").closest("[aria-busy]")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("table").closest("[aria-busy]")).toHaveAttribute(
+        "aria-busy",
+        "false",
+      ),
+    );
+  });
+
+  it("shows a skeleton with a status message on the first load", async () => {
+    const rows = orderRows(() => ({ orders: [order("1")], ordersCount: 1 }));
+    server.use(loggedInAs(), vesselOptions(), rows.handler);
+    renderApp("/orders");
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Loading orders…",
+    );
+    await screen.findByText("Order 1");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("sorts by a column: ascending, descending, then the default", async () => {

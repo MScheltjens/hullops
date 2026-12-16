@@ -1,18 +1,17 @@
-import { getTranslations } from "next-intl/server";
+import { Skeleton } from "@hullops/ui/skeleton";
+import { LoadingShell } from "@/components/loading-shell";
 
 /**
- * Shown right after tapping a link, while the server fetches the next page.
- * On a slow yard connection that's what tells people their tap worked.
+ * Shown right after tapping a link, while the server fetches the next page,
+ * for every page without a loading.tsx of its own. On a slow yard connection
+ * that's what tells people their tap worked.
  */
-export default async function Loading() {
-  const t = await getTranslations("status");
+export default function Loading() {
   return (
-    <div role="status" className="flex justify-center py-16">
-      <span
-        aria-hidden
-        className="size-8 animate-spin rounded-full border-4 border-line-subtle border-t-accent"
-      />
-      <span className="sr-only">{t("loading")}</span>
-    </div>
+    <LoadingShell>
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-4 w-72" />
+      <Skeleton className="h-40 w-full" />
+    </LoadingShell>
   );
 }

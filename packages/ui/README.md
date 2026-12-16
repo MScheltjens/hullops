@@ -61,6 +61,7 @@ import { TextField } from "@hullops/ui/text-field";
 | `TextField`                                     | Label, input, optional `hint` and `error`, tied together for screen readers. Needs an `id` that's unique on the page. `inputClass()` for inputs that don't fit it. |
 | `Alert`                                         | `tone`: `danger` (default) and `warning` are `role="alert"`, `success` and `info` are `role="status"`.                                                             |
 | `StatusScreen`                                  | A page-wide title, message and actions (not found, error).                                                                                                         |
+| `Skeleton`                                      | A pulsing placeholder for content that is loading; size it like the real content. Hidden from screen readers (the page announces loading itself). |
 
 Rules for adding a component: it is used by more than one app or page; no framework imports (no `next/*`, no `react-router`); no hooks (it has to work as a Server Component); no translations (text comes in as props). `className` is appended for layout and doesn't override the style.
 

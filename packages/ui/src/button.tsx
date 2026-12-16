@@ -17,7 +17,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const BASE =
-  "inline-flex min-h-control items-center justify-center gap-2 rounded-md px-4 font-medium " +
+  "inline-flex min-h-control items-center justify-center gap-2 rounded-md px-4 font-medium transition-colors motion-reduce:transition-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
   "disabled:cursor-not-allowed disabled:opacity-60";
 

@@ -1,4 +1,5 @@
 import type { OrderSortField, ResultOf } from "@hullops/graphql";
+import { Skeleton } from "@hullops/ui/skeleton";
 import { Link } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
 import type { ORDER_ROWS } from "./orders-query";
@@ -112,5 +113,35 @@ function SortableHeader({
         </span>
       </button>
     </th>
+  );
+}
+
+const SKELETON_ROWS = 8;
+
+/**
+ * Stands in for the table on the first load. Rows have the height of real
+ * ones (px-4 py-2 around a text-sm line), so the page doesn't jump when the
+ * orders arrive.
+ */
+export function OrderTableSkeleton() {
+  const t = useTranslations("orders");
+  return (
+    <div
+      role="status"
+      className="mt-6 overflow-hidden rounded-md border border-line"
+    >
+      <span className="sr-only">{t("loading")}</span>
+      <div className="h-9 bg-surface-muted" />
+      <div className="divide-y divide-line">
+        {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+          <div key={index} className="flex items-center gap-4 px-4 py-2">
+            <Skeleton className="h-5 w-1/5" />
+            <Skeleton className="h-5 w-2/5" />
+            <Skeleton className="h-5 w-1/6" />
+            <Skeleton className="h-5 w-1/6" />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

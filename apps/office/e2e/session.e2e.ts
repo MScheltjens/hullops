@@ -1,25 +1,12 @@
-import { expect, test, type Page } from "@playwright/test";
-import {
-  SEED_PASSWORD,
-  SEED_USERS,
-} from "@hullops/playwright-config/seed-users";
+import { expect, test } from "@playwright/test";
+import { SEED_USERS } from "@hullops/playwright-config/seed-users";
+import { logIn } from "./login.ts";
 
 /**
- * The office app's happy path, against the real API and database: what
- * exists so far is the session. Each feature that lands (the order table,
- * the order detail, the planning board) extends it with its own step
- * (#97).
+ * The session, against the real API and database: login in the user's
+ * language, the httpOnly cookie, logout, and the redirect for workers. The
+ * rest of the project lead's day (orders, planning) is in planning.e2e.ts.
  */
-
-async function logIn(page: Page, email: string) {
-  await page.goto("/");
-  // No session yet: the app sends everyone to the login page, which is in
-  // the browser's language (en-US) until we know the user.
-  await expect(page).toHaveURL(/\/login$/);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(SEED_PASSWORD);
-  await page.getByRole("button", { name: "Log in" }).click();
-}
 
 test("a project lead logs in, works in their language, and logs out", async ({
   page,

@@ -159,7 +159,7 @@ CI (`.github/workflows/ci.yml`) runs install → `prisma generate` → `prisma m
 ## Browser tests (`apps/web/e2e/`, `apps/office/e2e/`)
 
 - What both suites share is `@hullops/playwright-config`: `apiServer()` (the API on a freshly seeded database), `e2eDatabaseUrl(suffix)` (an own database per app), `baseConfig` and `SEED_USERS`. Each app's `playwright.config.ts` adds only its web server, browser and ports.
-- Office's happy path (`apps/office/e2e/session.e2e.ts`) covers the session so far; extend it with each office feature (#97).
+- Office's tests: `session.e2e.ts` (login, cookie, logout, workers redirected) and `planning.e2e.ts`, the project lead's happy path (filter orders, open one, drag a worker on the planning board with the mouse, reload). Extend `planning.e2e.ts` with each office feature. The tests change the seeded plan and run in order, each putting it back; the shared login step is `e2e/login.ts` (imported with its `.ts` extension, the e2e project is `nodenext`).
 
 - Playwright files are `*.e2e.ts` (Vitest picks up every `*.spec.ts`). `next build` type-checks them, so a broken test file stops the web server from starting.
 - Tests start logged in: `test.use({ storageState: authFile("projectLead") })`. Seed users and `authFile` live in `e2e/auth.ts`, because a test file may not import another test file (`auth.setup.e2e.ts`).

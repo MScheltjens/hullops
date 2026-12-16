@@ -6,7 +6,7 @@ import {
   homePath,
   seesPlanning,
   seesWork,
-} from "@/lib/user-roles";
+} from "@/lib/users/user-roles";
 import { PreferencesMenu } from "./preferences-menu";
 
 /**

@@ -1,5 +1,5 @@
 import { inDisplayOrder } from "@hullops/graphql";
-import type { Role } from "./user-roles";
+import type { Role } from "../users/user-roles";
 
 /**
  * The one-tap logins on the public demo. The accounts come from the seed

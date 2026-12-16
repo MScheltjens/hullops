@@ -4,7 +4,7 @@ import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/server/api";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { nextStatus, type Status } from "@/lib/order-status";
+import { nextStatus, type Status } from "@/lib/orders/order-status";
 
 export interface AddCommentState {
   error?: "forbidden" | "invalid" | "unavailable";

@@ -5,8 +5,8 @@ import { Suspense } from "react";
 import { buttonClass } from "@hullops/ui/button";
 import { Skeleton } from "@hullops/ui/skeleton";
 import { requireWorkUser } from "@/lib/server/dal";
-import { STATUS_FLOW } from "@/lib/order-status";
-import { SERVICE_TYPES } from "@/lib/service-types";
+import { STATUS_FLOW } from "@/lib/orders/order-status";
+import { SERVICE_TYPES } from "@/lib/orders/service-types";
 import { OrderResults } from "./order-results";
 
 /** Keeps a search param only if it's one of the allowed values. */

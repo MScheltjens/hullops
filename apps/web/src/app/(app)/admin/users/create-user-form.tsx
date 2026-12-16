@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { buttonClass } from "@hullops/ui/button";
 import { inputClass } from "@hullops/ui/text-field";
-import { SERVICE_TYPES } from "@/lib/service-types";
-import type { Role } from "@/lib/user-roles";
+import { SERVICE_TYPES } from "@/lib/orders/service-types";
+import type { Role } from "@/lib/users/user-roles";
 import { createUser, type CreateUserState } from "./actions";
 
 /** `roles`: the roles the logged-in user may create (HR gets fewer than admins). */

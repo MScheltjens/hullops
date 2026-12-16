@@ -93,7 +93,7 @@ model Order {
   berth       String? // berth / dock
   areaSqm     Float? // area to clean, in m²
   startDate   DateTime
-  dueDate     DateTime // "overdue" = dueDate < now && status != DONE (computed, never stored)
+  dueDate     DateTime // a day (clients store 12:00 UTC); overdue = its Berlin day has ended && status != DONE (computed, never stored)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 

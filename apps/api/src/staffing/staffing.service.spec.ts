@@ -11,7 +11,7 @@ import { StaffingService } from "./staffing.service";
 
 // A fake database: one jest.fn() per Prisma method the service uses.
 const db = {
-  vessel: { findUnique: jest.fn() },
+  vessel: { findFirst: jest.fn() },
   user: { findMany: jest.fn() },
   staffingRequest: {
     findMany: jest.fn(),
@@ -59,7 +59,7 @@ describe("StaffingService", () => {
     db.$transaction.mockImplementation((callback: (tx: typeof db) => unknown) =>
       callback(db),
     );
-    db.vessel.findUnique.mockResolvedValue({
+    db.vessel.findFirst.mockResolvedValue({
       id: "vessel-1",
       teamLeadId: "team-lead-1",
     });
@@ -116,21 +116,16 @@ describe("StaffingService", () => {
       );
     });
 
-    it("refuses a team lead for a vessel that isn't his", async () => {
+    it("answers NOT_FOUND for another lead's vessel, like an unknown one", async () => {
+      // visibleVesselsWhere leaves that vessel out of the lookup.
+      db.vessel.findFirst.mockResolvedValue(null);
       await expect(
         service.save(makeInput(), makeUser("team-lead-2", "TEAM_LEAD")),
-      ).rejects.toBeInstanceOf(ForbiddenException);
-      expect(db.staffingRequest.upsert).not.toHaveBeenCalled();
-    });
-
-    it("refuses a team lead when the vessel has no team lead", async () => {
-      db.vessel.findUnique.mockResolvedValue({
-        id: "vessel-1",
-        teamLeadId: null,
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(db.vessel.findFirst).toHaveBeenCalledWith({
+        where: { id: "vessel-1", teamLeadId: "team-lead-2" },
       });
-      await expect(service.save(makeInput(), teamLead)).rejects.toBeInstanceOf(
-        ForbiddenException,
-      );
+      expect(db.staffingRequest.upsert).not.toHaveBeenCalled();
     });
 
     it.each(["ADMIN", "WORKER"] as const)(
@@ -151,7 +146,7 @@ describe("StaffingService", () => {
     });
 
     it("rejects an unknown vessel", async () => {
-      db.vessel.findUnique.mockResolvedValue(null);
+      db.vessel.findFirst.mockResolvedValue(null);
       await expect(service.save(makeInput(), lead)).rejects.toBeInstanceOf(
         NotFoundException,
       );

@@ -9,10 +9,10 @@ import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
 import { canChangeTeam, nextStatus } from "@/lib/orders/order-status";
 import { StatusBadge } from "@/components/status-badge";
 import { removeMember } from "./actions";
-import { CommentForm } from "./comment-form";
-import { MemberPicker } from "./member-picker";
-import { PhotoGallery } from "./photo-gallery";
-import { StatusActions } from "./status-actions";
+import { CommentForm } from "./_components/comment-form";
+import { MemberPicker } from "./_components/member-picker";
+import { PhotoGallery } from "./_components/photo-gallery";
+import { StatusActions } from "./_components/status-actions";
 
 const ORDER = graphql(`
   query ($id: ID!) {

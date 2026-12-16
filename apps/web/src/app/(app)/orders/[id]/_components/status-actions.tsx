@@ -11,7 +11,7 @@ import {
   requestPhotoUploads,
   updateStatus,
   type UpdateStatusState,
-} from "./actions";
+} from "../actions";
 
 const secondaryButtonClass =
   "min-h-12 rounded-md border border-line px-5 font-medium hover:bg-surface-muted disabled:opacity-60";

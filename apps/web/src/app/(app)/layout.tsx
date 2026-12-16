@@ -7,7 +7,7 @@ import {
   seesPlanning,
   seesWork,
 } from "@/lib/users/user-roles";
-import { PreferencesMenu } from "./preferences-menu";
+import { PreferencesMenu } from "./_shell/preferences-menu";
 
 /**
  * The shell around every page that needs login. The "(app)" folder is a

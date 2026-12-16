@@ -18,9 +18,7 @@ import { meQuery, safeNextPath, START_SESSION } from "./session";
  *   email. Not a mistake in the credentials, so it says to wait.
  * - Anything else: the API couldn't be reached or failed.
  */
-function errorKey(
-  error: Error,
-): "invalid" | "tooManyAttempts" | "unavailable" {
+function errorKey(error: Error): "invalid" | "tooManyAttempts" | "unavailable" {
   const code = error instanceof ApiError ? error.code : "UNKNOWN";
   if (code === "UNAUTHENTICATED" || code === "BAD_REQUEST") return "invalid";
   if (code === "TOO_MANY_REQUESTS") return "tooManyAttempts";

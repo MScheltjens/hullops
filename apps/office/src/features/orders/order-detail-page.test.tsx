@@ -96,6 +96,18 @@ describe("OrderDetailPage", () => {
     expect(within(team).getByText("Worker")).toBeInTheDocument();
   });
 
+  it("shows a skeleton with a status message until the order arrives", async () => {
+    server.use(loggedInAs(), orderDetail(base));
+
+    renderApp("/orders/order-1");
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Loading order…",
+    );
+    await screen.findByRole("heading", { name: "Clean the hull" });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("shows the protection details with translated labels", async () => {
     server.use(
       loggedInAs(),

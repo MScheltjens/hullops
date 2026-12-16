@@ -6,7 +6,7 @@ import { inputClass } from "@hullops/ui/text-field";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
-import { OrderTable } from "./order-table";
+import { OrderTable, OrderTableSkeleton } from "./order-table";
 import {
   PAGE_SIZE,
   nextSort,
@@ -54,22 +54,29 @@ export function OrdersPage() {
           </Button>
         </Alert>
       )}
-      {rows.isPending && (
-        <p className="mt-6 text-ink-muted" role="status">
-          {t("loading")}
-        </p>
-      )}
+      {rows.isPending && <OrderTableSkeleton />}
       {rows.data && rows.data.orders.length === 0 && (
         <p className="mt-6 text-ink-muted">{t("empty")}</p>
       )}
       {rows.data && rows.data.orders.length > 0 && (
-        <OrderTable
-          orders={rows.data.orders}
-          sort={params.sort}
-          onSort={(field: OrderSortField) =>
-            update(withChange(params, { sort: nextSort(params.sort, field) }))
+        // keepPreviousData shows the old rows while a new filter, sort or
+        // page loads: dim them, so it's clear something is happening.
+        <div
+          aria-busy={rows.isPlaceholderData}
+          className={
+            rows.isPlaceholderData
+              ? "opacity-60 transition-opacity"
+              : "transition-opacity"
           }
-        />
+        >
+          <OrderTable
+            orders={rows.data.orders}
+            sort={params.sort}
+            onSort={(field: OrderSortField) =>
+              update(withChange(params, { sort: nextSort(params.sort, field) }))
+            }
+          />
+        </div>
       )}
       {rows.data && total > 0 && (
         <Pager

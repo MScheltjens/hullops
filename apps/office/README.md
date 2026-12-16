@@ -2,7 +2,7 @@
 
 The desktop app for project leads in [HullOps](../../README.md): orders and the weekly crew plan on a big screen. A single-page app built with React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query and use-intl. The plan is in [`docs/office-app-plan.md`](../../docs/office-app-plan.md).
 
-> **Status:** login and logout with a cookie session (#92), an app shell with a not-found and an error page (#101), in English and German, a typed GraphQL client (#91), the order table with filters, sorting and paging (#94), and the order detail (#95).
+> **Status:** login and logout with a cookie session (#92), an app shell with a not-found and an error page (#101), in English and German, a typed GraphQL client (#91), the order table with filters, sorting and paging (#94), the order detail (#95), and the weekly planning board (#96).
 
 ## Development
 
@@ -52,6 +52,17 @@ The session is an httpOnly cookie that only the API reads and writes ([ADR 0003]
 ### The order detail
 
 `/orders/:orderId` (the order table's titles link to it) shows one order: its fields and the details of its service type (cleaning or protection), the team, the status history with photos, and the comments, with a form to add one (`addOrderComment`). One query, `OrderDetail`, loads all of it. The API answers `null` for an order that doesn't exist and for one the user may not see, and the page shows the same "not found" screen for both. Photos are plain `<img>` because their signed URLs expire after a few minutes. Posting status updates and uploading photos stay in the mobile app.
+
+### The planning board
+
+`/planning` is the weekly crew plan of [`src/features/planning/`](src/features/planning): a column per vessel and one for the workers who are on none ("Unplanned"). The week is in the URL (`/planning?week=2026-12-21`; any date in a week gives its Monday, a missing or invalid value gives next week) and the buttons go to the previous and next week.
+
+- **Drag and drop** with `@dnd-kit/core` (mouse, touch and keyboard sensors; screen reader texts are translated). Every card also has a "Move to" list that does the same move, so a keyboard or screen reader user doesn't have to steer across the board in small steps, and tests can reach it.
+- **The API is used as it is:** `crewPlan`, `vessels` and `users(role: WORKER)` in one query (`PlanningBoard`), then `planCrewMembers` (this also moves a worker who is planned elsewhere: one vessel per worker per week) and `unplanCrewMember`.
+- **Optimistic update with rollback** (`use-move-worker.ts`): the card moves at once; if the API refuses, the old plan comes back and a message says why (by error code). After every move the week is fetched again, so the board shows what the API holds. Moves run one after the other (`scope`), so two quick drags reach the API in order.
+- **No live updates.** The board is fetched again when the window gets focus (TanStack Query's default); two project leads planning at once see each other's changes then, or after their next move.
+- **Week helpers** (`week.ts`) are a copy of the web app's, in UTC like the API; a feature may not import from another app.
+- **Not covered by tests:** the pointer drag itself (jsdom has no layout, so dnd-kit can't measure the columns). The moves are tested through the "Move to" list, which calls the same function the drop does.
 
 ### Environment variables reach the browser
 

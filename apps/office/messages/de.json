@@ -14,7 +14,8 @@
   "nav": {
     "home": "Zur Startseite",
     "orders": "Aufträge",
-    "main": "Hauptnavigation"
+    "main": "Hauptnavigation",
+    "planning": "Planung"
   },
   "login": {
     "title": "Anmelden",
@@ -108,6 +109,28 @@
       "failed": "Der Kommentar konnte nicht gespeichert werden. Bitte erneut versuchen.",
       "invalid": "Der Kommentar ist leer oder zu lang.",
       "notFound": "Dieser Auftrag ist nicht mehr verfügbar."
+    }
+  },
+  "planning": {
+    "title": "Personalplanung",
+    "loading": "Plan wird geladen …",
+    "loadFailed": "Der Plan konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "weekNav": "Woche",
+    "week": "KW {number}, ab {from}",
+    "previousWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "thisWeek": "Nächste Woche (Standard)",
+    "unplanned": "Nicht eingeplant",
+    "moveWorker": "{name} verschieben nach",
+    "moveFailed": "Das Verschieben hat nicht geklappt und wurde rückgängig gemacht. Bitte erneut versuchen.",
+    "moveRefused": "Der Plan wurde nicht geändert: Dieser Mitarbeiter oder dieses Schiff kann nicht mehr eingeplant werden. Das Board zeigt den aktuellen Plan.",
+    "announce": {
+      "instructions": "Zum Aufnehmen eines Mitarbeiters Leertaste oder Enter drücken. Mit den Pfeiltasten bewegen, mit Leertaste oder Enter ablegen, mit Escape abbrechen.",
+      "pickedUp": "{name} aufgenommen.",
+      "over": "{name} ist über {column}.",
+      "dropped": "{name} wurde auf {column} abgelegt.",
+      "cancelled": "{name} wurde zurückgelegt."
     }
   }
 }

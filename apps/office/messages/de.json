@@ -67,5 +67,47 @@
       "previous": "Zurück",
       "next": "Weiter"
     }
+  },
+  "orderDetail": {
+    "loading": "Auftrag wird geladen …",
+    "loadFailed": "Der Auftrag konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "back": "Alle Aufträge",
+    "details": "Details",
+    "shipyard": "Werft",
+    "berth": "Liegeplatz",
+    "areaSqm": "Fläche",
+    "startDate": "Beginn",
+    "dueDate": "Fällig",
+    "cleaning": {
+      "method": "Reinigungsverfahren",
+      "surface": "Oberfläche"
+    },
+    "protection": {
+      "kind": "Schutz",
+      "materials": "Materialien",
+      "layers": "Lagen",
+      "protectedItem": "Geschütztes Objekt",
+      "coatingProduct": "Beschichtungsprodukt",
+      "targetThickness": "Solldicke"
+    },
+    "team": "Team",
+    "noTeam": "Noch niemand ist diesem Auftrag zugeteilt.",
+    "history": "Verlauf",
+    "noHistory": "Noch keine Meldungen.",
+    "byOn": "von {name}, {date}",
+    "photoAlt": "Foto der Statusmeldung",
+    "comments": {
+      "title": "Kommentare",
+      "none": "Noch keine Kommentare.",
+      "text": "Kommentar",
+      "source": "Quelle (optional)",
+      "sourceHint": "Woher die Information stammt, z. B. „Hafenwerft Nord, J. Meyer, per Mail“",
+      "add": "Kommentar hinzufügen",
+      "adding": "Wird hinzugefügt …",
+      "failed": "Der Kommentar konnte nicht gespeichert werden. Bitte erneut versuchen.",
+      "invalid": "Der Kommentar ist leer oder zu lang.",
+      "notFound": "Dieser Auftrag ist nicht mehr verfügbar."
+    }
   }
 }

@@ -67,5 +67,47 @@
       "previous": "Previous",
       "next": "Next"
     }
+  },
+  "orderDetail": {
+    "loading": "Loading order…",
+    "loadFailed": "The order couldn't be loaded.",
+    "retry": "Try again",
+    "back": "All orders",
+    "details": "Details",
+    "shipyard": "Shipyard",
+    "berth": "Berth",
+    "areaSqm": "Area",
+    "startDate": "Start",
+    "dueDate": "Due",
+    "cleaning": {
+      "method": "Cleaning method",
+      "surface": "Surface"
+    },
+    "protection": {
+      "kind": "Protection",
+      "materials": "Materials",
+      "layers": "Layers",
+      "protectedItem": "Protected item",
+      "coatingProduct": "Coating product",
+      "targetThickness": "Target thickness"
+    },
+    "team": "Team",
+    "noTeam": "Nobody is on this order yet.",
+    "history": "History",
+    "noHistory": "No updates yet.",
+    "byOn": "by {name}, {date}",
+    "photoAlt": "Photo from the status update",
+    "comments": {
+      "title": "Comments",
+      "none": "No comments yet.",
+      "text": "Comment",
+      "source": "Source (optional)",
+      "sourceHint": "Where it came from, e.g. \"Hafenwerft Nord, J. Meyer, by mail\"",
+      "add": "Add comment",
+      "adding": "Adding…",
+      "failed": "The comment couldn't be saved. Please try again.",
+      "invalid": "The comment is too long or empty.",
+      "notFound": "This order is no longer available."
+    }
   }
 }

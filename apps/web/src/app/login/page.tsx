@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { DEMO_ROLES, isDemoMode } from "@/lib/demo-login";
+import { DEMO_ROLES, isDemoMode } from "@/lib/session/demo-login";
 import { getCurrentUser } from "@/lib/server/dal";
 import { DemoLogin } from "./demo-login";
 import { LoginForm } from "./login-form";

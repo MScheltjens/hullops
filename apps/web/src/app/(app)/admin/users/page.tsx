@@ -3,7 +3,11 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { canManageUsers, homePath, manageableRoles } from "@/lib/user-roles";
+import {
+  canManageUsers,
+  homePath,
+  manageableRoles,
+} from "@/lib/users/user-roles";
 import { setActive } from "./actions";
 import { CreateUserForm } from "./create-user-form";
 import { EditUserForm, ResetPasswordForm } from "./manage-user";

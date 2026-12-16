@@ -5,8 +5,13 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@hullops/ui/skeleton";
 import { requireWorkUser } from "@/lib/server/dal";
-import { homePath, seesPlanning } from "@/lib/user-roles";
-import { addWeeks, isoWeek, parseWeekParam, toDateOnly } from "@/lib/week";
+import { homePath, seesPlanning } from "@/lib/users/user-roles";
+import {
+  addWeeks,
+  isoWeek,
+  parseWeekParam,
+  toDateOnly,
+} from "@/lib/staffing/week";
 import { PlanningBoard } from "./planning-board";
 
 export async function generateMetadata(): Promise<Metadata> {

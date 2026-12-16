@@ -2,8 +2,8 @@ import { graphql, type ServiceType } from "@hullops/graphql";
 import { buttonClass } from "@hullops/ui/button";
 import { getTranslations } from "next-intl/server";
 import { apiAsUser } from "@/lib/server/dal";
-import { plannedCandidates } from "@/lib/crew";
-import { addWeeks, mondayOf, toDateOnly } from "@/lib/week";
+import { plannedCandidates } from "@/lib/staffing/crew";
+import { addWeeks, mondayOf, toDateOnly } from "@/lib/staffing/week";
 import { assignMember } from "./actions";
 
 type Member = { id: string; name: string };

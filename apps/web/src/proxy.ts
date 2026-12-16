@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE } from "./lib/session-cookie";
+import { SESSION_COOKIE } from "./lib/session/session-cookie";
 
 /**
  * A quick first check before any page renders: visitors without a session

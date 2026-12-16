@@ -1,5 +1,5 @@
 import { inDisplayOrder, type OrderStatus } from "@hullops/graphql";
-import type { Role } from "./user-roles";
+import type { Role } from "../users/user-roles";
 
 /**
  * Rules about an order's status that the web app needs to decide what to

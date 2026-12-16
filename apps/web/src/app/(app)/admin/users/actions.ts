@@ -4,13 +4,13 @@ import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/server/api";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { echoValues } from "@/lib/order-input";
+import { echoValues } from "@/lib/orders/order-input";
 import {
   buildCreateUserInput,
   buildResetPasswordInput,
   buildUpdateUserInput,
-} from "@/lib/user-input";
-import { canManageUsers } from "@/lib/user-roles";
+} from "@/lib/users/user-input";
+import { canManageUsers } from "@/lib/users/user-roles";
 
 export interface CreateUserState {
   error?: "forbidden" | "conflict" | "invalid" | "unavailable";

@@ -6,8 +6,11 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { buttonClass } from "@hullops/ui/button";
 import { inputClass } from "@hullops/ui/text-field";
-import { PROTECTION_KINDS, PROTECTION_MATERIALS } from "@/lib/order-input";
-import { SERVICE_TYPES } from "@/lib/service-types";
+import {
+  PROTECTION_KINDS,
+  PROTECTION_MATERIALS,
+} from "@/lib/orders/order-input";
+import { SERVICE_TYPES } from "@/lib/orders/service-types";
 import { createOrder, type CreateOrderState } from "./actions";
 
 export interface VesselOption {

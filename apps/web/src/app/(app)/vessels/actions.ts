@@ -4,7 +4,7 @@ import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/server/api";
 import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { echoValues } from "@/lib/order-input";
+import { echoValues } from "@/lib/orders/order-input";
 import { buildCreateVesselInput } from "@/lib/vessel-input";
 
 export interface CreateVesselState {

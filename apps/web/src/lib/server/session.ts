@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { SESSION_COOKIE } from "@/lib/session-cookie";
+import { SESSION_COOKIE } from "@/lib/session/session-cookie";
 
 /**
  * The login token lives in an httpOnly cookie: the browser sends it with

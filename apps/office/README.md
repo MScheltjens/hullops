@@ -2,7 +2,7 @@
 
 The desktop app for project leads in [HullOps](../../README.md): orders and the weekly crew plan on a big screen. A single-page app built with React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query and use-intl. The plan is in [`docs/office-app-plan.md`](../../docs/office-app-plan.md).
 
-> **Status:** login and logout with a cookie session (#92), an app shell with a not-found and an error page (#101), in English and German, a typed GraphQL client (#91), and the order table with filters, sorting and paging (#94). The order detail follows in #95.
+> **Status:** login and logout with a cookie session (#92), an app shell with a not-found and an error page (#101), in English and German, a typed GraphQL client (#91), the order table with filters, sorting and paging (#94), and the order detail (#95).
 
 ## Development
 
@@ -48,6 +48,10 @@ The session is an httpOnly cookie that only the API reads and writes ([ADR 0003]
 - **Sorting:** a click on a column header sorts ascending, then descending, then back to the API's own order (open orders first, soonest due date first). Only the columns `OrderSortField` has (vessel, status, due date) can be sorted.
 - **One request per page:** `orders` and `ordersCount` go in one document (`OrderRows`) with the same filters, 25 rows a page (`PAGE_SIZE`). While the next page loads, the old rows stay (`keepPreviousData`), so the table doesn't flash. The vessel filter's options are a separate query; if it fails, the other filters still work.
 - **Labels** come from `enums.*` (shared vocabulary) and `messages/`, dates in the user's own time zone.
+
+### The order detail
+
+`/orders/:orderId` (the order table's titles link to it) shows one order: its fields and the details of its service type (cleaning or protection), the team, the status history with photos, and the comments, with a form to add one (`addOrderComment`). One query, `OrderDetail`, loads all of it. The API answers `null` for an order that doesn't exist and for one the user may not see, and the page shows the same "not found" screen for both. Photos are plain `<img>` because their signed URLs expire after a few minutes. Posting status updates and uploading photos stay in the mobile app.
 
 ### Environment variables reach the browser
 

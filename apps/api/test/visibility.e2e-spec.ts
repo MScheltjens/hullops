@@ -272,9 +272,24 @@ describe("Vessel visibility and the crew plan (e2e)", () => {
       expect(response.body.errors[0].extensions.code).toBe("BAD_REQUEST");
     });
 
-    it("cannot touch another team lead's order", async () => {
+    it("cannot touch another team lead's order, which looks like a missing one", async () => {
       const response = await assign(as.leadA, ids.orderB, ids.onBNext);
-      expect(response.body.errors[0].extensions.code).toBe("FORBIDDEN");
+      const missing = await assign(as.leadA, "no-such-order", ids.onBNext);
+
+      expect(response.body.errors[0].extensions.code).toBe("NOT_FOUND");
+      // Only the id differs: the answer doesn't reveal that the order exists.
+      expect(response.body.errors[0].message).toBe(
+        missing.body.errors[0].message.replace("no-such-order", ids.orderB),
+      );
+    });
+
+    it("cannot remove a member from another team lead's order either", async () => {
+      const response = await as.leadA(
+        "mutation ($o: ID!, $u: ID!) { removeTeamMember(orderId: $o, userId: $u) { id } }",
+        { o: ids.orderB, u: ids.onBNext },
+      );
+
+      expect(response.body.errors[0].extensions.code).toBe("NOT_FOUND");
     });
   });
 });

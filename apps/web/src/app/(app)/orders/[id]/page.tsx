@@ -1,16 +1,16 @@
-import { graphql, type ResultOf } from "@hullops/graphql";
+import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buttonClass } from "@hullops/ui/button";
+import { Suspense } from "react";
+import { Skeleton } from "@hullops/ui/skeleton";
 import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
-import { plannedCandidates } from "@/lib/crew";
 import { canChangeTeam, nextStatus } from "@/lib/order-status";
-import { addWeeks, mondayOf, toDateOnly } from "@/lib/week";
 import { StatusBadge } from "@/app/(app)/orders/status-badge";
-import { assignMember, removeMember } from "./actions";
+import { removeMember } from "./actions";
 import { CommentForm } from "./comment-form";
+import { MemberPicker } from "./member-picker";
 import { PhotoGallery } from "./photo-gallery";
 import { StatusActions } from "./status-actions";
 
@@ -81,9 +81,6 @@ const ORDER = graphql(`
   }
 `);
 
-/** An order as this page shows it; `viewerCanUpdate` is decided by the API. */
-type OrderDetail = NonNullable<ResultOf<typeof ORDER>["order"]>;
-
 const ORDER_TITLE = graphql(`
   query ($id: ID!) {
     order(id: $id) {
@@ -117,13 +114,6 @@ export default async function OrderDetailPage({
   // Project leads staff any order; the vessel's team lead hands out the work
   // on his own vessel. The API checks both.
   const isLead = canChangeTeam(user, order.vessel);
-  let candidates: { id: string; name: string }[] = [];
-  if (isLead) {
-    candidates =
-      user.role === "TEAM_LEAD"
-        ? await plannedOnVessel(order)
-        : await inServiceArea(order);
-  }
 
   const t = await getTranslations("orderDetail");
   const tOrders = await getTranslations("orders");
@@ -255,39 +245,18 @@ export default async function OrderDetailPage({
             ))}
           </ul>
         )}
-        {isLead &&
-          (candidates.length === 0 ? (
-            <p className="text-sm text-ink-muted">
-              {user.role === "TEAM_LEAD"
-                ? t("noPlannedToAdd")
-                : t("noOneToAdd")}
-            </p>
-          ) : (
-            <form
-              action={assignMember.bind(null, order.id)}
-              className="flex gap-3"
-            >
-              <select
-                name="userId"
-                required
-                defaultValue=""
-                aria-label={t("addMember")}
-                className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-surface px-2 text-base"
-              >
-                <option value="" disabled>
-                  {t("chooseMember")}
-                </option>
-                {candidates.map((candidate) => (
-                  <option key={candidate.id} value={candidate.id}>
-                    {candidate.name}
-                  </option>
-                ))}
-              </select>
-              <button type="submit" className={buttonClass()}>
-                {t("add")}
-              </button>
-            </form>
-          ))}
+        {isLead && (
+          // The picker needs more API calls; it streams in after the page.
+          <Suspense fallback={<Skeleton className="h-control w-full" />}>
+            <MemberPicker
+              orderId={order.id}
+              serviceType={order.serviceType}
+              vesselId={order.vessel.id}
+              team={order.team}
+              forTeamLead={user.role === "TEAM_LEAD"}
+            />
+          </Suspense>
+        )}
       </Section>
 
       <Section title={t("comments")}>
@@ -368,58 +337,5 @@ function Item({
       </dt>
       <dd>{children}</dd>
     </div>
-  );
-}
-
-const USERS_IN_SERVICE_AREA = graphql(`
-  query ($serviceType: ServiceType) {
-    users(role: WORKER, serviceType: $serviceType) {
-      id
-      name
-    }
-  }
-`);
-
-/**
- * Who a project lead can add: workers in the order's service area not on the
- * team yet. Only workers: the API refuses everyone else (isActiveWorker).
- */
-async function inServiceArea(order: OrderDetail) {
-  const { users } = await apiAsUser(USERS_IN_SERVICE_AREA, {
-    serviceType: order.serviceType,
-  });
-  return users.filter((u) => !order.team.some((m) => m.id === u.id));
-}
-
-const CREW_PLAN = graphql(`
-  query ($week: String!) {
-    crewPlan(weekStart: $week) {
-      user {
-        id
-        name
-        serviceTypes
-      }
-      vessel {
-        id
-      }
-    }
-  }
-`);
-
-/**
- * The workers a team lead can put on this order: those the project lead
- * planned on its vessel this week or next week (the API allows the same).
- */
-async function plannedOnVessel(order: OrderDetail) {
-  const thisWeek = mondayOf(new Date());
-  const weeks = [thisWeek, addWeeks(thisWeek, 1)].map(toDateOnly);
-  const plans = await Promise.all(
-    weeks.map((week) => apiAsUser(CREW_PLAN, { week })),
-  );
-  return plannedCandidates(
-    plans.flatMap((plan) => plan.crewPlan),
-    order.vessel.id,
-    order.serviceType,
-    order.team,
   );
 }

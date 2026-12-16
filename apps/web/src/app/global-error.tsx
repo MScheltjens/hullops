@@ -1,7 +1,7 @@
 "use client"; // Error boundaries are Client Components.
 
 import { buttonClass } from "@hullops/ui/button";
-import "./globals.css";
+import "../styles/globals.css";
 
 /**
  * The last resort, for when the root layout itself crashes. It replaces that

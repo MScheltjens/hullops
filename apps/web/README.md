@@ -59,9 +59,9 @@ const { vessels } = await apiAsUser(VESSELS); // typed, no hand-written interfac
 
 `apiAsUser` requires variables only when the query has required ones. `pnpm typecheck` runs `gql.tada check`, which fails on a query that no longer matches the schema; the editor shows the same while you type. Enum codes (`ServiceType`, `Role`, …) and the input limits (`ORDER_LIMITS.title` for `maxLength`) come from the same package. Lists in a meaningful order, such as `STATUS_FLOW`, use `inDisplayOrder()`, so a value the API adds fails typecheck until it has a place here.
 
-**Form input:** a Server Action turns its form into the mutation's input with a builder in `src/lib/*-input.ts`. Builders read the form through `readForm()` ([`src/lib/form-data.ts`](src/lib/form-data.ts)), which checks the shape (required fields present, codes known, numbers numeric) and returns either the schema's input type or the fields that failed. Business rules (a valid IMO number, start before due date) stay in the API, which reports them all at once.
+**Form input:** a Server Action turns its form into the mutation's input with a builder in `src/lib/<domain>/*-input.ts`. Builders read the form through `readForm()` ([`src/lib/form-data.ts`](src/lib/form-data.ts)), which checks the shape (required fields present, codes known, numbers numeric) and returns either the schema's input type or the fields that failed. Business rules (a valid IMO number, start before due date) stay in the API, which reports them all at once.
 
-**Photos are the exception:** the browser uploads them straight to object storage, with signed URLs it gets from the API through a Server Action (`requestPhotoUploads`), and the status update then sends only their keys. Photos are checked against the API's limits (`PHOTO_LIMITS`) and scaled down to JPEGs of at most 2000 px in the browser first ([`src/lib/photos.ts`](src/lib/photos.ts), [`src/lib/photo-upload.ts`](src/lib/photo-upload.ts)), so they don't travel through this server on slow yard connections. The bucket needs a CORS rule for that (see [DEPLOYMENT.md](../../DEPLOYMENT.md)).
+**Photos are the exception:** the browser uploads them straight to object storage, with signed URLs it gets from the API through a Server Action (`requestPhotoUploads`), and the status update then sends only their keys. Photos are checked against the API's limits (`PHOTO_LIMITS`) and scaled down to JPEGs of at most 2000 px in the browser first ([`src/lib/orders/photos.ts`](src/lib/orders/photos.ts), [`src/lib/orders/photo-upload.ts`](src/lib/orders/photo-upload.ts)), so they don't travel through this server on slow yard connections. The bucket needs a CORS rule for that (see [DEPLOYMENT.md](../../DEPLOYMENT.md)).
 
 Filters on the order overview live in the URL (`/orders?status=PLANNED&overdue=true`), so filtered views can be bookmarked and shared.
 
@@ -99,7 +99,7 @@ apps/web/
 └── src/
     ├── proxy.ts           redirect to /login without a session cookie
     ├── i18n/              language selection and translation checks
-    ├── lib/               API client, session cookie, data access layer
+    ├── lib/               logic by domain (orders, staffing, users, session), server-only API client and data access layer in server/
     └── app/
         ├── layout.tsx     root layout: language, translations provider
         ├── login/         login page, form and Server Actions
@@ -111,7 +111,7 @@ apps/web/
             └── admin/     user management
 ```
 
-Each route folder holds its page and what only that page uses (forms, Server Actions, small components); `lib/` holds logic used by several routes or worth testing on its own (`*-input.ts` builders, `order-status.ts`, `dates.ts`), with its tests next to it.
+Each route folder holds its page and what only that page uses (forms, Server Actions, small components); `lib/` holds logic used by several routes or worth testing on its own, grouped by domain (`orders/`, `staffing/`, `users/`, `session/`; the `*-input.ts` builders, `order-status.ts`), with its tests next to it. Shared helpers (`dates.ts`, `form-data.ts`) stay at the top. A component that several routes use (`StatusBadge`) lives in `components/`.
 
 Conventions, the same as in `apps/api` and `apps/office` (`pnpm lint` checks the first three):
 

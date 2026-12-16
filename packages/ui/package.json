@@ -8,6 +8,7 @@
     "./theme.css": "./src/theme.css",
     "./alert": "./src/alert.tsx",
     "./button": "./src/button.tsx",
+    "./skeleton": "./src/skeleton.tsx",
     "./status-screen": "./src/status-screen.tsx",
     "./text-field": "./src/text-field.tsx"
   },

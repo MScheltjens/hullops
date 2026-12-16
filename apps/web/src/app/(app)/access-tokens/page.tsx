@@ -1,11 +1,11 @@
 import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { mcpUrlFrom } from "@/lib/users/access-token-input";
-import { parseApiUrl } from "@/lib/api-url";
+import { mcpUrlFrom } from "@/features/users/access-token-input";
+import { parseApiUrl } from "@/shared/api-url";
 import { redirect } from "next/navigation";
-import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { homePath, seesAiAssistants } from "@/lib/users/user-roles";
+import { apiAsUser, requireUser } from "@/shared/server/dal";
+import { homePath, seesAiAssistants } from "@/shared/user-roles";
 import { revokeAccessToken } from "./actions";
 import { CreateTokenForm } from "./create-token-form";
 

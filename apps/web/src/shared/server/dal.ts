@@ -8,8 +8,8 @@ import {
 } from "@hullops/graphql";
 import { ApiError, graphqlRequest } from "./api";
 import { getSessionToken } from "./session";
-import { homePath, seesWork } from "@/lib/users/user-roles";
-import type { UserLocale } from "@/i18n/locales";
+import { homePath, seesWork } from "../user-roles";
+import type { UserLocale } from "../i18n/locales";
 
 /**
  * Data access layer: the one place that decides who is logged in. Pages and

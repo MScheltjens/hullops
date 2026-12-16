@@ -6,7 +6,7 @@ import {
   type ApiErrorExtensions,
   type TadaDocumentNode,
 } from "@hullops/graphql";
-import { parseApiUrl } from "@/lib/api-url";
+import { parseApiUrl } from "../api-url";
 
 /**
  * Talks to the HullOps GraphQL API. Server-only: requests carry the user's

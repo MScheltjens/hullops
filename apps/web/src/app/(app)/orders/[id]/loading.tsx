@@ -1,5 +1,5 @@
 import { Skeleton } from "@hullops/ui/skeleton";
-import { LoadingShell } from "@/components/loading-shell";
+import { LoadingShell } from "@/shared/ui/loading-shell";
 
 /** Title, facts and the history, as the order page lays them out. */
 export default function Loading() {

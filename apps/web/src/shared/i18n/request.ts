@@ -1,7 +1,7 @@
 import { VOCABULARY } from "@hullops/vocabulary/vocabulary";
 import { getRequestConfig } from "next-intl/server";
 import { headers } from "next/headers";
-import { getCurrentUser } from "@/lib/server/dal";
+import { getCurrentUser } from "../server/dal";
 import { type AppLocale, localeFromAcceptLanguage } from "./locales";
 
 /**
@@ -26,7 +26,7 @@ export default getRequestConfig(async () => {
     // The app's own texts, plus the labels of the API's enums from the
     // shared vocabulary (docs/adr/0007-shared-vocabulary.md).
     messages: {
-      ...(await import(`../../messages/${locale}.json`)).default,
+      ...(await import(`../../../messages/${locale}.json`)).default,
       enums: VOCABULARY[locale],
     },
     // Shipyard times are local German times. A fixed time zone also makes

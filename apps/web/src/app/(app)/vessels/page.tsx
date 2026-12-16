@@ -1,7 +1,7 @@
 import { graphql } from "@hullops/graphql";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { apiAsUser, requireWorkUser } from "@/lib/server/dal";
+import { apiAsUser, requireWorkUser } from "@/shared/server/dal";
 import { setTeamLead } from "./actions";
 import { CreateVesselForm } from "./create-vessel-form";
 

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import type { Role } from "@/lib/users/user-roles";
+import type { Role } from "@/shared/user-roles";
 import { demoLogin, type LoginState } from "./actions";
 
 /**

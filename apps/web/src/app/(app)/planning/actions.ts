@@ -2,9 +2,9 @@
 
 import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
-import { ApiError } from "@/lib/server/api";
-import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { buildSaveStaffingInput } from "@/lib/staffing/staffing-input";
+import { ApiError } from "@/shared/server/api";
+import { apiAsUser, requireUser } from "@/shared/server/dal";
+import { buildSaveStaffingInput } from "@/features/staffing/staffing-input";
 
 export interface SaveRequestState {
   error?: "forbidden" | "incomplete" | "invalid" | "unavailable";

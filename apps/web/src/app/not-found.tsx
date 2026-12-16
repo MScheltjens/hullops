@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { StatusScreen, primaryAction } from "@/components/status-screen";
+import { StatusScreen, primaryAction } from "@/shared/ui/status-screen";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("status");

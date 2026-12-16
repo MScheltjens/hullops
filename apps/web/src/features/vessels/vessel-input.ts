@@ -1,5 +1,5 @@
 import type { InputOf } from "@hullops/graphql";
-import { readForm, type Built } from "./form-data";
+import { readForm, type Built } from "../../shared/form-data";
 
 /**
  * Turns the "add a vessel" form into the `CreateVesselInput` the API expects,

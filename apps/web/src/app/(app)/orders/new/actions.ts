@@ -2,9 +2,12 @@
 
 import { graphql } from "@hullops/graphql";
 import { redirect } from "next/navigation";
-import { ApiError } from "@/lib/server/api";
-import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { buildCreateOrderInput, echoValues } from "@/lib/orders/order-input";
+import { ApiError } from "@/shared/server/api";
+import { apiAsUser, requireUser } from "@/shared/server/dal";
+import {
+  buildCreateOrderInput,
+  echoValues,
+} from "@/features/orders/order-input";
 
 export interface CreateOrderState {
   error?: "forbidden" | "incomplete" | "invalid" | "unavailable";

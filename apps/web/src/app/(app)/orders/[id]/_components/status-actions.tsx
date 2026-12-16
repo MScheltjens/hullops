@@ -4,9 +4,9 @@ import { ORDER_LIMITS, PHOTO_LIMITS } from "@hullops/graphql";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { inputClass } from "@hullops/ui/text-field";
-import type { ForwardStatus, Status } from "@/lib/orders/order-status";
-import { shrinkPhoto, uploadPhoto } from "@/lib/orders/photo-upload";
-import { photoProblem, type PhotoProblem } from "@/lib/orders/photos";
+import type { ForwardStatus, Status } from "@/features/orders/order-status";
+import { shrinkPhoto, uploadPhoto } from "@/features/orders/photo-upload";
+import { photoProblem, type PhotoProblem } from "@/features/orders/photos";
 import {
   requestPhotoUploads,
   updateStatus,

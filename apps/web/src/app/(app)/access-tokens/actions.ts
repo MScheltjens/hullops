@@ -2,8 +2,8 @@
 
 import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
-import { ApiError } from "@/lib/server/api";
-import { apiAsUser, requireUser } from "@/lib/server/dal";
+import { ApiError } from "@/shared/server/api";
+import { apiAsUser, requireUser } from "@/shared/server/dal";
 
 export interface CreateAccessTokenState {
   error?: "invalid" | "tooMany" | "unavailable";

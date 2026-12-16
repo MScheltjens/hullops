@@ -3,11 +3,11 @@
 import { graphql } from "@hullops/graphql";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { localeFromAcceptLanguage } from "@/i18n/locales";
-import { clientIpFrom } from "@/lib/client-ip";
-import { demoCredentials, isDemoMode } from "@/lib/session/demo-login";
-import { ApiError, graphqlRequest } from "@/lib/server/api";
-import { saveSession } from "@/lib/server/session";
+import { localeFromAcceptLanguage } from "@/shared/i18n/locales";
+import { clientIpFrom } from "@/shared/client-ip";
+import { demoCredentials, isDemoMode } from "@/features/session/demo-login";
+import { ApiError, graphqlRequest } from "@/shared/server/api";
+import { saveSession } from "@/shared/server/session";
 
 export interface LoginState {
   error?: "invalid" | "unavailable" | "tooManyAttempts";

@@ -1,5 +1,5 @@
 import type { InputOf } from "@hullops/graphql";
-import { readForm, type Built } from "../form-data";
+import { readForm, type Built } from "../../shared/form-data";
 
 /**
  * Turns the weekly staffing form into the `SaveStaffingRequestInput` the API

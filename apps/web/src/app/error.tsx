@@ -6,7 +6,7 @@ import {
   StatusScreen,
   primaryAction,
   secondaryAction,
-} from "@/components/status-screen";
+} from "@/shared/ui/status-screen";
 
 /**
  * Shown when a page crashes, typically because the API can't be reached. This

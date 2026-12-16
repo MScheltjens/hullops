@@ -7,7 +7,7 @@ HullOps caches very little on purpose. A plan that shows yesterday's crew is wor
 | What | Cached? | How | Why |
 |---|---|---|---|
 | Pages (HTML) | **No** | `private, no-cache, no-store` | They differ per user and role, and must be current. Every page reads the session cookie, so Next.js renders it on each request. |
-| API data, fetched by the web app | **No** | `cache: "no-store"` in [`api.ts`](../apps/web/src/lib/server/api.ts) | Explicit, though Next.js doesn't cache `fetch` by default in the model this project uses (Cache Components is off in `next.config.ts`). |
+| API data, fetched by the web app | **No** | `cache: "no-store"` in [`api.ts`](../apps/web/src/shared/server/api.ts) | Explicit, though Next.js doesn't cache `fetch` by default in the model this project uses (Cache Components is off in `next.config.ts`). |
 | API answers to browsers | **No** | `Cache-Control: no-store` | Same reason. |
 | JavaScript and CSS | **One year** | `public, max-age=31536000, immutable` | The file name contains a hash that changes with the content, so a long cache can never serve old code. |
 | Icons and the manifest | **A day / an hour** | `max-age=86400` and `max-age=3600` in `next.config.ts` | They rarely change and are fetched on every visit, which costs a request on a slow connection. A change is picked up within that time. |

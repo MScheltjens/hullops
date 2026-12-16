@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import type { CurrentUser } from "@/lib/server/dal";
-import { USER_LOCALES } from "@/i18n/locales";
-import { seesAiAssistants } from "@/lib/users/user-roles";
+import type { CurrentUser } from "@/shared/server/dal";
+import { USER_LOCALES } from "@/shared/i18n/locales";
+import { seesAiAssistants } from "@/shared/user-roles";
 import { logout, setLocale } from "./actions";
-import { PopoverA11y } from "@/components/popover-a11y";
+import { PopoverA11y } from "@/shared/ui/popover-a11y";
 
 const PANEL_ID = "preferences";
 const BUTTON_ID = "preferences-button";

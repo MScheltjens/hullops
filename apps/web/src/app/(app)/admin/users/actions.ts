@@ -2,15 +2,15 @@
 
 import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
-import { ApiError } from "@/lib/server/api";
-import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { echoValues } from "@/lib/orders/order-input";
+import { ApiError } from "@/shared/server/api";
+import { apiAsUser, requireUser } from "@/shared/server/dal";
+import { echoValues } from "@/features/orders/order-input";
 import {
   buildCreateUserInput,
   buildResetPasswordInput,
   buildUpdateUserInput,
-} from "@/lib/users/user-input";
-import { canManageUsers } from "@/lib/users/user-roles";
+} from "@/features/users/user-input";
+import { canManageUsers } from "@/shared/user-roles";
 
 export interface CreateUserState {
   error?: "forbidden" | "conflict" | "invalid" | "unavailable";

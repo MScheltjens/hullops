@@ -641,6 +641,30 @@ describe("OrdersService", () => {
       expect(db.orderAssignment.upsert).not.toHaveBeenCalled();
     });
 
+    it("takes the week from the yard's clock: Monday 00:30 in Berlin is the new week", async () => {
+      db.user.findMany.mockResolvedValue([protector]);
+      db.crewAssignment.findFirst.mockResolvedValue({ userId: protector.id });
+
+      // Sunday 23:30 UTC is Monday 00:30 in Berlin (winter time).
+      await service.assignTeamMember(
+        "order-1",
+        protector.id,
+        teamLead,
+        new Date("2026-11-22T23:30:00Z"),
+      );
+
+      expect(db.crewAssignment.findFirst).toHaveBeenCalledWith({
+        where: expect.objectContaining({
+          weekStart: {
+            in: [
+              new Date("2026-11-23T00:00:00Z"),
+              new Date("2026-11-30T00:00:00Z"),
+            ],
+          },
+        }),
+      });
+    });
+
     it("lets a team lead add a worker planned on his vessel", async () => {
       db.user.findMany.mockResolvedValue([protector]);
       db.crewAssignment.findFirst.mockResolvedValue({ userId: protector.id });
@@ -703,6 +727,8 @@ describe("OrdersService", () => {
 
 describe("buildOrdersWhere", () => {
   const now = new Date("2026-10-04T12:00:00Z");
+  // Berlin's day begins at 22:00 UTC the evening before (summer time).
+  const startOfToday = new Date("2026-10-03T22:00:00Z");
 
   it("has no conditions without filters", () => {
     expect(buildOrdersWhere({}, now)).toEqual({ AND: [] });
@@ -716,13 +742,27 @@ describe("buildOrdersWhere", () => {
 
   it("finds overdue orders: due date passed and not done", () => {
     expect(buildOrdersWhere({ overdue: true }, now)).toEqual({
-      AND: [{ dueDate: { lt: now }, status: { not: "DONE" } }],
+      AND: [{ dueDate: { lt: startOfToday }, status: { not: "DONE" } }],
+    });
+  });
+
+  it("counts the day in Berlin, not in UTC, at 00:30 local time", () => {
+    // 22:30 UTC on the 4th is 00:30 on the 5th in Berlin: the 4th has ended.
+    const lateNow = new Date("2026-10-04T22:30:00Z");
+
+    expect(buildOrdersWhere({ overdue: true }, lateNow)).toEqual({
+      AND: [
+        {
+          dueDate: { lt: new Date("2026-10-04T22:00:00Z") },
+          status: { not: "DONE" },
+        },
+      ],
     });
   });
 
   it("finds orders on time: not yet due, or done", () => {
     expect(buildOrdersWhere({ overdue: false }, now)).toEqual({
-      AND: [{ OR: [{ dueDate: { gte: now } }, { status: "DONE" }] }],
+      AND: [{ OR: [{ dueDate: { gte: startOfToday } }, { status: "DONE" }] }],
     });
   });
 });

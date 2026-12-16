@@ -199,6 +199,7 @@ flowchart TD
 ```
 
 - **Out of sight looks like missing.** An order on a vessel you can't see gives the same answer as an order that doesn't exist, never a "forbidden". So the API doesn't reveal what exists elsewhere.
+- **"This week" is the Berlin calendar week** (`yardWeekStart`), so the window moves on Monday 00:00 in Berlin, not in UTC.
 - **The worker's window moves on its own.** The project lead's weekly crew plan decides it, so a worker sees next week's vessel as soon as he is planned there, and loses last week's without anyone changing a setting.
 - **Safe default.** The `switch` ends with "no vessels", so a new role sees nothing until someone decides what it should see.
 
@@ -225,7 +226,7 @@ stateDiagram-v2
 
 - **The rules** are plain functions in [`order-rules.ts`](../apps/api/src/orders/order-rules.ts): `isAllowedStatusChange` allows the same status or one step forward. An update that keeps the status needs a note or photos, otherwise it says nothing.
 - **Who may post an update** (`canUpdateOrder`): project leads on every order, the order's team, and the team lead of the order's vessel. Administrators manage the app, not the work, so they can't.
-- **Overdue** is not a status. An order is overdue when its due date has passed and it isn't `DONE` (`isOverdue`). It's computed whenever it's needed, never stored, so it can't go stale.
+- **Overdue** is not a status. An order is overdue when its due day has ended in Berlin (the yard's time zone, [ADR 0008](adr/0008-yard-time-zone.md)) and it isn't `DONE` (`isOverdue`). It's computed whenever it's needed, never stored, so it can't go stale.
 
 ## Photo upload
 

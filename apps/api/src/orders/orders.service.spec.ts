@@ -606,7 +606,7 @@ describe("OrdersService", () => {
     const NOW = new Date("2026-11-18T10:00:00Z");
 
     beforeEach(() => {
-      db.order.findUnique.mockResolvedValue({
+      db.order.findFirst.mockResolvedValue({
         id: "order-1",
         serviceType: "PROTECTION",
         vesselId: "vessel-1",
@@ -695,19 +695,30 @@ describe("OrdersService", () => {
       expect(db.orderAssignment.upsert).not.toHaveBeenCalled();
     });
 
-    it("refuses a team lead an order on another lead's vessel", async () => {
-      db.order.findUnique.mockResolvedValue({
-        id: "order-1",
-        serviceType: "PROTECTION",
-        vesselId: "vessel-2",
-        vessel: { id: "vessel-2", teamLeadId: "someone-else" },
-      });
+    it("answers NOT_FOUND for an order on another lead's vessel, like an unknown one", async () => {
+      // visibleVesselsWhere leaves that vessel out, so nothing is found.
+      db.order.findFirst.mockResolvedValue(null);
       await expect(
         service.assignTeamMember("order-1", protector.id, teamLead, NOW),
-      ).rejects.toBeInstanceOf(ForbiddenException);
+      ).rejects.toBeInstanceOf(NotFoundException);
       await expect(
-        service.removeTeamMember("order-1", protector.id, teamLead),
-      ).rejects.toBeInstanceOf(ForbiddenException);
+        service.removeTeamMember("order-1", protector.id, teamLead, NOW),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(db.orderAssignment.upsert).not.toHaveBeenCalled();
+      expect(db.orderAssignment.deleteMany).not.toHaveBeenCalled();
+    });
+
+    it("loads the order through the vessels the actor may see", async () => {
+      db.user.findMany.mockResolvedValue([protector]);
+      db.crewAssignment.findFirst.mockResolvedValue({ userId: protector.id });
+
+      await service.assignTeamMember("order-1", protector.id, teamLead, NOW);
+
+      expect(db.order.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: "order-1", vessel: { teamLeadId: teamLead.id } },
+        }),
+      );
     });
 
     it("refuses workers", async () => {

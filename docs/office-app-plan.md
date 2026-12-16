@@ -75,5 +75,5 @@ Component tests (Vitest + MSW) and docs go into each feature's own PR, not into 
 ## Open questions
 
 - Hosting: same Vercel project with a rewrite to the API, or a separate static host? Decided in #89.
-- Does the planning board need real-time updates when two project leads plan at once, or is refetch on focus enough? Default in #96: refetch on focus.
+- Does the planning board need real-time updates when two project leads plan at once, or is refetch on focus enough? Decided in #96: refetch on focus, no real-time updates.
 - Overlap with #57 (Project lead dashboard): does it stay in `apps/web` or move to the office app?

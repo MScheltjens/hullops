@@ -79,12 +79,28 @@ Environment variables:
 | `JWT_SECRET` | at least 32 random characters: `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` |
 | `NODE_ENV` | `production` (the Dockerfile sets it; this turns off GraphiQL and introspection) |
 | `PORT` | usually set by the host; defaults to 4000 |
+| `TRUST_PROXY` | how many proxies sit in front of the API; see [Login limits and the visitor's address](#login-limits-and-the-visitors-address) below. Leave it unset (`0`) until you have checked the number. |
 | `CORS_ORIGINS` | the web app's URL; only needed if a browser ever calls the API directly (a future native or client-side app) |
 | `S3_ENDPOINT` | the R2 endpoint from step 2 |
 | `S3_BUCKET` | the bucket name, e.g. `hullops-photos` |
 | `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` | the R2 API token from step 2 |
 | `S3_REGION` | optional; defaults to `auto`, which is what R2 expects |
 | `ADMIN_EMAIL` and `ADMIN_PASSWORD` | the first administrator, e.g. `admin@hullops.example` and a password of at least 8 characters you choose. Set both or neither. |
+
+### Login limits and the visitor's address
+
+`login` and `startSession` are limited per address (60 attempts in 15 minutes) and per email (5 failures in 15 minutes); see [`apps/api/README.md`](apps/api/README.md#authentication). To count per **visitor**, the API has to know the visitor's address, and behind a host it sees only the host's. Express reads it from `X-Forwarded-For`, counting `TRUST_PROXY` proxies from the API's side:
+
+- **Office app:** the browser calls Vercel, which forwards `/graphql` to the API. Vercel sets `X-Forwarded-For` to the visitor, and Railway's edge adds the address it received the request from.
+- **Web app:** the Server Action calls the API from Vercel's servers, and passes the visitor's address on in `X-Forwarded-For` ([`client-ip.ts`](apps/web/src/lib/client-ip.ts)).
+
+I expect both to reach the API as `<visitor>, <Vercel address>` with Railway adding its own hop, so `TRUST_PROXY=2` should give the visitor, but that is an assumption, not something tested against the real hosts. **Check it once after deploying**, and set the variable to what you find:
+
+1. Leave `TRUST_PROXY` unset and fail a login five times for one email, from your own phone or laptop. The log has `Refused a login attempt: over the email limit (<address>)`.
+2. If `<address>` is the same for a login from the web app and one from the office app, and from a second device, it is a proxy's address, and the count is shared by everyone. Raise `TRUST_PROXY` by one and check again.
+3. Right is when the address in the log is your own (look it up on any "what is my IP" page), for both apps. Too high a number lets a visitor choose his own address, so don't go beyond what you see.
+
+Two limits to know about: someone who calls the API's own URL directly can send a made-up `X-Forwarded-For`, so the per-address limit is a best effort and the per-email limit is what protects accounts. And with more than one API instance, each counts for itself.
 
 On start the container applies pending migrations (`prisma migrate deploy`)
 and then starts the API. Point the host's health check at `GET /health`
@@ -178,6 +194,15 @@ A second Vercel project from the same repository: import it again, set the root 
 - **`/assets/*` is cached for a year.** Vite puts a content hash in every asset name, so a new build gets new names.
 
 The session cookie is `secure` in production (the API sets `NODE_ENV=production`), so it needs HTTPS, which Vercel provides.
+
+### Check it after deploying
+
+The browser tests run against `vite preview` with a dev proxy, not against Vercel, so look at the real deployment once after the first deploy (and after changing the API's address in `vercel.json`):
+
+1. Open the office URL and log in as a project lead. A login that fails with a network error usually means the `/graphql` rewrite points at the wrong API address.
+2. In the browser's developer tools, the `hullops_office_session` cookie must be `HttpOnly`, `Secure` and `SameSite=Strict`, set for the office app's own domain, with path `/graphql`.
+3. Open an order, then reload the page on `/orders/<id>` and on `/planning`: both must load (the SPA fallback to `index.html`).
+4. Drag a worker on `/planning`, reload, and check that the change is still there.
 
 ### Only rebuild what changed
 

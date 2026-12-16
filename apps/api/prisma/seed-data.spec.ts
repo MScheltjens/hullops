@@ -1,4 +1,5 @@
 import { isValidImoNumber } from "../src/vessels/imo-number";
+import { isOverdue as isOverdueRule } from "../src/orders/order-rules";
 import { buildSeedData, SeedOrder, weekStartFor } from "./seed-data";
 
 const STATUS_ORDER = ["PLANNED", "IN_PROGRESS", "DONE"] as const;
@@ -7,8 +8,7 @@ const { users, vessels, orders, staffingRequests, crewPlan } =
   buildSeedData(NOW);
 
 const userByEmail = new Map(users.map((user) => [user.email, user]));
-const isOverdue = (order: SeedOrder) =>
-  order.dueDate < NOW && order.status !== "DONE";
+const isOverdue = (order: SeedOrder) => isOverdueRule(order, NOW);
 
 describe("seed data", () => {
   it("has unique user emails, vessel ids and order ids", () => {

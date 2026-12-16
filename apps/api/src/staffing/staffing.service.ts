@@ -51,11 +51,13 @@ export class StaffingService {
   async save(
     input: SaveStaffingRequestInput,
     actor: AuthUser,
+    now = new Date(),
   ): Promise<StaffingRequestWithRelations> {
     // The resolver already restricts this to project leads and team leads;
     // checking here too keeps the rule intact if the service is called from
-    // elsewhere. A team lead may only enter requests for his own vessel,
-    // which is checked below once the vessel is loaded.
+    // elsewhere. A team lead may only enter requests for his own vessel: the
+    // vessel is loaded through `visibleVesselsWhere`, so another lead's vessel
+    // looks the same as a missing one.
     if (actor.role !== "PROJECT_LEAD" && actor.role !== "TEAM_LEAD") {
       throw new ForbiddenException(
         "Only project leads and team leads can enter staffing requests",
@@ -75,16 +77,11 @@ export class StaffingService {
     // One transaction: the checks and the writes see the same data, and
     // either everything is saved or nothing is.
     return this.prisma.$transaction(async (tx) => {
-      const vessel = await tx.vessel.findUnique({
-        where: { id: input.vesselId },
+      const vessel = await tx.vessel.findFirst({
+        where: { id: input.vesselId, ...visibleVesselsWhere(actor, now) },
       });
       if (!vessel) {
         throw new NotFoundException(`Vessel ${input.vesselId} not found`);
-      }
-      if (actor.role === "TEAM_LEAD" && vessel.teamLeadId !== actor.id) {
-        throw new ForbiddenException(
-          "A team lead can only enter requests for his own vessels",
-        );
       }
 
       if (workerIds.length > 0) {

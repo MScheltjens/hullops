@@ -24,10 +24,16 @@ sequenceDiagram
 
     Note over U,DB: Log in
     U->>W: login form (Server Action)
-    W->>A: mutation login(email, password)
-    A->>DB: user by email, with password hash
-    A-->>W: JWT and expiry<br/>(wrong password and deactivated user get the same error)
-    W-->>U: Set-Cookie: session (httpOnly), redirect to /
+    W->>A: mutation login(email, password)<br/>X-Forwarded-For: the visitor's address
+    A->>A: rate limit: too many attempts from this address,<br/>or too many failures for this email?
+    alt over a limit
+        A-->>W: TOO_MANY_REQUESTS (before any hashing)
+        W-->>U: "Too many login attempts", try again later
+    else allowed
+        A->>DB: user by email, with password hash
+        A-->>W: JWT and expiry<br/>(wrong password and deactivated user get the same error)
+        W-->>U: Set-Cookie: session (httpOnly), redirect to /
+    end
 
     Note over U,DB: Every later page
     U->>P: GET /orders (cookie sent automatically)
@@ -54,6 +60,7 @@ sequenceDiagram
 
 - **Two checks, on purpose.** [`proxy.ts`](../apps/web/src/proxy.ts) (Next.js 16's middleware) only checks that a cookie exists. That's cheap and catches visitors who were never logged in. The real check is in the data access layer, [`dal.ts`](../apps/web/src/lib/server/dal.ts), which asks the API who the token belongs to.
 - **The API trusts no one.** The global [`AuthGuard`](../apps/api/src/auth/auth.guard.ts) runs on every request except those marked `@Public()`. It verifies the JWT and then loads the user ([`auth.service.ts`](../apps/api/src/auth/auth.service.ts)), so deactivating a user ends their sessions at once, not when the token expires. `@Roles(...)` then limits endpoints to certain roles.
+- **The limit is on the API,** not in the web app: it counts attempts per address (all of them) and per email (the failed ones), and checks both before hashing the password. Details and the trade-offs: [`apps/api/README.md`](../apps/api/README.md#authentication).
 - **Language.** After login the UI uses the user's `locale` setting, not the browser's.
 
 ### The office app
@@ -72,10 +79,15 @@ sequenceDiagram
 
     Note over U,DB: Log in
     U->>R: POST /graphql startSession(email, password)
-    R->>A: forwarded unchanged
-    A->>DB: user by email, with password hash
-    A-->>R: Set-Cookie: session (HttpOnly, SameSite=Strict, Path=/graphql)<br/>body: user and expiry, no token
-    R-->>U: forwarded, the browser stores the cookie for its own origin
+    R->>A: forwarded, X-Forwarded-For: the visitor's address
+    A->>A: rate limit (same as the web app's login)
+    alt over a limit
+        A-->>U: TOO_MANY_REQUESTS, no cookie, the form asks to wait
+    else allowed
+        A->>DB: user by email, with password hash
+        A-->>R: Set-Cookie: session (HttpOnly, SameSite=Strict, Path=/graphql)<br/>body: user and expiry, no token
+        R-->>U: forwarded, the browser stores the cookie for its own origin
+    end
 
     Note over U,DB: Every later API call
     U->>R: POST /graphql (cookie sent automatically, same origin)
@@ -186,7 +198,8 @@ flowchart TD
     Q --> OUT["Out of sight: null or an empty list,<br/>the same as if it didn't exist"]
 ```
 
-- **Out of sight looks like missing.** An order on a vessel you can't see gives the same answer as an order that doesn't exist, never a "forbidden". So the API doesn't reveal what exists elsewhere.
+- **Out of sight looks like missing.** An order on a vessel you can't see gives the same answer as an order that doesn't exist (`NOT_FOUND`), never a "forbidden", also for writes: changing a team and saving a staffing request load through the same rule. `FORBIDDEN` is only for what you can see but may not do (a worker on a visible order, the wrong role). So the API doesn't reveal what exists elsewhere.
+- **"This week" is the Berlin calendar week** (`yardWeekStart`), so the window moves on Monday 00:00 in Berlin, not in UTC.
 - **The worker's window moves on its own.** The project lead's weekly crew plan decides it, so a worker sees next week's vessel as soon as he is planned there, and loses last week's without anyone changing a setting.
 - **Safe default.** The `switch` ends with "no vessels", so a new role sees nothing until someone decides what it should see.
 
@@ -213,7 +226,7 @@ stateDiagram-v2
 
 - **The rules** are plain functions in [`order-rules.ts`](../apps/api/src/orders/order-rules.ts): `isAllowedStatusChange` allows the same status or one step forward. An update that keeps the status needs a note or photos, otherwise it says nothing.
 - **Who may post an update** (`canUpdateOrder`): project leads on every order, the order's team, and the team lead of the order's vessel. Administrators manage the app, not the work, so they can't.
-- **Overdue** is not a status. An order is overdue when its due date has passed and it isn't `DONE` (`isOverdue`). It's computed whenever it's needed, never stored, so it can't go stale.
+- **Overdue** is not a status. An order is overdue when its due day has ended in Berlin (the yard's time zone, [ADR 0008](adr/0008-yard-time-zone.md)) and it isn't `DONE` (`isOverdue`). It's computed whenever it's needed, never stored, so it can't go stale.
 
 ## Photo upload
 

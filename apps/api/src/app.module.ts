@@ -7,6 +7,7 @@ import { AccessTokensModule } from "./access-tokens/access-tokens.module";
 import { AuthModule } from "./auth/auth.module";
 import { Env, validateEnv } from "./config/env";
 import { formatGraphqlError } from "./graphql/format-graphql-error";
+import { queryLimitsRule } from "./graphql/query-limits";
 import { HealthModule } from "./health/health.module";
 import { McpModule } from "./mcp/mcp.module";
 import { OrdersModule } from "./orders/orders.module";
@@ -46,6 +47,8 @@ import { VesselsModule } from "./vessels/vessels.module";
           // In production, don't let anyone browse or download the schema.
           graphiql: !isProduction,
           introspection: !isProduction,
+          // Refuses oversized operations before any resolver runs.
+          validationRules: [queryLimitsRule],
           formatError: (formatted) =>
             formatGraphqlError(formatted, isProduction),
         };

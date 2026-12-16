@@ -1,6 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { redirect, type RouteObject } from "react-router";
+import { OrderDetailPage } from "@/features/orders/order-detail-page";
 import { OrdersPage } from "@/features/orders/orders-page";
+import { PlanningPage } from "@/features/planning/planning-page";
+import { PLANNING_PATH } from "@/features/planning/planning-path";
 import { LoginPage } from "@/features/session/login-page";
 import {
   LOGIN_PATH,
@@ -11,7 +14,7 @@ import {
 import { ORDERS_PATH } from "@/features/orders/orders-path";
 import { ErrorPage } from "./error-page";
 import { Layout } from "./layout";
-import { NotFoundPage } from "./not-found-page";
+import { NotFoundPage } from "@/shared/ui/not-found-page";
 
 /**
  * The route table, in React Router's data mode: only that mode has loaders
@@ -56,6 +59,8 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
           children: [
             { index: true, loader: () => redirect(ORDERS_PATH) },
             { path: ORDERS_PATH, element: <OrdersPage /> },
+            { path: `${ORDERS_PATH}/:orderId`, element: <OrderDetailPage /> },
+            { path: PLANNING_PATH, element: <PlanningPage /> },
             { path: "*", element: <NotFoundPage /> },
           ],
         },

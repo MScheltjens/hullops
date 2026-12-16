@@ -7,6 +7,7 @@ import { UsersModule } from "../users/users.module";
 import { AuthGuard } from "./auth.guard";
 import { AuthResolver } from "./auth.resolver";
 import { AuthService } from "./auth.service";
+import { LoginRateLimiter } from "./login-rate-limiter";
 
 @Module({
   imports: [
@@ -28,6 +29,21 @@ import { AuthService } from "./auth.service";
   providers: [
     AuthService,
     AuthResolver,
+    {
+      provide: LoginRateLimiter,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        new LoginRateLimiter({
+          windowMs: config.get("LOGIN_WINDOW_SECONDS", { infer: true }) * 1000,
+          maxAttemptsPerIp: config.get("LOGIN_IP_LIMIT", { infer: true }),
+          maxFailuresPerEmail: config.get("LOGIN_EMAIL_FAILURE_LIMIT", {
+            infer: true,
+          }),
+          // Far more than a window of honest logins needs; a flood of made-up
+          // emails or addresses pushes out the oldest entries instead.
+          maxKeys: 10_000,
+        }),
+    },
     // Registered as a global guard: it protects every endpoint in the app.
     { provide: APP_GUARD, useClass: AuthGuard },
   ],

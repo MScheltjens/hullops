@@ -25,6 +25,10 @@ Rerun `prisma generate` after cloning and after every schema change. The generat
 | `CORS_ORIGINS` | no | Comma-separated origins allowed to call the API from a browser, defaults to `http://localhost:3000` (the web app) |
 | `JWT_SECRET` | yes | Signs login tokens. At least 32 random characters; anyone who knows it can log in as any user. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` |
 | `JWT_EXPIRES_IN_HOURS` | no | How long a login lasts, defaults to `8` |
+| `TRUST_PROXY` | no | How many proxies are in front of the API, defaults to `0` (use the connection's address). The login limit counts per visitor address, so behind Railway or Vercel this must be right: see [`DEPLOYMENT.md`](../../DEPLOYMENT.md#3-api). |
+| `LOGIN_IP_LIMIT` | no | Login attempts per address in one window, defaults to `60` |
+| `LOGIN_EMAIL_FAILURE_LIMIT` | no | Failed login attempts per email in one window, defaults to `5` |
+| `LOGIN_WINDOW_SECONDS` | no | The window of both limits, defaults to `900` (15 minutes) |
 | `NODE_ENV` | no | `development` (default), `test` or `production`. In production, GraphiQL and schema introspection are turned off and unexpected errors are reduced to "Internal server error" (see [Errors](#errors)). |
 
 The variables are checked at startup ([`src/config/env.ts`](src/config/env.ts)). If one is missing or malformed, the API stops with a message that names it.
@@ -46,6 +50,19 @@ The variables are checked at startup ([`src/config/env.ts`](src/config/env.ts)).
 
 Always run tests through these scripts. Jest runs in ESM mode and needs the flags they pass.
 
+### Size of one request
+
+One operation may have at most **8 root fields** (aliases count: `a1: orders … a2: orders …`), **8 levels** and **300 fields** in all (fragments counted where they are used). Over a limit, the request is refused before any resolver runs, with HTTP 400 and `BAD_REQUEST`:
+
+```json
+{
+  "message": "Query has 9 root fields; the limit is 8. Split it into several requests.",
+  "extensions": { "code": "BAD_REQUEST", "limit": "rootFields" }
+}
+```
+
+The biggest query the apps send has depth 4, 3 root fields and 50 fields. Introspection is exempt (GraphiQL, codegen). The numbers are `QUERY_LIMITS` in [`src/graphql/query-limits.ts`](src/graphql/query-limits.ts); why these rules and numbers: [ADR 0009](../../docs/adr/0009-graphql-query-limits.md).
+
 ## Project structure
 
 ```
@@ -62,7 +79,7 @@ apps/api/
 │   ├── schema.gql             generated GraphQL schema, committed: API changes show up in review, and the clients are typed from it
 │   ├── generated/prisma/      generated Prisma client (gitignored)
 │   ├── prisma/                PrismaService: the single database client
-│   ├── graphql/               GraphQL enums and error formatting
+│   ├── graphql/               GraphQL enums, error formatting and query size limits
 │   ├── common/                small helpers shared by features (weeks as Mondays)
 │   ├── access-tokens/         personal access tokens for MCP: create, list, revoke
 │   ├── auth/                  login, JWT and personal access token guard, @Public/@Roles/@CurrentUser
@@ -131,7 +148,7 @@ Defined in [`prisma/schema.prisma`](prisma/schema.prisma):
 - **StaffingRequest** is what a vessel's team lead asked for in one week: how many workers, and which ones by name (**StaffingRequestWorker**).
 - **CrewAssignment** is the project lead's plan: one worker on one vessel in one week. The key is worker + week, so a worker is on one vessel per week. It also decides which vessels a worker may see.
 - **StatusUpdate** is an order's history log, with optional **Photos** stored by object-storage key.
-- "Overdue" (`dueDate < now && status != DONE`) is computed when needed, never stored.
+- "Overdue" (the due day has ended in Berlin, and not `DONE`) is computed when needed, never stored. See [ADR 0008](../../docs/adr/0008-yard-time-zone.md).
 
 ## Health check
 
@@ -181,6 +198,7 @@ How it works (see [`src/auth/`](src/auth)):
 - **Cookie sessions** are for browser apps without a server of their own (the office app; [ADR 0003](../../docs/adr/0003-auth-for-browser-clients.md)). `startSession(input)` checks the password like `login`, but puts the JWT in an httpOnly `SameSite=Strict` cookie for `/graphql` ([`session-cookie.ts`](src/auth/session-cookie.ts)) and returns only the user and the expiry. `endSession` deletes the cookie. The guard reads the cookie only when there is no `Authorization` header, and only on GraphQL, never on `/mcp`.
 - **Personal access tokens** (`hop_…`) are for AI clients and only work on `/mcp`; GraphQL refuses them. See [below](#personal-access-tokens).
 - **Passwords** are hashed with scrypt at OWASP's cost (N=2^17, about 128 MB per hash) ([`password.ts`](src/auth/password.ts)). Tests (`NODE_ENV=test`, set by Jest) use N=2^10, so hashing tests don't time out under load; the cost is stored in each hash, so verifying works either way. The database client never loads `passwordHash` unless a query asks for it explicitly, and only the login does. The field doesn't exist in the GraphQL schema.
+- **Login is rate limited** ([`login-rate-limiter.ts`](src/auth/login-rate-limiter.ts)), for `login` and `startSession`, because every attempt costs one scrypt hash. Per **address**, every attempt counts (60 per 15 minutes); per **email**, only failed ones (5 per 15 minutes), and a correct login clears them. Both are checked before the password is hashed, and a refused attempt gets `TOO_MANY_REQUESTS`, also when the password was right. The trade-off: someone who knows an email can lock that account for one window. The counts live in the process's memory (they reset on a restart, and each instance counts for itself), with a cap on the number of entries so made-up emails can't fill it. Behind a proxy the address is only the visitor's with `TRUST_PROXY` right; the web app passes the visitor's address on in `X-Forwarded-For`, which a visitor who calls the API directly can forge, so the per-email limit is the one that protects accounts.
 - **No hints for attackers.** A wrong password and an unknown email get the same error, `Invalid email or password`, and take the same time.
 
 ## GraphQL API
@@ -253,7 +271,7 @@ The rules, all enforced by the API (see [`src/orders/order-rules.ts`](src/orders
 - **Dates:** `startDate` must not be after `dueDate`.
 - **Status flow:** `PLANNED` → `IN_PROGRESS` → `DONE`, one step at a time, never back. An update that keeps the status is a note, and needs note text.
 - **Who may do what:** only project leads create orders. Status updates come from the order's team, a project lead, or the team lead of the order's vessel. Team members must work in the order's service area. A team lead may change the teams on his own vessels, with workers planned there this week or next.
-- **Overdue** (`dueDate` passed and not `DONE`) is computed on every read, never stored. The `orders(overdue: …)` filter applies the same rule in the database.
+- **Overdue** (the due day has ended in Berlin, so an order due today is on time until midnight there, and not `DONE`) is computed on every read, never stored. The `orders(overdue: …)` filter applies the same rule in the database.
 - **Order of the list:** without `sort`, open orders come first (soonest due date first), then done orders (latest first), so the most urgent work leads. With `sort` (`DUE_DATE`, `VESSEL`, `STATUS`, `CREATED_AT`; `ASC` by default), the list follows that column; `STATUS` follows the flow (`PLANNED` → `DONE`), not the alphabet. The due date and then the id break ties, so every page is stable (see [`src/orders/order-sorting.ts`](src/orders/order-sorting.ts)).
 - **Counting:** `ordersCount` takes the same filters as `orders` and counts on the same visible vessels, so `ceil(ordersCount / take)` is the number of pages. It is a separate query rather than a connection type (`{ items, totalCount }`), so `orders` keeps returning a plain list for the clients that use it; a client that pages asks for both in one request.
 - **Team changes:** adding someone who is already on the team, or removing someone who isn't, changes nothing.
@@ -293,11 +311,12 @@ Every error has a machine-readable `extensions.code`. The codes clients may bran
 
 | Code | When |
 |---|---|
-| `BAD_REQUEST` | Input failed validation. The message is "Validation failed", and `extensions.validationErrors` lists each failed rule. |
+| `BAD_REQUEST` | Input failed validation. The message is "Validation failed", and `extensions.validationErrors` lists each failed rule. Also an operation over a size limit (below): the message names the limit and `extensions.limit` says which one. |
 | `CONFLICT` | The request clashes with existing data: a duplicate (e.g. an IMO number that already exists), or an order whose status changed while the update was being written (reload and try again) |
+| `TOO_MANY_REQUESTS` | Too many login attempts from this address or for this email; try again after the window (15 minutes by default). Only `login` and `startSession` give it. |
 | `UNAUTHENTICATED` | Not logged in, or the token is invalid or expired |
 | `FORBIDDEN` | Logged in, but the role or team doesn't allow this |
-| `NOT_FOUND` | The thing referred to doesn't exist |
+| `NOT_FOUND` | The thing referred to doesn't exist, or is out of the user's sight (a vessel or order of another team lead, also when writing: assigning a team member, saving a staffing request). The two are never told apart. |
 | `BAD_USER_INPUT` | A variable doesn't fit the schema, e.g. an unknown enum value (Apollo) |
 | `INTERNAL_SERVER_ERROR` | Anything unexpected. With `NODE_ENV=production`, the message is reduced to "Internal server error". |
 

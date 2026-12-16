@@ -42,7 +42,7 @@ Subcontractors on a shipyard do two kinds of work, which can run at the same tim
 
 Protection uses materials such as OSB (standard or fire-resistant), Proplex (3 mm or HD), and glass fiber fabric, which protects against fire and welding sparks.
 
-Each job is an **order** for one vessel. An order moves from `PLANNED` to `IN_PROGRESS` to `DONE`, has a team of workers, and keeps a history of status updates with photos. An order is **overdue** when its due date has passed and it isn't done yet.
+Each job is an **order** for one vessel. An order moves from `PLANNED` to `IN_PROGRESS` to `DONE`, has a team of workers, and keeps a history of status updates with photos. An order is **overdue** when its due day has ended (in Berlin time) and it isn't done yet.
 
 ## Why it is built this way
 
@@ -178,7 +178,7 @@ pnpm -r build                # production builds
 Each client app has its own Playwright suite, set up the same way through [`@hullops/playwright-config`](configs/playwright-config/README.md): it starts the API and a production build of the app against the app's own database, reset to the demo seed before every run. Your dev servers can keep running.
 
 - **Web** ([config](apps/web/playwright.config.ts), [tests](apps/web/e2e/)): API on 4100, web on 3100, database `hullops_e2e`, a mobile Chromium. Tests start logged in as a seed user through `test.use({ storageState: authFile("projectLead") })`.
-- **Office** ([config](apps/office/playwright.config.ts), [tests](apps/office/e2e/)): API on 4200, the office build through `vite preview` on 4174 (its `/graphql` proxy stands in for the Vercel rewrite), database `hullops_office_e2e`, a desktop Chromium.
+- **Office** ([config](apps/office/playwright.config.ts), [tests](apps/office/e2e/)): API on 4200, the office build through `vite preview` on 4174 (its `/graphql` proxy stands in for the Vercel rewrite), database `hullops_office_e2e`, a desktop Chromium. Its happy path: log in as the project lead, filter the orders, open one, and drag a worker to another vessel on the planning board.
 
 Once, install the browser: `pnpm --filter web exec playwright install chromium` (one install serves both apps). Add `--headed` to watch a run, and open the report of a failed run with `pnpm --filter web exec playwright show-report`.
 

@@ -6,6 +6,8 @@ import type {
   Role,
   ServiceType,
 } from "../src/generated/prisma/client";
+import { addWeeks } from "../src/common/week";
+import { yardDateOf, yardWeekStart } from "../src/common/yard-time";
 
 /**
  * Demo data for local development and demos. It's plain data so a unit test
@@ -108,15 +110,12 @@ export interface SeedData {
   crewPlan: SeedCrewAssignment[];
 }
 
-/** Midnight UTC on the Monday `weekOffset` weeks from the week of `now`. */
+/**
+ * Midnight UTC on the Monday `weekOffset` weeks from the week of `now`, by
+ * the yard's clock: the same "this week" the API uses for who sees a vessel.
+ */
 export function weekStartFor(now: Date, weekOffset: number): Date {
-  const midnight = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate(),
-  );
-  const sinceMonday = (new Date(midnight).getUTCDay() + 6) % 7;
-  return new Date(midnight + (weekOffset * 7 - sinceMonday) * 86_400_000);
+  return addWeeks(yardWeekStart(now), weekOffset);
 }
 
 const LENA = "lena.hoffmann@hullops.example";
@@ -136,13 +135,12 @@ const PETRA = "petra.neumann@hullops.example";
  * progress, upcoming or overdue whenever you seed.
  */
 export function buildSeedData(now: Date): SeedData {
-  // Midnight UTC today, shifted by whole days; 8:00 for status updates.
-  const today = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate(),
-  );
-  const day = (offset: number) => new Date(today + offset * 86_400_000);
+  // Today in the yard's time zone, shifted by whole days. Order dates are
+  // stored at 12:00 UTC of their day, like the clients do; 8:00 UTC for
+  // status updates.
+  const today = yardDateOf(now).getTime();
+  const day = (offset: number) =>
+    new Date(today + offset * 86_400_000 + 12 * 3_600_000);
   const at8 = (offset: number) =>
     new Date(today + offset * 86_400_000 + 8 * 3_600_000);
 

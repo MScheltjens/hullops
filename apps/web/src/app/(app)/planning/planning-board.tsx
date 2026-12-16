@@ -1,0 +1,280 @@
+import { graphql } from "@hullops/graphql";
+import { getTranslations } from "next-intl/server";
+import { apiAsUser, type CurrentUser } from "@/lib/server/dal";
+import { crewByVessel, unplannedWorkers } from "@/lib/crew";
+import {
+  assignedFor,
+  canEnterRequest,
+  findDoubleBookings,
+  otherVessels,
+} from "@/lib/staffing";
+import { addWeeks, isoWeek, toDateOnly } from "@/lib/week";
+import { CrewSection } from "./crew-section";
+import { StaffingForm, type StaffingDefaults } from "./staffing-form";
+
+const VESSELS = graphql(`
+  query {
+    vessels {
+      id
+      name
+      teamLead {
+        id
+        name
+      }
+    }
+  }
+`);
+
+const WORKERS = graphql(`
+  query {
+    users(role: WORKER) {
+      id
+      name
+    }
+  }
+`);
+
+const ORDERS = graphql(`
+  query {
+    orders(take: 100) {
+      status
+      startDate
+      dueDate
+      vessel {
+        id
+      }
+      team {
+        id
+        name
+      }
+    }
+  }
+`);
+
+const CREW_PLAN = graphql(`
+  query ($week: String!) {
+    crewPlan(weekStart: $week) {
+      user {
+        id
+        name
+      }
+      vessel {
+        id
+        name
+      }
+    }
+  }
+`);
+
+const REQUESTS = graphql(`
+  query ($week: String!) {
+    staffingRequests(weekStart: $week) {
+      vessel {
+        id
+        name
+      }
+      workersNeeded
+      workersActual
+      note
+      requestedWorkers {
+        id
+        name
+      }
+    }
+  }
+`);
+
+/**
+ * Everything below the week navigation: the crew warning and one block per
+ * vessel. Six API requests feed it, so the page wraps it in `Suspense` and
+ * shows the heading and the navigation first.
+ */
+export async function PlanningBoard({
+  user,
+  week,
+}: {
+  user: CurrentUser;
+  week: Date;
+}) {
+  const weekStart = toDateOnly(week);
+  const previousWeek = toDateOnly(addWeeks(week, -1));
+
+  const [{ vessels }, current, previous, { users }, { orders }, { crewPlan }] =
+    await Promise.all([
+      apiAsUser(VESSELS),
+      apiAsUser(REQUESTS, {
+        week: weekStart,
+      }),
+      apiAsUser(REQUESTS, {
+        week: previousWeek,
+      }),
+      apiAsUser(WORKERS),
+      apiAsUser(ORDERS),
+      apiAsUser(CREW_PLAN, { week: weekStart }),
+    ]);
+
+  const t = await getTranslations("planning");
+
+  const requestByVessel = new Map(
+    current.staffingRequests.map((r) => [r.vessel.id, r]),
+  );
+  const previousByVessel = new Map(
+    previous.staffingRequests.map((r) => [r.vessel.id, r]),
+  );
+  const doubleBookings = findDoubleBookings(current.staffingRequests);
+  const crews = crewByVessel(crewPlan);
+  // Only project leads plan the crew; the API checks too.
+  const canPlan = user.role === "PROJECT_LEAD";
+  const unplanned = canPlan ? unplannedWorkers(users, crewPlan) : [];
+  // A team lead sees the vessels he is responsible for first.
+  const sortedVessels = [...vessels].sort(
+    (a, b) =>
+      Number(canEnterRequest(user, b)) - Number(canEnterRequest(user, a)),
+  );
+
+  return (
+    <>
+      {canPlan && sortedVessels.length > 0 && (
+        <p
+          className={
+            unplanned.length > 0
+              ? "rounded-md bg-warning-soft px-3 py-2 text-sm text-warning"
+              : "text-sm text-ink-muted"
+          }
+        >
+          {unplanned.length > 0
+            ? t("crew.unplanned", {
+                week: isoWeek(week),
+                names: unplanned.map((w) => w.name).join(", "),
+              })
+            : t("crew.allPlanned", { week: isoWeek(week) })}
+        </p>
+      )}
+
+      {sortedVessels.length === 0 ? (
+        <p className="rounded-md border border-dashed border-line px-4 py-10 text-center text-ink-muted">
+          {t("noVessels")}
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {sortedVessels.map((vessel) => {
+            const request = requestByVessel.get(vessel.id);
+            const last = previousByVessel.get(vessel.id);
+            const assigned = assignedFor(orders, vessel.id, week);
+            // Prefill from this week's request, else from last week's.
+            const source = request ?? last;
+            const defaults: StaffingDefaults = {
+              workersNeeded: source?.workersNeeded ?? null,
+              // What actually worked is only known afterwards.
+              workersActual: request?.workersActual ?? null,
+              note: request?.note ?? "",
+              workerIds: source?.requestedWorkers.map((w) => w.id) ?? [],
+            };
+            const crew = crews.get(vessel.id) ?? [];
+
+            return (
+              <li
+                key={vessel.id}
+                className="rounded-lg border border-line-subtle p-4"
+              >
+                <div className="font-medium">{vessel.name}</div>
+                <div className="text-sm text-ink-muted">
+                  {vessel.teamLead
+                    ? t("teamLeadIs", { name: vessel.teamLead.name })
+                    : t("noTeamLead")}
+                </div>
+
+                {request ? (
+                  <div className="mt-1 flex flex-col gap-1 text-sm">
+                    <div>
+                      {t("requested", { count: request.workersNeeded })}
+                      {request.requestedWorkers.length > 0 &&
+                        ` · ${t("namedCount", { count: request.requestedWorkers.length })}`}
+                    </div>
+                    {request.requestedWorkers.length > 0 && (
+                      <div className="text-ink">
+                        {request.requestedWorkers.map((w, i) => (
+                          <span key={w.id}>
+                            {i > 0 && ", "}
+                            {w.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {request.requestedWorkers
+                      .filter((w) => doubleBookings.has(w.id))
+                      .map((w) => (
+                        <div
+                          key={w.id}
+                          role="alert"
+                          className="rounded bg-warning-soft px-2 py-1 text-warning"
+                        >
+                          {t("doubleBooked", {
+                            name: w.name,
+                            vessels: otherVessels(
+                              doubleBookings,
+                              w.id,
+                              vessel.id,
+                            ).join(", "),
+                          })}
+                        </div>
+                      ))}
+                    <div className="text-ink-muted">
+                      {t("onOrders", { count: assigned.length })}
+                    </div>
+                    {request.workersActual !== null && (
+                      <div className="text-ink-muted">
+                        {t("actual", { count: request.workersActual })}
+                      </div>
+                    )}
+                    {request.note && (
+                      <div className="whitespace-pre-line text-ink">
+                        {request.note}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mt-1 text-sm text-ink-muted italic">
+                    {t("noRequest")}
+                    {assigned.length > 0 &&
+                      ` · ${t("onOrders", { count: assigned.length })}`}
+                  </p>
+                )}
+
+                <CrewSection
+                  vessel={vessel}
+                  weekStart={weekStart}
+                  crew={crew}
+                  plan={crewPlan}
+                  workers={users}
+                  request={request}
+                  canPlan={canPlan}
+                />
+
+                {/* Project leads and the vessel's own team lead enter requests; the API checks too. */}
+                {canEnterRequest(user, vessel) && (
+                  <details className="mt-3">
+                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-accent">
+                      {request ? t("edit") : t("enter")}
+                    </summary>
+                    <div className="mt-2">
+                      {/* The key restarts the form with the saved values. */}
+                      <StaffingForm
+                        key={JSON.stringify(defaults)}
+                        vesselId={vessel.id}
+                        weekStart={weekStart}
+                        workers={users}
+                        defaults={defaults}
+                        prefilled={!request && !!last}
+                      />
+                    </div>
+                  </details>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}

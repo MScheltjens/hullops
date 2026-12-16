@@ -1,6 +1,7 @@
 import type { ResultOf } from "@hullops/graphql";
 import { Alert } from "@hullops/ui/alert";
 import { Button } from "@hullops/ui/button";
+import { Skeleton } from "@hullops/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
@@ -24,11 +25,7 @@ export function OrderDetailPage() {
   const detail = useQuery(orderDetailQuery(orderId));
 
   if (detail.isPending) {
-    return (
-      <p className="text-ink-muted" role="status">
-        {t("loading")}
-      </p>
-    );
+    return <OrderDetailSkeleton />;
   }
   if (detail.isError) {
     return (
@@ -58,6 +55,29 @@ export function OrderDetailPage() {
         <Team team={order.team} />
       </div>
     </>
+  );
+}
+
+/**
+ * The page's layout without its content: back link, title, the facts, the
+ * history and the team column, so nothing jumps when the order arrives.
+ */
+function OrderDetailSkeleton() {
+  const t = useTranslations("orderDetail");
+  return (
+    <div role="status">
+      <span className="sr-only">{t("loading")}</span>
+      <Skeleton className="h-4 w-24" />
+      <Skeleton className="mt-3 h-8 w-2/3" />
+      <Skeleton className="mt-2 h-5 w-1/2" />
+      <div className="mt-6 grid gap-8 lg:grid-cols-[2fr_1fr]">
+        <div className="flex flex-col gap-8">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
+        <Skeleton className="h-32 w-full" />
+      </div>
+    </div>
   );
 }
 

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { buttonClass } from "@hullops/ui/button";
 import { inputClass } from "@hullops/ui/text-field";
-import { claudeCodeCommand } from "@/lib/users/access-token-input";
+import { claudeCodeCommand } from "@/features/users/access-token-input";
 import { createAccessToken, type CreateAccessTokenState } from "./actions";
 
 /**

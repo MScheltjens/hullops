@@ -1,4 +1,4 @@
-import type { Status } from "@/lib/orders/order-status";
+import type { Status } from "./order-status";
 
 export type { Status };
 

@@ -3,7 +3,7 @@ import {
   SERVICE_TYPE_VALUES,
   type InputOf,
 } from "@hullops/graphql";
-import { readForm, type Built } from "../form-data";
+import { readForm, type Built } from "../../shared/form-data";
 
 /**
  * Turns the user-management forms into the inputs the API expects, or names

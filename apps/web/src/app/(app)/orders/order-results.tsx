@@ -1,8 +1,8 @@
 import { graphql, type OrderStatus, type ServiceType } from "@hullops/graphql";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { apiAsUser } from "@/lib/server/dal";
-import { StatusBadge } from "@/components/status-badge";
+import { apiAsUser } from "@/shared/server/dal";
+import { StatusBadge } from "@/features/orders/status-badge";
 
 const ORDERS = graphql(`
   query ($status: OrderStatus, $serviceType: ServiceType, $overdue: Boolean) {

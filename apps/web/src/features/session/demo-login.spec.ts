@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_ROLES, demoCredentials, isDemoMode } from "./demo-login";
-import { ROLES } from "../users/user-roles";
+import { ROLES } from "../../shared/user-roles";
 
 describe("isDemoMode", () => {
   it('is only on for exactly "true"', () => {

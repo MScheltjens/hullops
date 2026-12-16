@@ -1,5 +1,5 @@
 import { Skeleton } from "@hullops/ui/skeleton";
-import { LoadingShell } from "@/components/loading-shell";
+import { LoadingShell } from "@/shared/ui/loading-shell";
 
 /**
  * Shown right after tapping a link, while the server fetches the next page,

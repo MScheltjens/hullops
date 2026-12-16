@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { apiAsUser, requireUser } from "@/lib/server/dal";
+import { apiAsUser, requireUser } from "@/shared/server/dal";
 import { OrderForm } from "./order-form";
 
 const VESSEL_OPTIONS = graphql(`

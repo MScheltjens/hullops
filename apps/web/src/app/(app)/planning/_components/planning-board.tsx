@@ -1,14 +1,14 @@
 import { graphql } from "@hullops/graphql";
 import { getTranslations } from "next-intl/server";
-import { apiAsUser, type CurrentUser } from "@/lib/server/dal";
-import { crewByVessel, unplannedWorkers } from "@/lib/staffing/crew";
+import { apiAsUser, type CurrentUser } from "@/shared/server/dal";
+import { crewByVessel, unplannedWorkers } from "@/shared/crew";
 import {
   assignedFor,
   canEnterRequest,
   findDoubleBookings,
   otherVessels,
-} from "@/lib/staffing/staffing";
-import { addWeeks, isoWeek, toDateOnly } from "@/lib/staffing/week";
+} from "@/features/staffing/staffing";
+import { addWeeks, isoWeek, toDateOnly } from "@/shared/week";
 import { CrewSection } from "./crew-section";
 import { StaffingForm, type StaffingDefaults } from "./staffing-form";
 

@@ -1,5 +1,5 @@
 import { Skeleton } from "@hullops/ui/skeleton";
-import { LoadingShell } from "@/components/loading-shell";
+import { LoadingShell } from "@/shared/ui/loading-shell";
 
 /** Heading, filter row and a few order cards, as the list page lays them out. */
 export default function Loading() {

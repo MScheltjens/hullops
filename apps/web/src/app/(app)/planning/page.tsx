@@ -4,14 +4,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@hullops/ui/skeleton";
-import { requireWorkUser } from "@/lib/server/dal";
-import { homePath, seesPlanning } from "@/lib/users/user-roles";
-import {
-  addWeeks,
-  isoWeek,
-  parseWeekParam,
-  toDateOnly,
-} from "@/lib/staffing/week";
+import { requireWorkUser } from "@/shared/server/dal";
+import { homePath, seesPlanning } from "@/shared/user-roles";
+import { addWeeks, isoWeek, parseWeekParam, toDateOnly } from "@/shared/week";
 import { PlanningBoard } from "./_components/planning-board";
 
 export async function generateMetadata(): Promise<Metadata> {

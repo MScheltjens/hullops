@@ -1,5 +1,5 @@
-import type de from "../../messages/de.json";
-import type en from "../../messages/en.json";
+import type de from "../../../messages/de.json";
+import type en from "../../../messages/en.json";
 
 /**
  * Compile-time check that the German translations have every key the English

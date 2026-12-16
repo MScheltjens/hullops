@@ -2,10 +2,10 @@
 
 import { graphql } from "@hullops/graphql";
 import { revalidatePath } from "next/cache";
-import { ApiError } from "@/lib/server/api";
-import { apiAsUser, requireUser } from "@/lib/server/dal";
-import { echoValues } from "@/lib/orders/order-input";
-import { buildCreateVesselInput } from "@/lib/vessel-input";
+import { ApiError } from "@/shared/server/api";
+import { apiAsUser, requireUser } from "@/shared/server/dal";
+import { echoValues } from "@/features/orders/order-input";
+import { buildCreateVesselInput } from "@/features/vessels/vessel-input";
 
 export interface CreateVesselState {
   error?: "forbidden" | "conflict" | "invalid" | "unavailable";

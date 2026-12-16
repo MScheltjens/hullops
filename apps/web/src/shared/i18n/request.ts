@@ -1,7 +1,7 @@
 import { VOCABULARY } from "@hullops/vocabulary/vocabulary";
 import { getRequestConfig } from "next-intl/server";
 import { headers } from "next/headers";
-import { getCurrentUser } from "@/lib/server/dal";
+import { getCurrentUser } from "../server/dal";
 import { type AppLocale, localeFromAcceptLanguage } from "./locales";
 
 /**

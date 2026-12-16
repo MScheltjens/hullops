@@ -1,10 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import {
-  addCandidates,
-  requestedNotPlanned,
-  stillNeeded,
-} from "@/lib/staffing/crew";
-import type { CrewRow } from "@/lib/staffing/crew";
+import { addCandidates, requestedNotPlanned, stillNeeded } from "@/shared/crew";
+import type { CrewRow } from "@/shared/crew";
 import { planWorkers, unplanWorker } from "../actions";
 import { CrewButton } from "./crew-button";
 

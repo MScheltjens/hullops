@@ -9,8 +9,8 @@ import { inputClass } from "@hullops/ui/text-field";
 import {
   PROTECTION_KINDS,
   PROTECTION_MATERIALS,
-} from "@/lib/orders/order-input";
-import { SERVICE_TYPES } from "@/lib/orders/service-types";
+} from "@/features/orders/order-input";
+import { SERVICE_TYPES } from "@/shared/service-types";
 import { createOrder, type CreateOrderState } from "./actions";
 
 export interface VesselOption {

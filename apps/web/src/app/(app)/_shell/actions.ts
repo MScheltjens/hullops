@@ -3,8 +3,8 @@
 import { graphql } from "@hullops/graphql";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { apiAsUser, type Locale } from "@/lib/server/dal";
-import { clearSession } from "@/lib/server/session";
+import { apiAsUser, type Locale } from "@/shared/server/dal";
+import { clearSession } from "@/shared/server/session";
 
 const SET_LOCALE = graphql(`
   mutation ($locale: Locale!) {

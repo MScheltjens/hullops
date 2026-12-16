@@ -17,7 +17,7 @@ import {
   type ProtectionKind,
   type ProtectionMaterial,
 } from "@hullops/graphql";
-import { readForm, type Built } from "../form-data";
+import { readForm, type Built } from "../../shared/form-data";
 
 export const PROTECTION_KINDS = inDisplayOrder<ProtectionKind>()([
   "ENCLOSURE",

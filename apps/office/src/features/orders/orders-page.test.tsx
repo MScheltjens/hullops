@@ -139,8 +139,19 @@ describe("OrdersPage", () => {
   });
 
   it("dims the old rows while a new filter loads", async () => {
-    const rows = orderRows(() => ({ orders: [order("1")], ordersCount: 1 }));
-    server.use(loggedInAs(), vesselOptions(), rows.handler);
+    // The reload for "Done" is held back until the test lets it go, so the
+    // busy state can't be missed on a fast machine.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const handler = api.query(ORDER_ROWS, async ({ variables }) => {
+      if (variables.status === "DONE") await held;
+      return HttpResponse.json({
+        data: { orders: [order("1")], ordersCount: 1 },
+      });
+    });
+    server.use(loggedInAs(), vesselOptions(), handler);
     const user = userEvent.setup();
     renderApp("/orders");
     await screen.findByText("Order 1");
@@ -155,6 +166,7 @@ describe("OrdersPage", () => {
       "aria-busy",
       "true",
     );
+    release();
     await waitFor(() =>
       expect(screen.getByRole("table").closest("[aria-busy]")).toHaveAttribute(
         "aria-busy",

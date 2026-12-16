@@ -49,9 +49,20 @@ describe("Vessel visibility and the crew plan (e2e)", () => {
   type Gql = ReturnType<typeof graphql>;
   const as: Record<string, Gql> = {};
 
-  /** The vessel and order ids a user gets from the list queries. */
+  /**
+   * The vessel and order ids a user gets from the list queries. The orders are
+   * asked for per test vessel: the list without a filter is one page of 50,
+   * and the other suites fill the shared database, so it could push ours off.
+   */
   const visibleTo = async (gql: Gql) => {
-    const response = await gql("{ vessels { id } orders { id } }");
+    const response = await gql(
+      `query ($a: ID!, $b: ID!) {
+        vessels { id }
+        ordersA: orders(vesselId: $a) { id }
+        ordersB: orders(vesselId: $b) { id }
+      }`,
+      { a: ids.vesselA, b: ids.vesselB },
+    );
     expect(response.body.errors).toBeUndefined();
     const idsOf = (rows: { id: string }[]) =>
       rows
@@ -60,7 +71,10 @@ describe("Vessel visibility and the crew plan (e2e)", () => {
         .sort();
     return {
       vessels: idsOf(response.body.data.vessels),
-      orders: idsOf(response.body.data.orders),
+      orders: idsOf([
+        ...response.body.data.ordersA,
+        ...response.body.data.ordersB,
+      ]),
     };
   };
 

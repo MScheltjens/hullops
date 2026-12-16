@@ -12,9 +12,9 @@ import {
   SESSION_ROUTE_ID,
 } from "@/features/session/session";
 import { ORDERS_PATH } from "@/features/orders/orders-path";
-import { AppFrameSkeleton } from "./app-frame-skeleton";
-import { ErrorPage } from "./error-page";
-import { Layout } from "./layout";
+import { AppFrameSkeleton } from "@/app/layout/app-frame-skeleton";
+import { ErrorPage } from "@/app/errors/error-page";
+import { Layout } from "@/app/layout/layout";
 import { NotFoundPage } from "@/shared/ui/not-found-page";
 
 /**

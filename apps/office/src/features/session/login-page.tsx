@@ -14,13 +14,17 @@ import { meQuery, safeNextPath, START_SESSION } from "./session";
  * - UNAUTHENTICATED: wrong email or password (the API doesn't say which).
  * - BAD_REQUEST: the input broke a rule, e.g. not an email address. To the
  *   user that is the same mistake.
+ * - TOO_MANY_REQUESTS: too many attempts from this address or for this
+ *   email. Not a mistake in the credentials, so it says to wait.
  * - Anything else: the API couldn't be reached or failed.
  */
-function errorKey(error: Error): "invalid" | "unavailable" {
+function errorKey(
+  error: Error,
+): "invalid" | "tooManyAttempts" | "unavailable" {
   const code = error instanceof ApiError ? error.code : "UNKNOWN";
-  return code === "UNAUTHENTICATED" || code === "BAD_REQUEST"
-    ? "invalid"
-    : "unavailable";
+  if (code === "UNAUTHENTICATED" || code === "BAD_REQUEST") return "invalid";
+  if (code === "TOO_MANY_REQUESTS") return "tooManyAttempts";
+  return "unavailable";
 }
 
 /** A text field's value. FormData.get also returns File for file inputs. */

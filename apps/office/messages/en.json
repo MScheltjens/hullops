@@ -24,7 +24,8 @@
     "submit": "Log in",
     "submitting": "Logging in…",
     "invalid": "Invalid email or password.",
-    "unavailable": "The server can't be reached right now. Please try again later."
+    "unavailable": "The server can't be reached right now. Please try again later.",
+    "tooManyAttempts": "Too many login attempts. Please wait a few minutes and try again."
   },
   "logout": {
     "submit": "Log out",

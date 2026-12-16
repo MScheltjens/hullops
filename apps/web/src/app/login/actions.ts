@@ -4,12 +4,13 @@ import { graphql } from "@hullops/graphql";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { localeFromAcceptLanguage } from "@/i18n/locales";
+import { clientIpFrom } from "@/lib/client-ip";
 import { demoCredentials, isDemoMode } from "@/lib/demo-login";
 import { ApiError, graphqlRequest } from "@/lib/server/api";
 import { saveSession } from "@/lib/server/session";
 
 export interface LoginState {
-  error?: "invalid" | "unavailable";
+  error?: "invalid" | "unavailable" | "tooManyAttempts";
   /** Echoed back so the email field keeps its value after an error. */
   email?: string;
 }
@@ -41,9 +42,15 @@ async function signIn(
   locale?: "EN" | "DE",
 ): Promise<LoginState["error"]> {
   try {
-    const { login } = await graphqlRequest(LOGIN, {
-      input: { email, password },
-    });
+    // The API counts login attempts per visitor, so it has to be told who
+    // this one is: from here it only sees this server.
+    const clientIp = clientIpFrom((await headers()).get("x-forwarded-for"));
+    const { login } = await graphqlRequest(
+      LOGIN,
+      { input: { email, password } },
+      undefined,
+      { clientIp },
+    );
     if (locale) {
       await graphqlRequest(SET_LOCALE, { locale }, login.accessToken);
     }
@@ -56,6 +63,11 @@ async function signIn(
       ["UNAUTHENTICATED", "BAD_REQUEST"].includes(error.code)
     ) {
       return "invalid";
+    }
+    // Too many attempts from this visitor, or for this email: not a mistake
+    // in the credentials, so not "invalid".
+    if (error instanceof ApiError && error.code === "TOO_MANY_REQUESTS") {
+      return "tooManyAttempts";
     }
     // The API is down or answered something unexpected.
     console.error("Login failed", error);

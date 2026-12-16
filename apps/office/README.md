@@ -147,11 +147,11 @@ Only `UNKNOWN` and `INTERNAL_SERVER_ERROR` can go away by themselves, so queries
 
 A crash should never leave a blank white page. There are three layers:
 
-| Fails                             | Caught by                                                          | Shows                                                                        |
-| --------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| A page                            | the pathless route in `app/routes.tsx`                             | [`ErrorPage`](src/app/errors/error-page.tsx) inside the layout, so the header stays |
-| The layout                        | the root route                                                     | the same `ErrorPage`, without the header                                     |
-| A provider, or `ErrorPage` itself | [`AppErrorBoundary`](src/app/errors/app-error-boundary.tsx) in `main.tsx` | a fixed English/German message, as translations may be what failed           |
+| Fails                             | Caught by                                                                 | Shows                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| A page                            | the pathless route in `app/routes.tsx`                                    | [`ErrorPage`](src/app/errors/error-page.tsx) inside the layout, so the header stays |
+| The layout                        | the root route                                                            | the same `ErrorPage`, without the header                                            |
+| A provider, or `ErrorPage` itself | [`AppErrorBoundary`](src/app/errors/app-error-boundary.tsx) in `main.tsx` | a fixed English/German message, as translations may be what failed                  |
 
 "Try again" reloads the page, which resets the router and the query cache and picks up a new deploy. The error itself is only shown in development. This is why the app uses data mode (`createBrowserRouter`): `<BrowserRouter>` has no error boundaries.
 

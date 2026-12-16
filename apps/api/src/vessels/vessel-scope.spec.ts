@@ -35,6 +35,27 @@ describe("visibleVesselsWhere", () => {
     });
   });
 
+  it("starts the worker's week on Monday 00:30 in Berlin, not in UTC", () => {
+    // Sunday 23:30 UTC is already Monday 00:30 in Berlin (winter time).
+    const where = visibleVesselsWhere(
+      as("WORKER"),
+      new Date("2026-11-22T23:30:00Z"),
+    );
+
+    expect(where).toMatchObject({
+      crewAssignments: {
+        some: {
+          weekStart: {
+            in: [
+              new Date("2026-11-23T00:00:00Z"),
+              new Date("2026-11-30T00:00:00Z"),
+            ],
+          },
+        },
+      },
+    });
+  });
+
   it("shows HR no vessels", () => {
     expect(visibleVesselsWhere(as("HR"), NOW)).toEqual({ id: { in: [] } });
   });

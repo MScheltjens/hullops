@@ -10,7 +10,8 @@ import { Prisma, type ServiceType } from "../generated/prisma/client";
 import type { AuthUser } from "../auth/auth-context";
 import { PrismaService } from "../prisma/prisma.service";
 import { PHOTO_ORDER } from "./order-selection";
-import { addWeeks, weekStartOf } from "../common/week";
+import { addWeeks } from "../common/week";
+import { startOfYardDay, yardWeekStart } from "../common/yard-time";
 import { visibleVesselsWhere } from "../vessels/vessel-scope";
 import {
   AddOrderCommentInput,
@@ -78,10 +79,11 @@ export function buildOrdersWhere(
   if (args.vesselId) conditions.push({ vesselId: args.vesselId });
   // Same rule as isOverdue() in order-rules.ts, expressed as a query so the
   // database does the filtering.
+  const today = startOfYardDay(now);
   if (args.overdue === true) {
-    conditions.push({ dueDate: { lt: now }, status: { not: "DONE" } });
+    conditions.push({ dueDate: { lt: today }, status: { not: "DONE" } });
   } else if (args.overdue === false) {
-    conditions.push({ OR: [{ dueDate: { gte: now } }, { status: "DONE" }] });
+    conditions.push({ OR: [{ dueDate: { gte: today } }, { status: "DONE" }] });
   }
   return { AND: conditions };
 }
@@ -438,7 +440,7 @@ export class OrdersService {
       const order = await this.findOrderForTeamChange(tx, orderId, actor);
       await this.checkTeamMembers(tx, [userId], order.serviceType);
       if (actor.role === "TEAM_LEAD") {
-        const thisWeek = weekStartOf(now);
+        const thisWeek = yardWeekStart(now);
         const planned = await tx.crewAssignment.findFirst({
           where: {
             userId,

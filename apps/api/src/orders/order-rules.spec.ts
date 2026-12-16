@@ -46,12 +46,44 @@ describe("isOverdue", () => {
     expect(isOverdue(order, now)).toBe(false);
   });
 
-  // Edge case: "due at 12:00" may still be finished at 12:00; it only
-  // becomes overdue after that. Guards against `<` turning into `<=`.
-  it("is not overdue at the exact moment it is due", () => {
-    const order = { dueDate: now, status: "IN_PROGRESS" as const };
+  // The due date counts as a day, not a moment: due today stays on time
+  // until the day has ended in Berlin. Guards against `<` turning into `<=`.
+  describe("at the end of the due day in Berlin", () => {
+    // Clients store a date as 12:00 UTC; the time of day must not matter.
+    const dueSummer = new Date("2026-07-06T12:00:00Z");
+    const dueWinter = new Date("2026-12-07T12:00:00Z");
+    const order = (dueDate: Date) => ({
+      dueDate,
+      status: "IN_PROGRESS" as const,
+    });
 
-    expect(isOverdue(order, now)).toBe(false);
+    it("is not overdue at 23:59:59 on the due day in summer", () => {
+      expect(
+        isOverdue(order(dueSummer), new Date("2026-07-06T21:59:59Z")),
+      ).toBe(false);
+    });
+
+    it("is overdue from 00:00 the next day in summer", () => {
+      expect(
+        isOverdue(order(dueSummer), new Date("2026-07-06T22:00:00Z")),
+      ).toBe(true);
+    });
+
+    it("is not overdue at 23:59:59 on the due day in winter", () => {
+      expect(
+        isOverdue(order(dueWinter), new Date("2026-12-07T22:59:59Z")),
+      ).toBe(false);
+    });
+
+    it("is overdue from 00:00 the next day in winter", () => {
+      expect(
+        isOverdue(order(dueWinter), new Date("2026-12-07T23:00:00Z")),
+      ).toBe(true);
+    });
+
+    it("is not overdue on the due day itself, at any time of day", () => {
+      expect(isOverdue(order(dueSummer), dueSummer)).toBe(false);
+    });
   });
 
   it("uses the current time when no moment is given", () => {

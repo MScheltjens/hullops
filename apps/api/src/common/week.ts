@@ -46,7 +46,12 @@ export function isMonday(date: Date): boolean {
 
 const DAY_MS = 86_400_000;
 
-/** Midnight UTC on the Monday of the week that `date` falls in. */
+/**
+ * Midnight UTC on the Monday of the week that `date` falls in (by its UTC
+ * calendar date). For a value that already is a date (`@db.Date`, a parsed
+ * `YYYY-MM-DD`). For "this week" at an instant, use `yardWeekStart` in
+ * yard-time.ts: the clock on the yard is Berlin's, not UTC's.
+ */
 export function weekStartOf(date: Date): Date {
   const midnight = Date.UTC(
     date.getUTCFullYear(),

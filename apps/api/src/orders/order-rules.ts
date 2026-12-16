@@ -4,6 +4,7 @@ import type {
   Role,
   ServiceType,
 } from "../generated/prisma/client";
+import { startOfYardDay } from "../common/yard-time";
 import { PHOTO_LIMITS } from "./order-limits";
 
 /**
@@ -12,7 +13,10 @@ import { PHOTO_LIMITS } from "./order-limits";
  */
 
 /**
- * An order is overdue when its due date has passed and it isn't done yet.
+ * An order is overdue when its due day has ended and it isn't done yet.
+ * The due date is a day, not a moment (clients store it as 12:00 UTC): it is
+ * overdue from the start of the next day in the yard's time zone, so an
+ * order due today is still on time at 23:59 in Berlin.
  * This is computed whenever it's needed, never stored, so it can't go stale.
  *
  * `now` is a parameter (defaulting to the current time) so tests can pick
@@ -22,7 +26,7 @@ export function isOverdue(
   order: { dueDate: Date; status: OrderStatus },
   now: Date = new Date(),
 ): boolean {
-  return order.dueDate < now && order.status !== "DONE";
+  return order.dueDate < startOfYardDay(now) && order.status !== "DONE";
 }
 
 /** The order in which an order's status moves. */

@@ -232,17 +232,24 @@ describe("Staffing requests (e2e)", () => {
       id: ids.teamLead,
     });
 
-    // Vessel B has no team lead, and vessel A is not the other team lead's.
+    // Vessel B has no team lead, and vessel A is not the other team lead's:
+    // both are out of sight for them, so the answer is the one for a vessel
+    // that doesn't exist.
     const notHis = await save(
       { vesselId: ids.vesselB, weekStart: "2026-11-02", workersNeeded: 1 },
       asTeamLead,
     );
-    expect(notHis.body.errors[0].extensions.code).toBe("FORBIDDEN");
+    expect(notHis.body.errors[0].extensions.code).toBe("NOT_FOUND");
     const otherLead = await save(
       { vesselId: ids.vesselA, weekStart: "2026-11-02", workersNeeded: 1 },
       asOtherTeamLead,
     );
-    expect(otherLead.body.errors[0].extensions.code).toBe("FORBIDDEN");
+    expect(otherLead.body.errors[0].extensions.code).toBe("NOT_FOUND");
+    const unknown = await save(
+      { vesselId: "no-such-vessel", weekStart: "2026-11-02", workersNeeded: 1 },
+      asOtherTeamLead,
+    );
+    expect(unknown.body.errors[0].extensions.code).toBe("NOT_FOUND");
   });
 
   it("keeps workers and administrators from entering requests", async () => {

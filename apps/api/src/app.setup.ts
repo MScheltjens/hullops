@@ -10,6 +10,13 @@ import { Env } from "./config/env";
 export function configureApp(app: INestApplication): void {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
+  // Which proxies to believe about the visitor's address (req.ip), which the
+  // login rate limit counts by. 0 believes none.
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .set("trust proxy", config.get("TRUST_PROXY", { infer: true }));
+
   // Browsers block requests from the web app (another origin) unless the API
   // allows that origin explicitly.
   app.enableCors({ origin: config.get("CORS_ORIGINS", { infer: true }) });

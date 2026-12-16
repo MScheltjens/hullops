@@ -14,7 +14,8 @@
   "nav": {
     "home": "Back to start",
     "orders": "Orders",
-    "main": "Main"
+    "main": "Main",
+    "planning": "Planning"
   },
   "login": {
     "title": "Log in",
@@ -23,7 +24,8 @@
     "submit": "Log in",
     "submitting": "Logging in…",
     "invalid": "Invalid email or password.",
-    "unavailable": "The server can't be reached right now. Please try again later."
+    "unavailable": "The server can't be reached right now. Please try again later.",
+    "tooManyAttempts": "Too many login attempts. Please wait a few minutes and try again."
   },
   "logout": {
     "submit": "Log out",
@@ -66,6 +68,70 @@
       "page": "Page {page} of {pages}",
       "previous": "Previous",
       "next": "Next"
+    }
+  },
+  "orderDetail": {
+    "loading": "Loading order…",
+    "loadFailed": "The order couldn't be loaded.",
+    "retry": "Try again",
+    "back": "All orders",
+    "details": "Details",
+    "shipyard": "Shipyard",
+    "berth": "Berth",
+    "areaSqm": "Area",
+    "startDate": "Start",
+    "dueDate": "Due",
+    "cleaning": {
+      "method": "Cleaning method",
+      "surface": "Surface"
+    },
+    "protection": {
+      "kind": "Protection",
+      "materials": "Materials",
+      "layers": "Layers",
+      "protectedItem": "Protected item",
+      "coatingProduct": "Coating product",
+      "targetThickness": "Target thickness"
+    },
+    "team": "Team",
+    "noTeam": "Nobody is on this order yet.",
+    "history": "History",
+    "noHistory": "No updates yet.",
+    "byOn": "by {name}, {date}",
+    "photoAlt": "Photo from the status update",
+    "comments": {
+      "title": "Comments",
+      "none": "No comments yet.",
+      "text": "Comment",
+      "source": "Source (optional)",
+      "sourceHint": "Where it came from, e.g. \"Hafenwerft Nord, J. Meyer, by mail\"",
+      "add": "Add comment",
+      "adding": "Adding…",
+      "failed": "The comment couldn't be saved. Please try again.",
+      "invalid": "The comment is too long or empty.",
+      "notFound": "This order is no longer available."
+    }
+  },
+  "planning": {
+    "title": "Crew planning",
+    "loading": "Loading the plan…",
+    "loadFailed": "The plan couldn't be loaded.",
+    "retry": "Try again",
+    "weekNav": "Week",
+    "week": "Week {number}, from {from}",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "Next week (default)",
+    "unplanned": "Unplanned",
+    "moveWorker": "Move {name} to",
+    "moveFailed": "The move didn't work and was undone. Please try again.",
+    "moveRefused": "The plan was not changed: that worker or vessel can't be planned any more. The board shows the current plan.",
+    "announce": {
+      "instructions": "To pick up a worker, press Space or Enter. Move with the arrow keys, drop with Space or Enter, cancel with Escape.",
+      "pickedUp": "Picked up {name}.",
+      "over": "{name} is over {column}.",
+      "dropped": "{name} was dropped on {column}.",
+      "cancelled": "{name} was put back."
     }
   }
 }

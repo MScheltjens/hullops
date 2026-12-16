@@ -14,7 +14,16 @@ import {
 import { LoginInput } from "./auth.inputs";
 import { AuthPayload, SessionPayload } from "./auth.model";
 import { AuthService } from "./auth.service";
+import { LoginRateLimiter } from "./login-rate-limiter";
 import { SESSION_COOKIE, sessionCookieOptions } from "./session-cookie";
+
+/**
+ * The visitor's address for the rate limit. Express works it out from the
+ * connection and, up to TRUST_PROXY hops, from X-Forwarded-For.
+ */
+function clientAddress(req: AuthRequest): string {
+  return req.ip ?? "unknown";
+}
 
 /** What a GraphQL resolver gets as its context (see app.module.ts). */
 type HttpContext = { req: AuthRequest; res: Response };
@@ -25,6 +34,7 @@ export class AuthResolver {
     private readonly authService: AuthService,
     private readonly usersService: UsersService,
     private readonly config: ConfigService<Env, true>,
+    private readonly rateLimiter: LoginRateLimiter,
   ) {}
 
   private get isProduction() {
@@ -37,7 +47,11 @@ export class AuthResolver {
     @Args("input") input: LoginInput,
     @Context() context: { req: AuthRequest },
   ) {
-    const payload = await this.authService.login(input.email, input.password);
+    const payload = await this.rateLimiter.guard(
+      clientAddress(context.req),
+      input.email,
+      () => this.authService.login(input.email, input.password),
+    );
     // From here on the request is by this user, so the fields of the
     // returned user (such as email, see UsersResolver) answer as for them.
     context.req.user = payload.user;
@@ -59,9 +73,10 @@ export class AuthResolver {
     @Args("input") input: LoginInput,
     @Context() context: HttpContext,
   ): Promise<SessionPayload> {
-    const { accessToken, expiresAt, user } = await this.authService.login(
+    const { accessToken, expiresAt, user } = await this.rateLimiter.guard(
+      clientAddress(context.req),
       input.email,
-      input.password,
+      () => this.authService.login(input.email, input.password),
     );
     context.res.cookie(SESSION_COOKIE, accessToken, {
       ...sessionCookieOptions(this.isProduction),

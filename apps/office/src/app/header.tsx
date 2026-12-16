@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import { useTranslations } from "use-intl";
 import { ORDERS_PATH } from "@/features/orders/orders-path";
+import { PLANNING_PATH } from "@/features/planning/planning-path";
 import { LogoutButton } from "@/features/session/logout-button";
 import { useSessionUser } from "@/features/session/session";
 
@@ -17,6 +18,12 @@ export function Header() {
             className="text-sm text-ink-muted hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
           >
             {t("nav.orders")}
+          </NavLink>
+          <NavLink
+            to={PLANNING_PATH}
+            className="text-sm text-ink-muted hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
+          >
+            {t("nav.planning")}
           </NavLink>
         </nav>
         <span className="flex items-center gap-4 text-sm">

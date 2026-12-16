@@ -19,6 +19,10 @@ describe("validateEnv", () => {
       JWT_SECRET,
       JWT_EXPIRES_IN_HOURS: 8,
       CORS_ORIGINS: ["http://localhost:3000"],
+      TRUST_PROXY: 0,
+      LOGIN_WINDOW_SECONDS: 900,
+      LOGIN_IP_LIMIT: 60,
+      LOGIN_EMAIL_FAILURE_LIMIT: 5,
       ...storage,
       S3_REGION: "auto",
     });
@@ -35,6 +39,22 @@ describe("validateEnv", () => {
       "https://hullops.app",
       "https://admin.hullops.app",
     ]);
+  });
+
+  it("reads TRUST_PROXY and the login limits as numbers, and refuses nonsense", () => {
+    const env = validateEnv({
+      ...required,
+      TRUST_PROXY: "2",
+      LOGIN_IP_LIMIT: "10",
+    });
+    expect(env.TRUST_PROXY).toBe(2);
+    expect(env.LOGIN_IP_LIMIT).toBe(10);
+    expect(() => validateEnv({ ...required, TRUST_PROXY: "-1" })).toThrow(
+      /TRUST_PROXY/,
+    );
+    expect(() => validateEnv({ ...required, LOGIN_IP_LIMIT: "0" })).toThrow(
+      /LOGIN_IP_LIMIT/,
+    );
   });
 
   it("fails with a message naming a missing DATABASE_URL", () => {

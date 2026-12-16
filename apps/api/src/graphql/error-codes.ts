@@ -12,6 +12,8 @@
  * - NOT_FOUND: the thing doesn't exist (or is out of sight; see
  *   vessel-scope.ts).
  * - CONFLICT: it would clash with existing data, e.g. a duplicate IMO number.
+ * - TOO_MANY_REQUESTS: too many login attempts from this address or for this
+ *   email; try again later (see auth/login-rate-limiter.ts).
  * - INTERNAL_SERVER_ERROR: something unexpected; in production without
  *   details.
  *
@@ -25,6 +27,7 @@ export const API_ERROR_CODES = [
   "FORBIDDEN",
   "NOT_FOUND",
   "CONFLICT",
+  "TOO_MANY_REQUESTS",
   "INTERNAL_SERVER_ERROR",
 ] as const;
 

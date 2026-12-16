@@ -1,8 +1,10 @@
 import type { OrderSortField, ResultOf } from "@hullops/graphql";
 import { Skeleton } from "@hullops/ui/skeleton";
+import { Link } from "react-router";
 import { useFormatter, useTranslations } from "use-intl";
 import type { ORDER_ROWS } from "./orders-query";
 import type { OrderSort } from "./order-list-params";
+import { orderPath } from "./orders-path";
 
 type OrderRow = ResultOf<typeof ORDER_ROWS>["orders"][number];
 
@@ -46,7 +48,14 @@ export function OrderTable({ orders, sort, onSort }: OrderTableProps) {
           {orders.map((order) => (
             <tr key={order.id}>
               <td className="px-4 py-2">{order.vessel.name}</td>
-              <td className="px-4 py-2 font-medium">{order.title}</td>
+              <td className="px-4 py-2 font-medium">
+                <Link
+                  to={orderPath(order.id)}
+                  className="text-accent hover:underline"
+                >
+                  {order.title}
+                </Link>
+              </td>
               <td className="px-4 py-2">
                 {t(`enums.serviceType.${order.serviceType}`)}
               </td>

@@ -10,7 +10,8 @@ import { Prisma, type ServiceType } from "../generated/prisma/client";
 import type { AuthUser } from "../auth/auth-context";
 import { PrismaService } from "../prisma/prisma.service";
 import { PHOTO_ORDER } from "./order-selection";
-import { addWeeks, weekStartOf } from "../common/week";
+import { addWeeks } from "../common/week";
+import { startOfYardDay, yardWeekStart } from "../common/yard-time";
 import { visibleVesselsWhere } from "../vessels/vessel-scope";
 import {
   AddOrderCommentInput,
@@ -78,10 +79,11 @@ export function buildOrdersWhere(
   if (args.vesselId) conditions.push({ vesselId: args.vesselId });
   // Same rule as isOverdue() in order-rules.ts, expressed as a query so the
   // database does the filtering.
+  const today = startOfYardDay(now);
   if (args.overdue === true) {
-    conditions.push({ dueDate: { lt: now }, status: { not: "DONE" } });
+    conditions.push({ dueDate: { lt: today }, status: { not: "DONE" } });
   } else if (args.overdue === false) {
-    conditions.push({ OR: [{ dueDate: { gte: now } }, { status: "DONE" }] });
+    conditions.push({ OR: [{ dueDate: { gte: today } }, { status: "DONE" }] });
   }
   return { AND: conditions };
 }
@@ -435,10 +437,10 @@ export class OrdersService {
     now = new Date(),
   ): Promise<OrderWithRelations> {
     return this.prisma.$transaction(async (tx) => {
-      const order = await this.findOrderForTeamChange(tx, orderId, actor);
+      const order = await this.findOrderForTeamChange(tx, orderId, actor, now);
       await this.checkTeamMembers(tx, [userId], order.serviceType);
       if (actor.role === "TEAM_LEAD") {
-        const thisWeek = weekStartOf(now);
+        const thisWeek = yardWeekStart(now);
         const planned = await tx.crewAssignment.findFirst({
           where: {
             userId,
@@ -469,9 +471,10 @@ export class OrdersService {
     orderId: string,
     userId: string,
     actor: AuthUser,
+    now = new Date(),
   ): Promise<OrderWithRelations> {
     return this.prisma.$transaction(async (tx) => {
-      await this.findOrderForTeamChange(tx, orderId, actor);
+      await this.findOrderForTeamChange(tx, orderId, actor, now);
       await tx.orderAssignment.deleteMany({ where: { orderId, userId } });
       return tx.order.findUniqueOrThrow({
         where: { id: orderId },
@@ -481,30 +484,32 @@ export class OrdersService {
   }
 
   /**
-   * Loads an order whose team the actor wants to change. Project leads may
-   * change any team, a team lead only those on the vessels he leads. The
-   * resolver lets only these two roles in; this checks the vessel too, and
-   * keeps the rule intact if the service is called from elsewhere.
+   * Loads an order whose team the actor wants to change. Only project leads
+   * and team leads may (the resolver lets only these two in; this checks
+   * again, and keeps the rule intact if the service is called from
+   * elsewhere). The order is loaded through `visibleVesselsWhere` like every
+   * other read, so a team lead gets his own vessels' orders only: another
+   * lead's order looks the same as a missing one (NOT_FOUND), and the answer
+   * doesn't reveal that it exists. FORBIDDEN is for the role, which says
+   * nothing about the order.
    */
   private async findOrderForTeamChange(
     tx: Prisma.TransactionClient,
     orderId: string,
     actor: AuthUser,
+    now: Date,
   ) {
-    const order = await tx.order.findUnique({
-      where: { id: orderId },
+    if (actor.role !== "PROJECT_LEAD" && actor.role !== "TEAM_LEAD") {
+      throw new ForbiddenException(
+        "Only project leads and team leads can change the team",
+      );
+    }
+    const order = await tx.order.findFirst({
+      where: { id: orderId, vessel: visibleVesselsWhere(actor, now) },
       include: { vessel: true },
     });
     if (!order) {
       throw new NotFoundException(`Order ${orderId} not found`);
-    }
-    const mayChange =
-      actor.role === "PROJECT_LEAD" ||
-      (actor.role === "TEAM_LEAD" && order.vessel.teamLeadId === actor.id);
-    if (!mayChange) {
-      throw new ForbiddenException(
-        "Only project leads, and team leads on their own vessels, can change the team",
-      );
     }
     return order;
   }

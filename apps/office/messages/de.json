@@ -14,7 +14,8 @@
   "nav": {
     "home": "Zur Startseite",
     "orders": "Aufträge",
-    "main": "Hauptnavigation"
+    "main": "Hauptnavigation",
+    "planning": "Planung"
   },
   "login": {
     "title": "Anmelden",
@@ -23,7 +24,8 @@
     "submit": "Anmelden",
     "submitting": "Anmeldung läuft…",
     "invalid": "E-Mail oder Passwort ist falsch.",
-    "unavailable": "Der Server ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut."
+    "unavailable": "Der Server ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut.",
+    "tooManyAttempts": "Zu viele Anmeldeversuche. Bitte einige Minuten warten und es dann erneut versuchen."
   },
   "logout": {
     "submit": "Abmelden",
@@ -66,6 +68,70 @@
       "page": "Seite {page} von {pages}",
       "previous": "Zurück",
       "next": "Weiter"
+    }
+  },
+  "orderDetail": {
+    "loading": "Auftrag wird geladen …",
+    "loadFailed": "Der Auftrag konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "back": "Alle Aufträge",
+    "details": "Details",
+    "shipyard": "Werft",
+    "berth": "Liegeplatz",
+    "areaSqm": "Fläche",
+    "startDate": "Beginn",
+    "dueDate": "Fällig",
+    "cleaning": {
+      "method": "Reinigungsverfahren",
+      "surface": "Oberfläche"
+    },
+    "protection": {
+      "kind": "Schutz",
+      "materials": "Materialien",
+      "layers": "Lagen",
+      "protectedItem": "Geschütztes Objekt",
+      "coatingProduct": "Beschichtungsprodukt",
+      "targetThickness": "Solldicke"
+    },
+    "team": "Team",
+    "noTeam": "Noch niemand ist diesem Auftrag zugeteilt.",
+    "history": "Verlauf",
+    "noHistory": "Noch keine Meldungen.",
+    "byOn": "von {name}, {date}",
+    "photoAlt": "Foto der Statusmeldung",
+    "comments": {
+      "title": "Kommentare",
+      "none": "Noch keine Kommentare.",
+      "text": "Kommentar",
+      "source": "Quelle (optional)",
+      "sourceHint": "Woher die Information stammt, z. B. „Hafenwerft Nord, J. Meyer, per Mail“",
+      "add": "Kommentar hinzufügen",
+      "adding": "Wird hinzugefügt …",
+      "failed": "Der Kommentar konnte nicht gespeichert werden. Bitte erneut versuchen.",
+      "invalid": "Der Kommentar ist leer oder zu lang.",
+      "notFound": "Dieser Auftrag ist nicht mehr verfügbar."
+    }
+  },
+  "planning": {
+    "title": "Personalplanung",
+    "loading": "Plan wird geladen …",
+    "loadFailed": "Der Plan konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "weekNav": "Woche",
+    "week": "KW {number}, ab {from}",
+    "previousWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "thisWeek": "Nächste Woche (Standard)",
+    "unplanned": "Nicht eingeplant",
+    "moveWorker": "{name} verschieben nach",
+    "moveFailed": "Das Verschieben hat nicht geklappt und wurde rückgängig gemacht. Bitte erneut versuchen.",
+    "moveRefused": "Der Plan wurde nicht geändert: Dieser Mitarbeiter oder dieses Schiff kann nicht mehr eingeplant werden. Das Board zeigt den aktuellen Plan.",
+    "announce": {
+      "instructions": "Zum Aufnehmen eines Mitarbeiters Leertaste oder Enter drücken. Mit den Pfeiltasten bewegen, mit Leertaste oder Enter ablegen, mit Escape abbrechen.",
+      "pickedUp": "{name} aufgenommen.",
+      "over": "{name} ist über {column}.",
+      "dropped": "{name} wurde auf {column} abgelegt.",
+      "cancelled": "{name} wurde zurückgelegt."
     }
   }
 }

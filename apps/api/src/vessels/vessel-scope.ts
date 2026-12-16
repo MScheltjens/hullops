@@ -1,6 +1,7 @@
 import type { AuthUser } from "../auth/auth-context";
 import type { Prisma } from "../generated/prisma/client";
-import { addWeeks, weekStartOf } from "../common/week";
+import { addWeeks } from "../common/week";
+import { yardWeekStart } from "../common/yard-time";
 
 /** A filter that matches no vessel at all. */
 const NO_VESSELS: Prisma.VesselWhereInput = { id: { in: [] } };
@@ -33,7 +34,7 @@ export function visibleVesselsWhere(
     case "TEAM_LEAD":
       return { teamLeadId: actor.id };
     case "WORKER": {
-      const thisWeek = weekStartOf(now);
+      const thisWeek = yardWeekStart(now);
       return {
         crewAssignments: {
           some: {

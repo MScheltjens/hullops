@@ -179,6 +179,15 @@ A second Vercel project from the same repository: import it again, set the root 
 
 The session cookie is `secure` in production (the API sets `NODE_ENV=production`), so it needs HTTPS, which Vercel provides.
 
+### Check it after deploying
+
+The browser tests run against `vite preview` with a dev proxy, not against Vercel, so look at the real deployment once after the first deploy (and after changing the API's address in `vercel.json`):
+
+1. Open the office URL and log in as a project lead. A login that fails with a network error usually means the `/graphql` rewrite points at the wrong API address.
+2. In the browser's developer tools, the `hullops_office_session` cookie must be `HttpOnly`, `Secure` and `SameSite=Strict`, set for the office app's own domain, with path `/graphql`.
+3. Open an order, then reload the page on `/orders/<id>` and on `/planning`: both must load (the SPA fallback to `index.html`).
+4. Drag a worker on `/planning`, reload, and check that the change is still there.
+
 ### Only rebuild what changed
 
 Both Vercel projects (web and office) build on every push to `main` by default, even when only the API changed. Each app's `vercel.json` sets an **Ignored Build Step**, [`scripts/vercel-ignore-build.sh`](scripts/vercel-ignore-build.sh): it skips the build when nothing in the app, `packages/`, `configs/`, `pnpm-lock.yaml` or `pnpm-workspace.yaml` changed since the project's last successful deployment (`VERCEL_GIT_PREVIOUS_SHA`). Without a previous deployment, or when git can't compare, it builds.

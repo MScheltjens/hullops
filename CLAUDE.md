@@ -50,6 +50,7 @@ Don't close issues, change milestones or edit acceptance criteria yourself; ask 
 - A commit that only reformats goes on its own and into `.git-blame-ignore-revs` (run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once locally).
 - Change the schema only through `prisma migrate dev`. Never edit migration files.
 - Write tests for new backend logic.
+- No `useMemo`/`useCallback` by default. Our lists are small (25 rows per page, about ten facts per order), so recomputing is cheaper than comparing dependencies, and a stable callback only helps a child wrapped in `React.memo`, of which there are none. **Add them when a profiler shows a need**, typically: an expensive computation over many items (e.g. the crew plan with many workers per vessel and week), a `React.memo` list that re-renders on every keystroke, or a value used as a hook dependency or context value that must keep its identity. Measure with the React Profiler first and say what you measured in the PR. Details: `docs/performance.md`.
 - Use Context7 for up-to-date docs on Prisma 7 and Next.js 16.
 
 ## Commands

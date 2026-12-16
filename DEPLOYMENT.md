@@ -92,7 +92,7 @@ Environment variables:
 `login` and `startSession` are limited per address (60 attempts in 15 minutes) and per email (5 failures in 15 minutes); see [`apps/api/README.md`](apps/api/README.md#authentication). To count per **visitor**, the API has to know the visitor's address, and behind a host it sees only the host's. Express reads it from `X-Forwarded-For`, counting `TRUST_PROXY` proxies from the API's side:
 
 - **Office app:** the browser calls Vercel, which forwards `/graphql` to the API. Vercel sets `X-Forwarded-For` to the visitor, and Railway's edge adds the address it received the request from.
-- **Web app:** the Server Action calls the API from Vercel's servers, and passes the visitor's address on in `X-Forwarded-For` ([`client-ip.ts`](apps/web/src/lib/client-ip.ts)).
+- **Web app:** the Server Action calls the API from Vercel's servers, and passes the visitor's address on in `X-Forwarded-For` ([`client-ip.ts`](apps/web/src/shared/client-ip.ts)).
 
 I expect both to reach the API as `<visitor>, <Vercel address>` with Railway adding its own hop, so `TRUST_PROXY=2` should give the visitor, but that is an assumption, not something tested against the real hosts. **Check it once after deploying**, and set the variable to what you find:
 

@@ -58,7 +58,7 @@ sequenceDiagram
     end
 ```
 
-- **Two checks, on purpose.** [`proxy.ts`](../apps/web/src/proxy.ts) (Next.js 16's middleware) only checks that a cookie exists. That's cheap and catches visitors who were never logged in. The real check is in the data access layer, [`dal.ts`](../apps/web/src/lib/server/dal.ts), which asks the API who the token belongs to.
+- **Two checks, on purpose.** [`proxy.ts`](../apps/web/src/proxy.ts) (Next.js 16's middleware) only checks that a cookie exists. That's cheap and catches visitors who were never logged in. The real check is in the data access layer, [`dal.ts`](../apps/web/src/shared/server/dal.ts), which asks the API who the token belongs to.
 - **The API trusts no one.** The global [`AuthGuard`](../apps/api/src/auth/auth.guard.ts) runs on every request except those marked `@Public()`. It verifies the JWT and then loads the user ([`auth.service.ts`](../apps/api/src/auth/auth.service.ts)), so deactivating a user ends their sessions at once, not when the token expires. `@Roles(...)` then limits endpoints to certain roles.
 - **The limit is on the API,** not in the web app: it counts attempts per address (all of them) and per email (the failed ones), and checks both before hashing the password. Details and the trade-offs: [`apps/api/README.md`](../apps/api/README.md#authentication).
 - **Language.** After login the UI uses the user's `locale` setting, not the browser's.
@@ -274,7 +274,7 @@ sequenceDiagram
     Note over U,S: Thumbnails and full photos load from storage<br/>with signed GET URLs (valid 5 minutes), signed on every page load
 ```
 
-- **Checked twice.** The browser checks type, size and count with the same limits as the API ([`photos.ts`](../apps/web/src/lib/orders/photos.ts)), so a worker hears about a wrong file before waiting for an upload. The API checks again ([`photos.service.ts`](../apps/api/src/photos/photos.service.ts)), because a browser can be bypassed.
+- **Checked twice.** The browser checks type, size and count with the same limits as the API ([`photos.ts`](../apps/web/src/features/orders/photos.ts)), so a worker hears about a wrong file before waiting for an upload. The API checks again ([`photos.service.ts`](../apps/api/src/photos/photos.service.ts)), because a browser can be bypassed.
 - **Only keys the API handed out.** Every key is recorded as a `PhotoUpload` for this user and order before its URL is signed. `addStatusUpdate` ([`orders.service.ts`](../apps/api/src/orders/orders.service.ts)) accepts only those keys, and only once, so no one can attach someone else's file or a file from another order.
 - **Nothing half done.** If an upload fails, nothing has been attached yet, and the worker tries again from the start. The status update and its photos are saved in one transaction.
 - **CORS.** Because the browser talks to the bucket directly, the bucket must allow the web app's origin (`storage-init` in [`docker-compose.yml`](../docker-compose.yml) locally, [DEPLOYMENT.md](../DEPLOYMENT.md) for R2). The trade-offs of object storage are in [ADR 0001](adr/0001-object-storage.md).

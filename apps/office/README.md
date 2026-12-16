@@ -75,18 +75,21 @@ Folders by feature, not by kind of file ([ADR 0005](../../docs/adr/0005-office-f
 ```
 src/
   main.tsx            entry: creates the query client and the router, renders
-  app/                wiring: providers, routes, layout and header, error pages
+  app/                wiring: providers, routes, layout/ (frame, header), errors/
   features/<name>/    one folder per feature: pages, queries, helpers, tests
-  shared/             api/ (request, ApiError, query client), i18n/
+  shared/             api/ (request, ApiError, query client), i18n/, ui/
+  styles/             index.css
   test/               test setup
 ```
+
+The web app has the same base ([ADR 0010](../../docs/adr/0010-web-feature-folders.md)); the header sits in `app/layout/` because it joins several features, which a feature may not do.
 
 - **Dependencies run one way: `app` → `features` → `shared`.** A feature uses its own files and `shared/`, never another feature; `shared/` uses nothing from the app. `pnpm lint` fails on an import that breaks this, and on import cycles.
 - **Names:** kebab-case files (`login-page.tsx`), named exports only, `@/` between folders and `./` within one, no barrel files (`index.ts`). The linter checks the first two.
 
 ### Providers and routes
 
-[`src/main.tsx`](src/main.tsx) creates the query client and the router and wraps the router in [`Providers`](src/app/providers.tsx): `QueryClientProvider` (TanStack Query, for data from the API) and `IntlProvider` (translations, in the user's language). Tests render with the same `Providers` and their own empty query client. The routes are one table, `createRoutes(queryClient)` in [`src/app/routes.tsx`](src/app/routes.tsx), in React Router's data mode: a function of the query client, because the session loaders read and fill its cache. [`Layout`](src/app/layout.tsx) draws the header around every page.
+[`src/main.tsx`](src/main.tsx) creates the query client and the router and wraps the router in [`Providers`](src/app/providers.tsx): `QueryClientProvider` (TanStack Query, for data from the API) and `IntlProvider` (translations, in the user's language). Tests render with the same `Providers` and their own empty query client. The routes are one table, `createRoutes(queryClient)` in [`src/app/routes.tsx`](src/app/routes.tsx), in React Router's data mode: a function of the query client, because the session loaders read and fill its cache. [`Layout`](src/app/layout/layout.tsx) draws the header around every page.
 
 ### Queries are checked against the schema
 
@@ -146,9 +149,9 @@ A crash should never leave a blank white page. There are three layers:
 
 | Fails                             | Caught by                                                          | Shows                                                                        |
 | --------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| A page                            | the pathless route in `app/routes.tsx`                             | [`ErrorPage`](src/app/error-page.tsx) inside the layout, so the header stays |
+| A page                            | the pathless route in `app/routes.tsx`                             | [`ErrorPage`](src/app/errors/error-page.tsx) inside the layout, so the header stays |
 | The layout                        | the root route                                                     | the same `ErrorPage`, without the header                                     |
-| A provider, or `ErrorPage` itself | [`AppErrorBoundary`](src/app/app-error-boundary.tsx) in `main.tsx` | a fixed English/German message, as translations may be what failed           |
+| A provider, or `ErrorPage` itself | [`AppErrorBoundary`](src/app/errors/app-error-boundary.tsx) in `main.tsx` | a fixed English/German message, as translations may be what failed           |
 
 "Try again" reloads the page, which resets the router and the query cache and picks up a new deploy. The error itself is only shown in development. This is why the app uses data mode (`createBrowserRouter`): `<BrowserRouter>` has no error boundaries.
 
@@ -158,7 +161,7 @@ The colours, the font (Geist), dark mode and the basic components (`Button`, `Te
 
 - **Tokens, not colours:** `bg-surface text-ink border-line`, `text-ink-muted`, `bg-accent`. `pnpm lint` fails on a palette class such as `text-slate-600` or `bg-white`.
 - **Dark mode follows the system** and is in the tokens, so there are no `dark:` classes.
-- **Denser than the phone app:** [`src/index.css`](src/index.css) sets buttons and inputs to 36px (`--spacing-control`) instead of the 44px tap targets of `apps/web`.
+- **Denser than the phone app:** [`src/styles/index.css`](src/styles/index.css) sets buttons and inputs to 36px (`--spacing-control`) instead of the 44px tap targets of `apps/web`.
 
 ### Languages
 

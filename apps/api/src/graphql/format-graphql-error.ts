@@ -14,6 +14,7 @@ const CODE_BY_STATUS: Record<number, ApiErrorCode> = {
   403: "FORBIDDEN",
   404: "NOT_FOUND",
   409: "CONFLICT",
+  429: "TOO_MANY_REQUESTS",
 };
 
 /** The body of a Nest HttpException, which Nest puts in `extensions.originalError`. */

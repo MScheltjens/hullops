@@ -24,6 +24,18 @@ const envSchema = z
     JWT_SECRET: z.string().min(32, "must be at least 32 characters"),
     // How long a login lasts; default: one working day.
     JWT_EXPIRES_IN_HOURS: z.coerce.number().positive().default(8),
+    // How many proxies sit between the internet and the API (Railway's edge,
+    // and Vercel when the request comes through the office app's rewrite).
+    // Express then reads the visitor's address from the right place in
+    // X-Forwarded-For. 0 trusts no header and uses the connection's address,
+    // which is right when nothing is in front. Too low and everyone shares the
+    // proxy's address; too high and a visitor can invent his own, so check
+    // it as DEPLOYMENT.md describes.
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+    // Limits on login and startSession (see auth/login-rate-limiter.ts).
+    LOGIN_WINDOW_SECONDS: z.coerce.number().int().positive().default(900),
+    LOGIN_IP_LIMIT: z.coerce.number().int().positive().default(60),
+    LOGIN_EMAIL_FAILURE_LIMIT: z.coerce.number().int().positive().default(5),
     // Comma-separated list of origins allowed to call the API from a browser.
     CORS_ORIGINS: z
       .string()

@@ -14,7 +14,8 @@
   "nav": {
     "home": "Back to start",
     "orders": "Orders",
-    "main": "Main"
+    "main": "Main",
+    "planning": "Planning"
   },
   "login": {
     "title": "Log in",
@@ -108,6 +109,28 @@
       "failed": "The comment couldn't be saved. Please try again.",
       "invalid": "The comment is too long or empty.",
       "notFound": "This order is no longer available."
+    }
+  },
+  "planning": {
+    "title": "Crew planning",
+    "loading": "Loading the plan…",
+    "loadFailed": "The plan couldn't be loaded.",
+    "retry": "Try again",
+    "weekNav": "Week",
+    "week": "Week {number}, from {from}",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "Next week (default)",
+    "unplanned": "Unplanned",
+    "moveWorker": "Move {name} to",
+    "moveFailed": "The move didn't work and was undone. Please try again.",
+    "moveRefused": "The plan was not changed: that worker or vessel can't be planned any more. The board shows the current plan.",
+    "announce": {
+      "instructions": "To pick up a worker, press Space or Enter. Move with the arrow keys, drop with Space or Enter, cancel with Escape.",
+      "pickedUp": "Picked up {name}.",
+      "over": "{name} is over {column}.",
+      "dropped": "{name} was dropped on {column}.",
+      "cancelled": "{name} was put back."
     }
   }
 }

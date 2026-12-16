@@ -2,6 +2,8 @@ import type { QueryClient } from "@tanstack/react-query";
 import { redirect, type RouteObject } from "react-router";
 import { OrderDetailPage } from "@/features/orders/order-detail-page";
 import { OrdersPage } from "@/features/orders/orders-page";
+import { PlanningPage } from "@/features/planning/planning-page";
+import { PLANNING_PATH } from "@/features/planning/planning-path";
 import { LoginPage } from "@/features/session/login-page";
 import {
   LOGIN_PATH,
@@ -58,6 +60,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
             { index: true, loader: () => redirect(ORDERS_PATH) },
             { path: ORDERS_PATH, element: <OrdersPage /> },
             { path: `${ORDERS_PATH}/:orderId`, element: <OrderDetailPage /> },
+            { path: PLANNING_PATH, element: <PlanningPage /> },
             { path: "*", element: <NotFoundPage /> },
           ],
         },

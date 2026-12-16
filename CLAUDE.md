@@ -64,7 +64,7 @@ pnpm -r test
 pnpm -r build
 pnpm --filter api start:dev             # API on :4000 (or $PORT)
 pnpm --filter web dev                   # web on :3000
-pnpm --filter office dev                # office on :5173, proxies /graphql to :4000 (or $API_PROXY_TARGET)
+pnpm --filter office dev                # office on :3001, proxies /graphql to :4000 (or $API_PROXY_TARGET)
 pnpm --filter @hullops/graphql generate # after a schema change: types and enums from apps/api/src/schema.gql
 
 # API tests use ESM Jest, so always run them through the package scripts

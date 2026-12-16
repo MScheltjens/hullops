@@ -118,7 +118,7 @@ pnpm exec prisma generate                 # generate the typed database client
 pnpm exec prisma db seed                  # optional: demo users, vessels and orders
 cd ../..
 
-pnpm dev                                  # API on :4000, web on :3000, office on :5173
+pnpm dev                                  # API on :4000, web on :3000, office on :3001
 ```
 
 Then open:

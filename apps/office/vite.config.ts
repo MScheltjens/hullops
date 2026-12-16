@@ -20,7 +20,7 @@ export default mergeConfig(
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
     },
     server: {
-      port: 5173,
+      port: 3001,
       strictPort: true,
       // ADR 0003: the browser only talks to its own origin. In development the
       // Vite server forwards /graphql to the API; in production a rewrite on

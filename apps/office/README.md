@@ -9,7 +9,7 @@ The desktop app for project leads in [HullOps](../../README.md): orders and the 
 The office app calls the [API](../api/README.md), which has to run on port 4000 (or see `API_PROXY_TARGET` below).
 
 ```bash
-pnpm dev             # http://localhost:5173
+pnpm dev             # http://localhost:3001
 pnpm build           # type-check and production build into dist/
 pnpm typecheck       # types, translation completeness, and GraphQL queries against the API schema
 pnpm lint            # oxlint --type-aware
